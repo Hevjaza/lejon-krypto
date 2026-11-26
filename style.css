@@ -110,3 +110,19 @@ ol.rules{margin:6px 0 0;padding-left:20px}ol.rules li{margin:8px 0;font-size:14p
 .toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 90px);transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;background:#fff;color:#111;font-weight:700;padding:10px 16px;border-radius:999px;z-index:30;font-size:13.5px;max-width:90vw;text-align:center;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%)}
 @media(min-width:700px){main{padding-top:20px}}
+/* v2: Var köper man + Toppval */
+.c-chain{background:rgba(90,169,255,.13);color:var(--blu)}
+.buy{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.buyh{font-size:13px;font-weight:800}
+.buyl{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--sub);margin:8px 0 5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bbs{display:flex;flex-wrap:wrap;gap:6px}
+.bb{flex:1 1 calc(33% - 6px);min-width:0;text-align:center;text-decoration:none;font-weight:700;font-size:12.5px;padding:9px 6px;border-radius:11px;background:var(--card2);color:var(--txt);border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb small{display:block;font-size:10.5px;color:var(--sub);font-weight:600}
+.bb.mine{border-color:var(--acc);color:var(--acc);background:rgba(255,196,0,.08)}
+.bb.w3{border-color:rgba(34,211,238,.35)}
+.bb.w3.mine{border-color:var(--acc)}
+.buy.big .bb{flex:1 1 calc(50% - 6px);font-size:14px;padding:12px 6px}
+.buy.big .bb.mine:first-child{flex-basis:100%;background:var(--acc);color:#111}
+.tabbar button{font-size:10.5px}
+.tabbar button span{font-size:19px}
+.mineapps{border-color:rgba(255,196,0,.4)}

@@ -79,6 +79,7 @@ function allCoins() {
   (d.trending || []).forEach(c => add(c));
   (d.defi || []).forEach(c => c.cg && add({ cg: c.cg, sym: c.sym, name: c.name, img: c.img, usd: c.usd, chg24: c.chg24, mcap: c.mcap, vol: c.vol, risk: c.risk, slug: c.slug }));
   (d.listings || []).forEach(c => c.cg && add(c));
+  ((d.toppval || {}).dynamic || []).forEach(c => c.cg && add(c));
   (d.watch || []).forEach(c => add(c));
   return m;
 }
@@ -183,7 +184,27 @@ function listingCard(c0, kind) {
     <div role="button" class="coin" ${id ? `data-coin="${esc(id)}"` : ''}>${coinHead(c)}</div>
     <div class="chips" style="margin-top:10px">${chips}</div>
     <div class="stats">${stats}</div>${extra}${noCg}
+    ${buyBlock(c)}
     <div class="links2"><a class="lbtn" href="${cgUrl(c.cg, c.sym)}" target="_blank" rel="noopener">🦎 CoinGecko</a><a class="lbtn" href="${llamaUrl(c.slug, c.sym)}" target="_blank" rel="noopener">🦙 DefiLlama</a>${exLink}</div>
+  </div>`;
+}
+
+/* ---------- Var köper man? ---------- */
+const MYAPPS = ['Crypto.com', 'Phantom / Jupiter'];
+function buyFor(c) { const b = (S.data && S.data.buy) || {}; const id = c.cg || c.id; return (id && b[id]) || b['sym:' + String(c.sym || '').toUpperCase()] || null; }
+function chainChips(c) { const b = buyFor(c); return b && b.chains && b.chains.length ? b.chains.map(x => `<span class="chip c-chain">⛓ ${esc(x)}</span>`).join('') : ''; }
+function buyBlock(c, bigBtns) {
+  const b = buyFor(c);
+  if (!b || (!b.cex.length && !b.web3.length)) return `<div class="buy"><div class="buyh">🛒 Var köper du den från Sverige?</div><p class="muted small" style="margin:4px 0 0">Inte hittad hos någon MiCA-börs eller Web3-väg vi kan verifiera ännu.</p></div>`;
+  const lbl = x => (bigBtns ? 'Köp på ' : '') + x.ex;
+  const cex = b.cex.map(x => `<a class="bb ${x.ex === 'Crypto.com' ? 'mine' : ''}" href="${esc(x.url)}" target="_blank" rel="noopener">${x.ex === 'Crypto.com' ? '⭐ ' : ''}${esc(lbl(x))}</a>`).join('');
+  const web3 = b.web3.map(w => `<a class="bb w3 ${w.ex.startsWith('Phantom') ? 'mine' : ''}" href="${esc(w.url)}" target="_blank" rel="noopener">${w.ex.startsWith('Phantom') ? '👻 ' : '🦄 '}${esc(w.ex)}<small>${esc(w.chain)}</small></a>`).join('');
+  const evm = b.web3.find(w => w.ex === 'Uniswap');
+  return `<div class="buy ${bigBtns ? 'big' : ''}"><div class="buyh">🛒 Var köper du den från Sverige?</div>
+    ${b.chains && b.chains.length ? `<div class="chips" style="margin:6px 0 2px">${chainChips(c)}</div>` : ''}
+    ${b.cex.length ? `<div class="buyl">🏦 Börs (MiCA-licens)</div><div class="bbs">${cex}</div>` : ''}
+    ${b.web3.length ? `<div class="buyl">🌐 Web3 – egen plånbok ${b.cex.length ? '' : '<span class="chip r-tidig">Bara DEX · mycket hög risk</span>'}</div><div class="bbs">${web3}</div>
+      <p class="muted small" style="margin:5px 0 0">⚠️ Du ansvarar själv – kolla alltid kontraktsadressen på CoinGecko.${evm ? ` ${esc(evm.chain)}-länken funkar i ${evm.also ? 'Phantom, ' : ''}Crypto.com Onchain och MetaMask (öppna i plånbokens webbläsare).` : ''}</p>` : ''}
   </div>`;
 }
 
@@ -209,11 +230,36 @@ function vOversikt() {
   </div>
   <div class="sec">🔥 Nytt &amp; hett just nu</div>
   ${hot.length ? hot.map(h => `<div class="card"><div role="button" class="coin" data-coin="${esc(h.c.cg || h.c.id)}">${coinHead(h.c, h.k === 'listing' ? 'Ny på ' + esc((h.c.exs || []).map(x => x.ex).join(' + ')) : '#' + h.c.pos + ' trendar')}</div>
-    <div class="chips" style="margin-top:8px">${riskChip(h.c.risk)}<span class="chip">Börsvärde ${big(h.c.mcap)}</span><span class="chip">Volym ${big(h.c.vol)}</span></div></div>`).join('')
+    <div class="chips" style="margin-top:8px">${riskChip(h.c.risk)}<span class="chip">Börsvärde ${big(h.c.mcap)}</span><span class="chip">Volym ${big(h.c.vol)}</span></div>${buyBlock(h.c)}</div>`).join('')
     : '<div class="empty">Inget nytt just nu.</div>'}
   <div class="sec">Snabbval</div>
-  <div class="quick"><button class="qb" data-go="nya"><span>🚀</span>Nya coins</button><button class="qb" data-go="lang"><span>📈</span>Långsiktigt</button><button class="qb" data-go="guide"><span>🇸🇪</span>Köpguide Sverige</button></div>
+  <div class="quick"><button class="qb" data-go="topp"><span>⭐</span>Toppval</button><button class="qb" data-go="nya"><span>🚀</span>Nya coins</button><button class="qb" data-go="lang"><span>📈</span>Långsiktigt</button><button class="qb" data-go="guide"><span>🇸🇪</span>Köpguide Sverige</button></div>
   <div class="sec">Min portfölj</div>${portCard(true)}`;
+}
+
+function vToppval() {
+  const d = S.data; const W = Object.fromEntries((d.watch || []).map(c => [c.id, c]));
+  const card = (c0, why, risk, extraChips) => { const c = withLive(c0); const id = c.cg || c.id;
+    return `<div class="card tp"><div role="button" class="coin" data-coin="${esc(id)}">${coinHead(c)}</div>
+      ${extraChips ? `<div class="chips" style="margin-top:10px">${extraChips}</div>` : ''}
+      <div class="stats"><div class="st"><small>24 h</small><b>${pct(c.chg24)}</b></div><div class="st"><small>7 dagar</small><b>${pct(c.chg7d)}</b></div><div class="st"><small>Börsvärde</small><b>${big(c.mcap)}</b></div></div>
+      <p class="txt"><b>Varför den är med:</b> ${why}</p><p class="txt r"><b>Största risken:</b> ${risk}</p>
+      ${buyBlock(c, true)}</div>`; };
+  const stat = ids => ids.map(id => W[id] ? card(W[id], esc(W[id].why), esc(W[id].risk)) : '').join('');
+  const dyn = ((d.toppval || {}).dynamic || []).map(c => {
+    const why = c.why_kind === 'intakter'
+      ? `Riktiga intäkter: <b style="color:var(--txt)">${big(c.rev30)}</b> senaste 30 dagarna enligt DefiLlama${c.cat ? ' (' + esc(c.cat) + ')' : ''}. Pengarna kommer från riktiga användare.`
+      : `Ny på ${esc((c.exs || []).map(x => x.ex).join(' + '))} – börsvärde ${big(c.mcap)} och ${big(c.vol)} i handel senaste dygnet.`;
+    const risk = c.risk === 'stor' ? 'Stor och etablerad, men intäkter kan minska snabbt om marknaden blir lugnare.' : c.risk === 'mellan' ? 'Mellanstor och ganska ny – priset kan svänga 30–50 % snabbt.' : 'Liten – kan falla mycket. Satsa bara en liten del.';
+    return card(c, why, risk, c.why_kind === 'intakter' ? '<span class="chip c-gold">💰 Starka intäkter</span>' : '<span class="chip c-ex">🏦 Ny börslistning</span>');
+  }).join('');
+  return `<h2>⭐ Toppval – Seriösa projekt</h2>
+  <div class="info">De mest seriösa och granskade projekten med riktiga användare och intäkter. <b>Obs: Inget i krypto är 100 % säkert eller garanterat – bara analys.</b></div>
+  <div class="tier"><h3>Bäst som bas (längst historik)</h3><p>Grunden – störst, äldst och mest använda.</p></div>${stat(['bitcoin', 'ethereum'])}
+  <div class="tier t-tillvaxt"><h3>Starkast tillväxtval inför 2027</h3><p>Riktig användning och stora ekosystem – mer uppsida, mer svängningar.</p></div>${stat(['solana', 'chainlink', 'jupiter-exchange-solana'])}
+  <div class="tier t-liten"><h3>Seriösa nya / starka intäkter just nu</h3><p>Väljs automatiskt: minst 1,5 mn $ i intäkter på 30 dagar eller ny listning på stor börs, minst 100 mn $ börsvärde, riktig handel – aldrig memecoins.</p></div>
+  ${dyn || '<div class="empty">Inga coins klarar de hårda kraven just nu.</div>'}
+  <p class="muted small" style="margin:8px 2px">Köp hellre lite i taget varje månad. ⭐ = din app (Crypto.com / Phantom).</p>`;
 }
 
 function vNya() {
@@ -244,7 +290,7 @@ function watchCard(c0) {
     ${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}
     ${p.amt > 0 ? `<div class="own">💼 Du äger ${esc(String(p.amt).replace('.', ','))} ${esc(c.sym)} = ${money(p.amt * c.usd)}</div>` : ''}
     <div class="muted small" style="margin-top:6px">Toppen: ${money(c.ath)}${c.ath_date ? ' (' + when(c.ath_date) + ')' : ''} · Börsvärde ${big(c.mcap)} · Tryck för ⭐ / innehav</div>
-  </div></div>`;
+  </div>${buyBlock(c)}</div>`;
 }
 function vLang() {
   const w = (S.data.watch || []).filter(c => !S.favOnly || pEntry(c.id).fav || pEntry(c.id).amt > 0);
@@ -261,19 +307,25 @@ function vLang() {
 
 function vGuide() {
   const st = (S.data && S.data.status) || {};
-  const SRC = { fx: 'Valutakurs USD/SEK', fng: 'Fear & Greed', watch: 'Kurser (CoinGecko)', listings: 'Börslistningar', trending: 'Trender (CoinGecko)', defi: 'DeFi-intäkter (DefiLlama)' };
+  const SRC = { fx: 'Valutakurs USD/SEK', fng: 'Fear & Greed', watch: 'Kurser (CoinGecko)', listings: 'Börslistningar', trending: 'Trender (CoinGecko)', defi: 'DeFi-intäkter (DefiLlama)', toppval: 'Toppval (strikta filter)', buy: 'Köplänkar (börsernas API:er)' };
   return `<h2>Guide &amp; Säkerhet</h2><p class="lead">Så köper du tryggt från Sverige och hittar nya coins själv.</p>
   <div class="card"><div class="row"><h3>Valuta</h3><span class="muted">1 USD = ${fx() ? nf(fx(), 2) : '–'} kr</span></div>
     <div class="seg" id="curSeg" style="margin-top:10px"><button data-c="SEK" class="${S.cur === 'SEK' ? 'on' : ''}">🇸🇪 SEK</button><button data-c="USD" class="${S.cur === 'USD' ? 'on' : ''}">🇺🇸 USD</button></div>
     <button class="bigbtn" id="liveBtn">↻ Hämta senaste kurser live</button>
     <p class="muted small" style="margin:8px 0 0">${S.liveAt ? 'Senast live: ' + when(S.liveAt, true) + ' (' + ago(S.liveAt) + ')' : 'Live-kurser hämtas direkt från CoinGecko.'}</p></div>
 
+  <div class="sec">⭐ Dina appar</div>
+  <div class="card mineapps">
+    <div class="ex"><div class="ic">🔷</div><div><b>Crypto.com</b> <span class="chip r-stor">MiCA-licens</span><p>Licens från Malta (MFSA) sedan jan 2025, godkänd för Sverige. Visas först på varje coin som finns där.</p><a href="https://crypto.com/eea" target="_blank" rel="noopener">crypto.com →</a></div></div>
+    <div class="ex"><div class="ic">👻</div><div><b>Phantom</b> <span class="chip c-ex">Egen plånbok · Web3</span><p>För Solana-coins via Jupiter – och funkar även för Ethereum, Base och Polygon. Ingen börs: <b>du har själv nycklarna</b>, så skriv aldrig in dina 12/24 ord någonstans.</p><a href="https://phantom.com" target="_blank" rel="noopener">phantom.com →</a> · <a href="https://jup.ag" target="_blank" rel="noopener">jup.ag →</a></div></div>
+  </div>
   <div class="sec">Var köper jag tryggt från Sverige?</div>
-  <div class="card"><p class="muted" style="margin:0 0 6px">Sedan juli 2026 måste kryptoappar ha EU:s <b>MiCA-licens</b> för att få erbjuda tjänster i Sverige. Dessa har det:</p>
+  <div class="card"><p class="muted" style="margin:0 0 6px">Sedan juli 2026 måste kryptoappar ha EU:s <b>MiCA-licens</b> för att få erbjuda tjänster i Sverige. Dessa har det (utöver Crypto.com):</p>
     <div class="ex"><div class="ic">🔵</div><div><b>Coinbase</b><p>Enklast att börja med. Stort och välkänt, bra iPhone-app.</p><a href="https://www.coinbase.com/sv" target="_blank" rel="noopener">coinbase.com →</a></div></div>
     <div class="ex"><div class="ic">🟣</div><div><b>Kraken</b><p>Stort utbud och låga avgifter (använd Kraken Pro för lägst avgift).</p><a href="https://www.kraken.com" target="_blank" rel="noopener">kraken.com →</a></div></div>
     <div class="ex"><div class="ic">🟠</div><div><b>Bybit EU</b><p>Fler nya coins och Launchpool. Använd <b>EU-appen</b>.</p><a href="https://www.bybit.eu" target="_blank" rel="noopener">bybit.eu →</a></div></div>
     <div class="ex"><div class="ic">🇸🇪</div><div><b>Safello</b><p>Svensk, med BankID och Swish – enkelt för de stora coinsen.</p><a href="https://safello.com/sv" target="_blank" rel="noopener">safello.com →</a></div></div>
+    <div class="ex"><div class="ic">🦄</div><div><b>Uniswap</b> <span class="chip c-ex">Web3 · DEX</span><p>För Ethereum/Base-coins som inte finns på börserna. Öppna i Phantom eller Crypto.com Onchain.</p><a href="https://app.uniswap.org/swap" target="_blank" rel="noopener">app.uniswap.org →</a></div></div>
     <div class="warn" style="margin:10px 0 0">🚫 <b>Öppna inte ett nytt Binance-konto från Sverige</b> – de saknar EU-licens här.</div></div>
 
   <div class="sec">Hur hittar jag nya coins själv?</div>
@@ -315,6 +367,7 @@ function openSheet(id) {
     <p class="muted" id="valP" style="margin:10px 2px 0"></p>
     <button class="bigbtn" id="saveB">Spara</button>
     ${p.amt > 0 || p.fav ? '<button class="bigbtn ghost" id="delB">Ta bort från min portfölj</button>' : ''}
+    ${buyBlock(c)}
     <div class="links2"><a class="lbtn" href="${cgUrl(c.cg || c.id, c.sym)}" target="_blank" rel="noopener">🦎 CoinGecko</a><a class="lbtn" href="${llamaUrl(c.slug, c.sym)}" target="_blank" rel="noopener">🦙 DefiLlama</a></div>
     <p class="muted small" style="margin:10px 2px 0">Sparas bara lokalt på din iPhone – ingen inloggning, ingen koppling till någon börs.</p>`;
   const parse = v => { const n = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(n) && n >= 0 ? n : 0; };
@@ -332,7 +385,7 @@ function closeSheet() { $('#sheet').classList.remove('show'); $('#sheetBg').clas
 function render(keepScroll) {
   if (!S.data) return;
   const y = window.scrollY;
-  const v = { oversikt: vOversikt, nya: vNya, lang: vLang, guide: vGuide }[S.view] || vOversikt;
+  const v = { oversikt: vOversikt, topp: vToppval, nya: vNya, lang: vLang, guide: vGuide }[S.view] || vOversikt;
   $('#app').innerHTML = v();
   document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
   $('#curBtn').textContent = S.cur;

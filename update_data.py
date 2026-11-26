@@ -16,6 +16,7 @@ Inget hittas på: varje coin, listning, pris och volym kommer direkt från käll
 """
 import json, os, re, sys, time, traceback, urllib.request, urllib.parse
 import xml.etree.ElementTree as ET
+import buy_links
 from email.utils import parsedate_to_datetime
 from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
@@ -60,6 +61,10 @@ WATCH = [
      "note": "⏳ Vänta / se upp: stor token-upplåsning 17 jan 2027."},
 ]
 MAJORS = ["bitcoin", "ethereum", "solana"]
+COIN_PLAT = {}   # CoinGecko-id -> {blockkedja: kontraktsadress}
+DEFI_TOP = []    # protokoll med störst intäkter (för Toppval)
+TOPPVAL_STATIC = ["bitcoin", "ethereum", "solana", "chainlink", "jupiter-exchange-solana"]
+MEME_WORDS = re.compile(r"meme|pepe|doge|inu|shib|bonk|wif|trump|pengu|cat|frog", re.I)
 STABLE_HINT = re.compile(r"(USD|EUR|CHF|GBP|JPY|SGD|AUD|CAD)", re.I)
 
 
@@ -339,9 +344,16 @@ def get_defi(limit=8):
                      "rev30": a["r30"], "rev_growth": (a["r30"] / a["p30"] - 1) * 100, "rev24": a["r24"],
                      "fees24": fee_by.get(key), "tvl": t[0] or None,
                      "tvl_chg7d": ((t[0] / t[1] - 1) * 100) if t[1] else None})
+    by_rev = sorted(rows, key=lambda r: r["rev30"], reverse=True)[:12]
     rows.sort(key=lambda r: r["rev_growth"], reverse=True)
     rows = rows[:limit]
-    mk = cg_markets([r["gecko"] for r in rows])
+    mk = cg_markets([r["gecko"] for r in rows] + [r["gecko"] for r in by_rev])
+    DEFI_TOP[:] = []
+    for r in by_rev:
+        c = mk.get(r["gecko"], {})
+        if c:
+            DEFI_TOP.append({**r, "sym": c.get("sym"), "usd": c.get("usd"), "chg24": c.get("chg24"), "mcap": c.get("mcap"),
+                             "vol": c.get("vol"), "img": c.get("img") or r.get("logo"), "cg": r["gecko"], "risk": risk_of(c.get("mcap"))})
     for r in rows:
         c = mk.get(r["gecko"], {})
         r.update({"sym": c.get("sym") or "", "usd": c.get("usd"), "chg24": c.get("chg24"), "mcap": c.get("mcap"),
@@ -394,7 +406,8 @@ def main():
     section("watch", watch)
 
     def listings():
-        coin_list = fetch(f"{CG}/coins/list")
+        coin_list = fetch(f"{CG}/coins/list?include_platform=true")
+        COIN_PLAT.update({c["id"]: c.get("platforms") or {} for c in coin_list})
         time.sleep(2)
         out = []
         for name, fn, args in (("Coinbase", coinbase_listings, ()), ("Kraken", kraken_listings, (fx,)),
@@ -459,6 +472,69 @@ def main():
     for t in [t for t in (data.get("trending") or []) if (t.get("vol") or 0) >= 5e6][:2]:
         hot.append({"kind": "trending", "ref": t})
     data["hot"] = hot
+
+    # ⭐ Toppval – dynamiska seriösa val (strikta filter, aldrig memecoins)
+    def toppval():
+        cands = []
+        for r in DEFI_TOP or (old.get("toppval") or {}).get("_defi_pool", []):
+            if r["rev30"] >= 1.5e6 and (r.get("mcap") or 0) >= 1e8 and (r.get("vol") or 0) >= 1e6 and r["cg"] not in TOPPVAL_STATIC:
+                cands.append({**r, "why_kind": "intakter", "score": r["rev30"]})
+        for e in data.get("listings") or []:
+            if e.get("cg") and (e.get("mcap") or 0) >= 1e8 and (e.get("vol") or 0) >= 2e6 and e["cg"] not in TOPPVAL_STATIC \
+                    and not MEME_WORDS.search(e.get("name", "") + " " + e.get("sym", "")):
+                cands.append({**e, "why_kind": "listning", "score": e["mcap"]})
+        # kolla CoinGecko-kategorier: släng memecoins
+        ok = []
+        for c in sorted([c for c in cands if c["why_kind"] == "intakter"], key=lambda c: -c["score"])[:4] + \
+                 sorted([c for c in cands if c["why_kind"] == "listning"], key=lambda c: -c["score"])[:2]:
+            try:
+                info = fetch(f"{CG}/coins/{c['cg']}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false", tries=2)
+                cats = " ".join(info.get("categories") or [])
+                if re.search(r"meme|launchpad|gambling|fan token", cats, re.I):
+                    continue
+                c["cats"] = [x for x in (info.get("categories") or []) if x][:3]
+            except Exception:  # noqa
+                continue
+            ok.append(c)
+            time.sleep(2.5)
+        rev = [c for c in ok if c["why_kind"] == "intakter"][:2]
+        lst = [c for c in ok if c["why_kind"] == "listning"][:1]
+        picks = (rev + lst) if lst else [c for c in ok if c["why_kind"] == "intakter"][:3]
+        for c in picks:
+            c.pop("score", None)
+        return {"dynamic": picks, "static": TOPPVAL_STATIC, "_defi_pool": DEFI_TOP[:8]}
+    section("toppval", toppval)
+
+    # 🛒 Var köper man? – verifierade köplänkar + Web3-väg för varje coin som visas
+    def buy():
+        if not COIN_PLAT:
+            COIN_PLAT.update({c["id"]: c.get("platforms") or {} for c in fetch(f"{CG}/coins/list?include_platform=true")})
+        coins = {}
+        def add(c):
+            key = c.get("cg") or c.get("id") or ("sym:" + (c.get("sym") or "").upper())
+            if key and key not in coins:
+                coins[key] = {"id": c.get("cg") or c.get("id"), "sym": c.get("sym"), "name": c.get("name"),
+                              "usd": c.get("usd"), "rank": c.get("rank")}
+        for sec in ("watch", "listings", "trending", "defi"):
+            for c in data.get(sec) or []:
+                add(c)
+        for c in (data.get("toppval") or {}).get("dynamic", []):
+            add(c)
+        out, cache = buy_links.build(coins, COIN_PLAT, data.get("fx"), old.get("url_cache"))
+        data["url_cache"] = cache
+        # unmatchade listningar: lita på börsen de listades på
+        for e in data.get("listings") or []:
+            if not e.get("cg"):
+                b = out.get("sym:" + e["sym"].upper()) or {"chains": [], "cex": [], "web3": []}
+                have = {x["ex"] for x in b["cex"]}
+                for x in e.get("exs", []):
+                    if x["ex"] not in have:
+                        b["cex"].append({"ex": x["ex"], "url": x["url"]})
+                out["sym:" + e["sym"].upper()] = b
+        return out
+    section("buy", buy)
+    if "url_cache" not in data and old.get("url_cache"):
+        data["url_cache"] = old["url_cache"]
 
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
