@@ -45,7 +45,7 @@ function big(usd, cur) {
   let v = usd; if (cur === 'SEK') { const r = fx(); if (!r) return '–'; v = usd * r; }
   const a = Math.abs(v);
   if (cur === 'SEK') {
-    if (a >= 1e12) return nf(v / 1e12, 1) + ' biljoner kr'; if (a >= 1e9) return nf(v / 1e9, 1) + ' mdr kr';
+    if (a >= 1e12) return nf(v / 1e12, 1) + ' bilj. kr'; if (a >= 1e9) return nf(v / 1e9, 1) + ' mdr kr';
     if (a >= 1e6) return nf(v / 1e6, 1) + ' mn kr'; if (a >= 1e3) return nf(v / 1e3, 0) + ' tkr'; return nf(v, 0) + ' kr';
   }
   if (a >= 1e12) return '$' + nf(v / 1e12, 2) + 'T'; if (a >= 1e9) return '$' + nf(v / 1e9, 1) + 'B';
