@@ -64,6 +64,7 @@ MAJORS = ["bitcoin", "ethereum", "solana"]
 COIN_PLAT = {}   # CoinGecko-id -> {blockkedja: kontraktsadress}
 DEFI_TOP = []    # protokoll med störst intäkter (för Toppval)
 TOPPVAL_STATIC = ["bitcoin", "ethereum", "solana", "chainlink", "jupiter-exchange-solana"]
+HIDE = re.compile(r"uniswap", re.I)  # Hevar vill inte se Uniswap i appen (1inch används i stället)
 MEME_WORDS = re.compile(r"meme|pepe|doge|inu|shib|bonk|wif|trump|pengu|cat|frog", re.I)
 STABLE_HINT = re.compile(r"(USD|EUR|CHF|GBP|JPY|SGD|AUD|CAD)", re.I)
 
@@ -476,7 +477,7 @@ def main():
     # ⭐ Toppval – dynamiska seriösa val (strikta filter, aldrig memecoins)
     def toppval():
         cands = []
-        for r in DEFI_TOP or (old.get("toppval") or {}).get("_defi_pool", []):
+        for r in [r for r in (DEFI_TOP or (old.get("toppval") or {}).get("_defi_pool", [])) if not HIDE.search(str(r.get("gecko")) + str(r.get("name")))]:
             if r["rev30"] >= 1.5e6 and (r.get("mcap") or 0) >= 1e8 and (r.get("vol") or 0) >= 1e6 and r["cg"] not in TOPPVAL_STATIC:
                 cands.append({**r, "why_kind": "intakter", "score": r["rev30"]})
         for e in data.get("listings") or []:
@@ -535,6 +536,22 @@ def main():
     section("buy", buy)
     if "url_cache" not in data and old.get("url_cache"):
         data["url_cache"] = old["url_cache"]
+
+    # dölj Uniswap överallt (protokoll, token och köpväg)
+    def hidden(x):
+        return isinstance(x, dict) and bool(HIDE.search(" ".join(str(x.get(k) or "") for k in ("id", "cg", "gecko", "name", "slug", "key", "logo", "img", "url"))))
+    for k in ("watch", "listings", "trending", "defi"):
+        if isinstance(data.get(k), list):
+            data[k] = [x for x in data[k] if not hidden(x)]
+    tp = data.get("toppval") or {}
+    for k in ("dynamic", "_defi_pool"):
+        if isinstance(tp.get(k), list):
+            tp[k] = [x for x in tp[k] if not hidden(x)]
+    data["hot"] = [h for h in data.get("hot") or [] if not hidden(h.get("ref"))]
+    if isinstance(data.get("buy"), dict):
+        data["buy"] = {k: v for k, v in data["buy"].items() if not HIDE.search(k)}
+    if isinstance(data.get("url_cache"), dict):
+        data["url_cache"] = {k: v for k, v in data["url_cache"].items() if not HIDE.search(k)}
 
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
