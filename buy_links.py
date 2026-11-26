@@ -48,6 +48,20 @@ def _json(url):
     return json.loads(_get(url)[2].decode("utf-8"))
 
 
+_INCH = {}
+
+
+def inch_tokens(chain_id):
+    """1inch:s publika tokenlista för en kedja (samma lista som 1inch-appen använder)."""
+    if chain_id not in _INCH:
+        try:
+            _INCH[chain_id] = {a.lower() for a in _json(f"https://tokens.1inch.io/v1.2/{chain_id}")}
+        except Exception as e:  # noqa
+            print(f"  ✗ 1inch tokenlista {chain_id}: {e}")
+            _INCH[chain_id] = set()
+    return _INCH[chain_id]
+
+
 def slugify(s):
     return re.sub(r"[^a-z0-9]+", "-", (s or "").lower()).strip("-")
 
@@ -231,14 +245,17 @@ def build(coins, coin_plat, fx, url_cache, old_buy=None):
         if sol:
             url = "https://jup.ag/swap/USDC-SOL" if cid == "solana" else f"https://jup.ag/swap/SOL-{sol}"
             web3.append({"ex": "Phantom / Jupiter", "chain": "Solana", "url": url})
-        evm = next(((k, plats[k]) for k in ("ethereum", "base", "arbitrum-one", "optimistic-ethereum", "polygon-pos",
-                                            "binance-smart-chain", "avalanche") if k in plats), None)
+        # 1inch: bara om kontraktet finns i 1inch:s egen tokenlista för kedjan (annars blir swap-rutan tom)
+        evm = None
+        for k in ("ethereum", "base", "arbitrum-one", "optimistic-ethereum", "polygon-pos", "binance-smart-chain", "avalanche"):
+            if k in plats and plats[k].lower() in inch_tokens(CHAIN[k][1][0]):
+                evm = (k, plats[k].lower())
+                break
         if cid == "ethereum":
             evm = ("ethereum", "ETH")
         if evm:
             k, addr = evm
             chain_id, native = CHAIN[k][1]
-            # 1inch (app.1inch.io -> 1inch.com/swap) – verifierat format: src=<kedja>:<token>&dst=<kedja>:<kontrakt>
             url = ("https://1inch.com/swap?src=1:USDC&dst=1:ETH" if cid == "ethereum"
                    else f"https://1inch.com/swap?src={chain_id}:{native}&dst={chain_id}:{addr}")
             web3.append({"ex": "1inch", "chain": CHAIN[k][0], "url": url,
