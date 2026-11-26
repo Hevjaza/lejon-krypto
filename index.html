@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lejon Krypto</title>
+<meta name="description" content="Nya coins, börslistningar, långsiktig bevakning och din egen portfölj – med riktiga live-kurser i kronor och dollar.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0f18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lejon Krypto">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="icon-192.png" alt="" class="logo"><div><h1>Lejon Krypto</h1><div class="upd" id="upd">Laddar…</div></div></div>
+  <div class="tools">
+    <button class="cur" id="curBtn" aria-label="Byt valuta">SEK</button>
+    <button class="refresh" id="refresh" aria-label="Hämta senaste kurser live">↻</button>
+  </div>
+</header>
+<main id="app"><div class="loading">Hämtar senaste kurserna…</div></main>
+<footer class="rg">Endast information, ingen finansiell rådgivning – inga garantier, krypto kan falla 50–80 %.</footer>
+<nav class="tabbar" id="tabbar">
+  <button data-v="oversikt" class="on"><span>◎</span>Översikt</button>
+  <button data-v="nya"><span>🚀</span>Nya coins</button>
+  <button data-v="lang"><span>📈</span>Långsiktigt</button>
+  <button data-v="guide"><span>🛡️</span>Guide</button>
+</nav>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
+<script src="app.js?v=1"></script>
+</body>
+</html>

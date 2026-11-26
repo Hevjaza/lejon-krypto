@@ -1,0 +1,17 @@
+{
+  "name": "Lejon Krypto – nya coins & bevakning",
+  "short_name": "Lejon Krypto",
+  "description": "Nya coins, börslistningar (Coinbase, Kraken, Bybit EU), långsiktig bevakning och din egen portfölj med live-kurser i SEK och USD.",
+  "lang": "sv-SE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f18",
+  "theme_color": "#0b0f18",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+    {"src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png"}
+  ]
+}
