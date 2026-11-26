@@ -198,8 +198,8 @@ function buyBlock(c, bigBtns) {
   if (!b || (!b.cex.length && !b.web3.length)) return `<div class="buy"><div class="buyh">🛒 Var köper du den från Sverige?</div><p class="muted small" style="margin:4px 0 0">Inte hittad hos någon MiCA-börs eller Web3-väg vi kan verifiera ännu.</p></div>`;
   const lbl = x => (bigBtns ? 'Köp på ' : '') + x.ex;
   const cex = b.cex.map(x => `<a class="bb ${x.ex === 'Crypto.com' ? 'mine' : ''}" href="${esc(x.url)}" target="_blank" rel="noopener">${x.ex === 'Crypto.com' ? '⭐ ' : ''}${esc(lbl(x))}</a>`).join('');
-  const web3 = b.web3.map(w => `<a class="bb w3 ${w.ex.startsWith('Phantom') ? 'mine' : ''}" href="${esc(w.url)}" target="_blank" rel="noopener">${w.ex.startsWith('Phantom') ? '👻 ' : '🦄 '}${esc(w.ex)}<small>${esc(w.chain)}</small></a>`).join('');
-  const evm = b.web3.find(w => w.ex === 'Uniswap');
+  const web3 = b.web3.map(w => `<a class="bb w3 ${w.ex.startsWith('Phantom') ? 'mine' : ''}" href="${esc(w.url)}" target="_blank" rel="noopener">${w.ex.startsWith('Phantom') ? '👻 ' : '🔀 '}${esc(w.ex)}<small>${esc(w.chain)}</small></a>`).join('');
+  const evm = b.web3.find(w => w.ex === '1inch');
   return `<div class="buy ${bigBtns ? 'big' : ''}"><div class="buyh">🛒 Var köper du den från Sverige?</div>
     ${b.chains && b.chains.length ? `<div class="chips" style="margin:6px 0 2px">${chainChips(c)}</div>` : ''}
     ${b.cex.length ? `<div class="buyl">🏦 Börs (MiCA-licens)</div><div class="bbs">${cex}</div>` : ''}
@@ -325,7 +325,7 @@ function vGuide() {
     <div class="ex"><div class="ic">🟣</div><div><b>Kraken</b><p>Stort utbud och låga avgifter (använd Kraken Pro för lägst avgift).</p><a href="https://www.kraken.com" target="_blank" rel="noopener">kraken.com →</a></div></div>
     <div class="ex"><div class="ic">🟠</div><div><b>Bybit EU</b><p>Fler nya coins och Launchpool. Använd <b>EU-appen</b>.</p><a href="https://www.bybit.eu" target="_blank" rel="noopener">bybit.eu →</a></div></div>
     <div class="ex"><div class="ic">🇸🇪</div><div><b>Safello</b><p>Svensk, med BankID och Swish – enkelt för de stora coinsen.</p><a href="https://safello.com/sv" target="_blank" rel="noopener">safello.com →</a></div></div>
-    <div class="ex"><div class="ic">🦄</div><div><b>Uniswap</b> <span class="chip c-ex">Web3 · DEX</span><p>För Ethereum/Base-coins som inte finns på börserna. Öppna i Phantom eller Crypto.com Onchain.</p><a href="https://app.uniswap.org/swap" target="_blank" rel="noopener">app.uniswap.org →</a></div></div>
+    <div class="ex"><div class="ic">🔀</div><div><b>1inch</b> <span class="chip c-ex">Web3 · DEX</span><p>Hittar bästa priset för Ethereum-, Base-, Arbitrum-, Polygon- och BNB-coins som inte finns på börserna. Öppna i Phantom eller Crypto.com Onchain.</p><a href="https://1inch.com/swap" target="_blank" rel="noopener">1inch.com →</a></div></div>
     <div class="warn" style="margin:10px 0 0">🚫 <b>Öppna inte ett nytt Binance-konto från Sverige</b> – de saknar EU-licens här.</div></div>
 
   <div class="sec">Hur hittar jag nya coins själv?</div>

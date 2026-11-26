@@ -4,7 +4,7 @@ Börser (alla med MiCA-licens passporterad till Sverige enligt ESMA:s register, 
   Crypto.com (Foris DAX MT, Malta), Coinbase (Luxembourg), Kraken (Payward, Irland),
   Bybit EU (Österrike), Safello (Sverige).  ALDRIG Binance (saknar MiCA-licens).
 Web3 (egen plånbok, ingen licens – du ansvarar själv):
-  Phantom + Jupiter (Solana), Uniswap / Phantom / Crypto.com Onchain (Ethereum, Base, Arbitrum m.fl.)
+  Phantom + Jupiter (Solana), 1inch / Phantom / Crypto.com Onchain (Ethereum, Base, Arbitrum, Polygon, BNB m.fl.)
 
 Regler – inget gissas:
   * En coin räknas som "finns på börsen" bara om börsens publika API listar symbolen OCH
@@ -20,11 +20,11 @@ from datetime import datetime, timedelta
 
 UA = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1"}
 
-CHAIN = {  # CoinGecko-plattform -> (visningsnamn, uniswap-kedja eller None)
-    "solana": ("Solana", None), "ethereum": ("Ethereum", "mainnet"), "base": ("Base", "base"),
-    "arbitrum-one": ("Arbitrum", "arbitrum"), "optimistic-ethereum": ("Optimism", "optimism"),
-    "polygon-pos": ("Polygon", "polygon"), "binance-smart-chain": ("BNB Chain", "bnb"),
-    "avalanche": ("Avalanche", "avalanche"), "unichain": ("Unichain", "unichain"),
+CHAIN = {  # CoinGecko-plattform -> (visningsnamn, (1inch kedje-id, inbyggd betal-token) eller None)
+    "solana": ("Solana", None), "ethereum": ("Ethereum", (1, "ETH")), "base": ("Base", (8453, "ETH")),
+    "arbitrum-one": ("Arbitrum", (42161, "ETH")), "optimistic-ethereum": ("Optimism", (10, "ETH")),
+    "polygon-pos": ("Polygon", (137, "POL")), "binance-smart-chain": ("BNB Chain", (56, "BNB")),
+    "avalanche": ("Avalanche", (43114, "AVAX")), "unichain": ("Unichain", None),
     "hyperevm": ("HyperEVM", None), "hyperliquid": ("Hyperliquid", None), "sui": ("Sui", None),
     "tron": ("Tron", None), "the-open-network": ("TON", None), "near-protocol": ("NEAR", None),
     "aptos": ("Aptos", None), "sonic": ("Sonic", None), "berachain": ("Berachain", None),
@@ -237,9 +237,11 @@ def build(coins, coin_plat, fx, url_cache, old_buy=None):
             evm = ("ethereum", "ETH")
         if evm:
             k, addr = evm
-            uni = CHAIN[k][1]
-            web3.append({"ex": "Uniswap", "chain": CHAIN[k][0],
-                         "url": f"https://app.uniswap.org/swap?chain={uni}&outputCurrency={addr}",
+            chain_id, native = CHAIN[k][1]
+            # 1inch (app.1inch.io -> 1inch.com/swap) – verifierat format: src=<kedja>:<token>&dst=<kedja>:<kontrakt>
+            url = ("https://1inch.com/swap?src=1:USDC&dst=1:ETH" if cid == "ethereum"
+                   else f"https://1inch.com/swap?src={chain_id}:{native}&dst={chain_id}:{addr}")
+            web3.append({"ex": "1inch", "chain": CHAIN[k][0], "url": url,
                          "also": "Phantom" if k in EVM_PHANTOM else "", "cdc_onchain": True})
         out[key] = {"chains": chains[:3], "cex": cex, "web3": web3}
     return out, cache
