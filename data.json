@@ -1,38 +1,38 @@
 {
  "app": "Lejon Krypto",
- "updated": "2026-12-01T08:53:48+01:00",
+ "updated": "2026-12-01T17:54:15+01:00",
  "status": {
   "fx": {
    "ok": true,
-   "at": "2026-12-01T08:53:48+01:00"
+   "at": "2026-12-01T17:54:16+01:00"
   },
   "fng": {
    "ok": true,
-   "at": "2026-12-01T08:53:49+01:00"
+   "at": "2026-12-01T17:54:16+01:00"
   },
   "watch": {
    "ok": true,
-   "at": "2026-12-01T08:53:52+01:00"
+   "at": "2026-12-01T17:54:19+01:00"
   },
   "listings": {
    "ok": true,
-   "at": "2026-12-01T08:54:05+01:00"
+   "at": "2026-12-01T17:54:34+01:00"
   },
   "trending": {
    "ok": true,
-   "at": "2026-12-01T08:54:08+01:00"
+   "at": "2026-12-01T17:54:36+01:00"
   },
   "defi": {
    "ok": true,
-   "at": "2026-12-01T08:54:12+01:00"
+   "at": "2026-12-01T17:54:41+01:00"
   },
   "toppval": {
    "ok": true,
-   "at": "2026-12-01T08:54:26+01:00"
+   "at": "2026-12-01T17:54:54+01:00"
   },
   "buy": {
    "ok": true,
-   "at": "2026-12-01T08:54:32+01:00"
+   "at": "2026-12-01T17:55:02+01:00"
   }
  },
  "fx": {
@@ -40,7 +40,7 @@
   "usd_eur": 0.918265,
   "source": "open.er-api.com",
   "source_time": "Tue, 01 Dec 2026 00:02:31 +0000",
-  "at": "2026-12-01T08:53:48+01:00"
+  "at": "2026-12-01T17:54:16+01:00"
  },
  "fng": {
   "now": {
@@ -59,7 +59,7 @@
    "date": "2026-11-24"
   },
   "source": "alternative.me",
-  "at": "2026-12-01T08:53:49+01:00"
+  "at": "2026-12-01T17:54:16+01:00"
  },
  "watch": [
   {
@@ -70,14 +70,14 @@
    "why": "Den största och mest etablerade – \"digitalt guld\" som stora fonder och ETF:er köper.",
    "risk": "Lägst risk i krypto, men kan ändå falla 50–75 % i en björnmarknad.",
    "img": "https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400",
-   "usd": 60598.0,
-   "chg24": 1.62491,
-   "chg7d": -0.0478,
-   "mcap": 1219199786826.0,
+   "usd": 60703.0,
+   "chg24": 3.29528,
+   "chg7d": 1.0801,
+   "mcap": 1221490076623.0,
    "rank": 1,
-   "vol": 34892913738.0,
+   "vol": 35894831345.0,
    "ath": 126080.0,
-   "ath_chg": -51.93713,
+   "ath_chg": -51.85355,
    "ath_date": "2025-10-06"
   },
   {
@@ -88,14 +88,14 @@
    "why": "Största nätverket för appar, stablecoins och banker som bygger på blockkedja.",
    "risk": "Mer uppsida än BTC när marknaden vänder – men faller också hårdare.",
    "img": "https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628",
-   "usd": 1699.72,
-   "chg24": 2.16794,
-   "chg7d": -0.4586,
-   "mcap": 207821703131.0,
+   "usd": 1684.96,
+   "chg24": 3.26638,
+   "chg7d": 0.4772,
+   "mcap": 206018502217.0,
    "rank": 2,
-   "vol": 12734295355.0,
+   "vol": 13327956988.0,
    "ath": 4946.05,
-   "ath_chg": -65.63486,
+   "ath_chg": -65.93317,
    "ath_date": "2025-08-24"
   },
   {
@@ -106,14 +106,14 @@
    "why": "Snabbt och billigt nätverk med många användare, riktiga intäkter och ETF:er.",
    "risk": "Stora svängningar – långt under toppen och har haft driftstopp förr.",
    "img": "https://coin-images.coingecko.com/coins/images/4128/large/solana.png?1718769756",
-   "usd": 73.14,
-   "chg24": 2.01086,
-   "chg7d": 1.8404,
-   "mcap": 43340138137.0,
+   "usd": 73.24,
+   "chg24": 3.6934,
+   "chg7d": 5.1645,
+   "mcap": 43406943984.0,
    "rank": 7,
-   "vol": 2568073047.0,
+   "vol": 2534524354.0,
    "ath": 293.31,
-   "ath_chg": -75.06539,
+   "ath_chg": -75.02985,
    "ath_date": "2025-01-19"
   },
   {
@@ -124,14 +124,14 @@
    "why": "Infrastruktur som banker och finansbolag (t.ex. Swift, DTCC) faktiskt använder.",
    "risk": "Bra teknik betyder inte alltid att token-priset stiger lika mycket.",
    "img": "https://coin-images.coingecko.com/coins/images/877/large/Chainlink_Logo_500.png?1760023405",
-   "usd": 9.36,
-   "chg24": 2.84062,
-   "chg7d": 2.2888,
-   "mcap": 7175138069.0,
+   "usd": 9.12,
+   "chg24": 0.94489,
+   "chg7d": 3.3469,
+   "mcap": 6995663104.0,
    "rank": 16,
-   "vol": 271821090.0,
+   "vol": 284018169.0,
    "ath": 52.7,
-   "ath_chg": -82.24425,
+   "ath_chg": -82.68867,
    "ath_date": "2021-05-09"
   },
   {
@@ -143,14 +143,14 @@
    "risk": "Redan stor, och nya tokens låses upp varje månad under 2027 – kan pressa priset.",
    "note": "🔓 Månatliga token-upplåsningar under 2027 – köp hellre i små steg.",
    "img": "https://coin-images.coingecko.com/coins/images/50882/large/hyperliquid.jpg?1729431300",
-   "usd": 69.05,
-   "chg24": 3.34204,
-   "chg7d": 7.0695,
-   "mcap": 16409141844.0,
+   "usd": 68.72,
+   "chg24": 6.4386,
+   "chg7d": 12.0873,
+   "mcap": 16336525880.0,
    "rank": 10,
-   "vol": 1193892623.0,
+   "vol": 1268915286.0,
    "ath": 97.96,
-   "ath_chg": -29.51226,
+   "ath_chg": -29.85335,
    "ath_date": "2026-09-23"
   },
   {
@@ -161,14 +161,14 @@
    "why": "Störst inom decentraliserad AI – ett nätverk där AI-modeller tävlar och belönas.",
    "risk": "Spännande men svårt att värdera, och kursen är mycket skakig.",
    "img": "https://coin-images.coingecko.com/coins/images/28452/large/ARUsPeNQ_400x400.jpeg?1696527447",
-   "usd": 185.07,
-   "chg24": 0.09403,
-   "chg7d": -3.6726,
-   "mcap": 2171426553.0,
+   "usd": 185.12,
+   "chg24": 2.45241,
+   "chg7d": 1.8773,
+   "mcap": 2171964368.0,
    "rank": 40,
-   "vol": 89253723.0,
+   "vol": 97351484.0,
    "ath": 757.6,
-   "ath_chg": -75.57186,
+   "ath_chg": -75.56458,
    "ath_date": "2024-03-07"
   },
   {
@@ -179,14 +179,14 @@
    "why": "Solanas största handelsplattform med riktiga intäkter och återköp av egna tokens.",
    "risk": "Mindre coin – kan röra sig hårt åt båda hållen. Upplåsningar pausade just nu.",
    "img": "https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489",
-   "usd": 0.242036,
-   "chg24": -2.26233,
-   "chg7d": -0.3423,
-   "mcap": 803408048.0,
-   "rank": 77,
-   "vol": 49913977.0,
+   "usd": 0.246041,
+   "chg24": 1.9773,
+   "chg7d": 9.3364,
+   "mcap": 816589997.0,
+   "rank": 76,
+   "vol": 53249893.0,
    "ath": 2.0,
-   "ath_chg": -87.89826,
+   "ath_chg": -87.69801,
    "ath_date": "2024-01-31"
   },
   {
@@ -197,14 +197,14 @@
    "why": "Litet börsvärde jämfört med pengarna i protokollet, med återköp från avgifter.",
    "risk": "Hög risk – beroende av att DeFi-räntor och aktivitet håller i sig.",
    "img": "https://coin-images.coingecko.com/coins/images/15069/large/Pendle_Logo_Normal-03.png?1696514728",
-   "usd": 1.22,
-   "chg24": 3.11803,
-   "chg7d": -8.1041,
-   "mcap": 211907775.0,
+   "usd": 1.21,
+   "chg24": 4.92719,
+   "chg7d": -4.3351,
+   "mcap": 210946444.0,
    "rank": 149,
-   "vol": 43778885.0,
+   "vol": 41664043.0,
    "ath": 7.5,
-   "ath_chg": -83.7878,
+   "ath_chg": -83.86152,
    "ath_date": "2024-04-11"
   },
   {
@@ -216,14 +216,14 @@
    "risk": "Stor upplåsning av nya tokens 17 januari 2027 – kan pressa priset kraftigt.",
    "note": "⏳ Vänta / se upp: stor token-upplåsning 17 jan 2027.",
    "img": "https://coin-images.coingecko.com/coins/images/26580/large/ONDO.png?1696525656",
-   "usd": 0.284456,
-   "chg24": 2.72464,
-   "chg7d": -2.8853,
-   "mcap": 1385108062.0,
+   "usd": 0.284579,
+   "chg24": 4.00468,
+   "chg7d": 2.0857,
+   "mcap": 1385852859.0,
    "rank": 55,
-   "vol": 69413483.0,
+   "vol": 67784582.0,
    "ath": 2.14,
-   "ath_chg": -86.70866,
+   "ath_chg": -86.70289,
    "ath_date": "2024-12-15"
   }
  ],
@@ -233,11 +233,11 @@
    "name": "Extended",
    "cg": "extended-2",
    "img": "https://coin-images.coingecko.com/coins/images/102179927/large/extended.png?1793359432",
-   "usd": 0.143588,
-   "chg24": null,
-   "mcap": 47181567.0,
-   "vol": 17606521.0,
-   "rank": 414,
+   "usd": 0.143525,
+   "chg24": 3.32117,
+   "mcap": 47151375.0,
+   "vol": 17174501.0,
+   "rank": 415,
    "risk": "tidig",
    "date": "2026-11-30T16:30:24+01:00",
    "exs": [
@@ -254,11 +254,11 @@
    "name": "BitFi",
    "cg": "bitfi",
    "img": "https://coin-images.coingecko.com/coins/images/102180287/large/BFI.png?1794741988",
-   "usd": 0.02768998,
-   "chg24": -1.18612,
-   "mcap": 893143.0,
-   "vol": 555776.0,
-   "rank": 2892,
+   "usd": 0.02817883,
+   "chg24": -5.6759,
+   "mcap": 908911.0,
+   "vol": 9321.69,
+   "rank": 2889,
    "risk": "tidig",
    "date": "2026-11-20T18:22:13+01:00",
    "exs": [
@@ -275,11 +275,11 @@
    "name": "infiniFi Token",
    "cg": "infinifi-token",
    "img": "https://coin-images.coingecko.com/coins/images/102180232/large/photo_2026-11-09_14-06-39.jpg?1794424791",
-   "usd": 0.06529,
-   "chg24": -2.34631,
-   "mcap": 1334761.0,
-   "vol": 440131.0,
-   "rank": 2498,
+   "usd": 0.062449,
+   "chg24": -1.36374,
+   "mcap": 1276730.0,
+   "vol": 247341.0,
+   "rank": 2556,
    "risk": "tidig",
    "date": "2026-11-17T18:18:21+01:00",
    "exs": [
@@ -296,10 +296,10 @@
    "name": "Xsolla Gas",
    "cg": "xsolla-gas",
    "img": "https://coin-images.coingecko.com/coins/images/102180175/large/Xsolla_-_XLA_Gold_Gas_Logo_200x200.png?1794130637",
-   "usd": 0.989436,
-   "chg24": -0.18445,
+   "usd": 0.991421,
+   "chg24": 0.14148,
    "mcap": null,
-   "vol": 922073.0,
+   "vol": 889247.0,
    "rank": null,
    "risk": "tidig",
    "date": "2026-11-17T17:45:45+01:00",
@@ -317,11 +317,11 @@
    "name": "Pearl",
    "cg": "pearl-2",
    "img": "https://coin-images.coingecko.com/coins/images/102173580/large/pearl.png?1780324634",
-   "usd": 1.65,
-   "chg24": 1.40675,
-   "mcap": 651883033.0,
-   "vol": 20791294.0,
-   "rank": 85,
+   "usd": 1.69,
+   "chg24": 0.72487,
+   "mcap": 668048602.0,
+   "vol": 20771149.0,
+   "rank": 84,
    "risk": "mellan",
    "date": "2026-11-13T15:38:42+01:00",
    "exs": [
@@ -344,10 +344,10 @@
    "name": "Collector Crypt",
    "cg": null,
    "img": null,
-   "usd": 0.16557,
-   "chg24": 3.3714178685147,
+   "usd": 0.16944,
+   "chg24": 6.29861982434128,
    "mcap": null,
-   "vol": 103902.21,
+   "vol": 101287.89,
    "rank": null,
    "risk": "tidig",
    "date": "2026-11-06T18:02:00+01:00",
@@ -355,7 +355,7 @@
     {
      "ex": "Coinbase",
      "date": "2026-11-06T18:02:00+01:00",
-     "url": "https://www.coinbase.com/advanced-trade/spot/CARD-USDC",
+     "url": "https://www.coinbase.com/advanced-trade/spot/CARD-USD",
      "status": "listad"
     }
    ]
@@ -392,10 +392,10 @@
    "name": "Stable",
    "cg": null,
    "img": null,
-   "usd": 0.02382,
-   "chg24": -0.62578222778473,
+   "usd": 0.0237,
+   "chg24": 1.49892933618844,
    "mcap": null,
-   "vol": 15237.82,
+   "vol": 12963.07,
    "rank": null,
    "risk": "tidig",
    "date": "2026-10-27T16:54:00+01:00",
@@ -413,11 +413,11 @@
    "name": "Ritual",
    "cg": "ritual",
    "img": "https://coin-images.coingecko.com/coins/images/102179818/large/ritual.jpg?1793166091",
-   "usd": 0.02271594,
-   "chg24": -7.73676,
-   "mcap": 40888697.0,
-   "vol": 2130783.0,
-   "rank": 452,
+   "usd": 0.02361716,
+   "chg24": 2.58794,
+   "mcap": 42510513.0,
+   "vol": 2200173.0,
+   "rank": 443,
    "risk": "tidig",
    "date": "2026-10-26T15:09:00+01:00",
    "exs": [
@@ -434,11 +434,11 @@
    "name": "saffron.finance",
    "cg": "saffron-finance",
    "img": "https://coin-images.coingecko.com/coins/images/13117/large/sfi_red_250px.png?1696512904",
-   "usd": 58.25,
-   "chg24": 2.12517,
-   "mcap": 4668193.0,
-   "vol": 51283.0,
-   "rank": 1560,
+   "usd": 55.17,
+   "chg24": -2.86783,
+   "mcap": 4421263.0,
+   "vol": 48011.0,
+   "rank": 1594,
    "risk": "tidig",
    "date": "2026-10-23T17:54:46+02:00",
    "exs": [
@@ -455,10 +455,10 @@
    "name": "NEXO",
    "cg": "nexo",
    "img": "https://coin-images.coingecko.com/coins/images/3695/large/CG-nexo-token-200x200_2x.png?1730414360",
-   "usd": 0.60981,
-   "chg24": -0.70766,
-   "mcap": 609809895.0,
-   "vol": 4791334.0,
+   "usd": 0.608332,
+   "chg24": 0.55474,
+   "mcap": 608404185.0,
+   "vol": 2718193.0,
    "rank": 89,
    "risk": "mellan",
    "date": "2026-10-22T17:30:35+02:00",
@@ -476,11 +476,11 @@
    "name": "Axis Robotics",
    "cg": "axis-robotics",
    "img": "https://coin-images.coingecko.com/coins/images/102178869/large/axisrobotics.png?1790578974",
-   "usd": 0.070909,
-   "chg24": 2.37163,
-   "mcap": 11700059.0,
-   "vol": 7230915.0,
-   "rank": 1016,
+   "usd": 0.070457,
+   "chg24": 4.81872,
+   "mcap": 11550929.0,
+   "vol": 7598255.0,
+   "rank": 1021,
    "risk": "tidig",
    "date": "2026-10-20T18:11:00+02:00",
    "exs": [
@@ -497,11 +497,11 @@
    "name": "Data Network",
    "cg": "story-2",
    "img": "https://coin-images.coingecko.com/coins/images/54035/large/CMC_%281%29.png?1782401376",
-   "usd": 0.076245,
-   "chg24": 2.34305,
-   "mcap": 27604843.0,
-   "vol": 5000269.0,
-   "rank": 605,
+   "usd": 0.076885,
+   "chg24": 2.93753,
+   "mcap": 27769184.0,
+   "vol": 6444103.0,
+   "rank": 601,
    "risk": "tidig",
    "date": "2026-10-08T17:07:00+02:00",
    "exs": [
@@ -518,11 +518,11 @@
    "name": "Ethos",
    "cg": "whuffie",
    "img": "https://coin-images.coingecko.com/coins/images/102176882/large/whuf-logo-250.png?1793249228",
-   "usd": 0.92838,
-   "chg24": 0.05745,
-   "mcap": 1274137.0,
-   "vol": 197016.0,
-   "rank": 2553,
+   "usd": 0.968559,
+   "chg24": -3.24282,
+   "mcap": 1326390.0,
+   "vol": 178537.0,
+   "rank": 2513,
    "risk": "tidig",
    "date": "2026-10-07T19:36:00+02:00",
    "exs": [
@@ -539,10 +539,10 @@
    "name": "Pons",
    "cg": "pons",
    "img": "https://coin-images.coingecko.com/coins/images/102174571/large/jhitvkisdq8fhxvimdkpcw7y3dx5.?1784093932",
-   "usd": 0.116959,
-   "chg24": -3.61772,
-   "mcap": 78069905.0,
-   "vol": 25874386.0,
+   "usd": 0.117069,
+   "chg24": 0.97632,
+   "mcap": 78155374.0,
+   "vol": 22470755.0,
    "rank": 286,
    "risk": "tidig",
    "date": "2026-10-07T17:56:00+02:00",
@@ -566,11 +566,11 @@
    "name": "KiiChain",
    "cg": "kiichain",
    "img": "https://coin-images.coingecko.com/coins/images/102175539/large/KII.jpg?1786688852",
-   "usd": 0.083612,
-   "chg24": -0.98237,
-   "mcap": 29715387.0,
-   "vol": 5541340.0,
-   "rank": 568,
+   "usd": 0.083643,
+   "chg24": 0.1556,
+   "mcap": 29729163.0,
+   "vol": 6733326.0,
+   "rank": 572,
    "risk": "tidig",
    "date": "2026-08-14T16:44:03+02:00",
    "exs": [
@@ -587,11 +587,11 @@
    "name": "Grove",
    "cg": "grove-2",
    "img": "https://coin-images.coingecko.com/coins/images/102174315/large/Grove_Token_Yellow_No-Stroke_1.png?1783091447",
-   "usd": 0.0052015,
-   "chg24": 1.12238,
-   "mcap": 5274257.0,
-   "vol": 372711.0,
-   "rank": 1482,
+   "usd": 0.00522445,
+   "chg24": 1.88095,
+   "mcap": 5297529.0,
+   "vol": 357261.0,
+   "rank": 1480,
    "risk": "tidig",
    "date": "2026-07-08T15:44:39+02:00",
    "exs": [
@@ -608,11 +608,11 @@
    "name": "Arcium",
    "cg": "arcium",
    "img": "https://coin-images.coingecko.com/coins/images/54948/large/Arcium_Logomark_04_400x400_circle.png?1782278429",
-   "usd": 0.18044,
-   "chg24": 2.56737,
-   "mcap": 37681569.0,
-   "vol": 6553056.0,
-   "rank": 482,
+   "usd": 0.183021,
+   "chg24": 0.35478,
+   "mcap": 38205124.0,
+   "vol": 3869675.0,
+   "rank": 475,
    "risk": "tidig",
    "date": "2026-06-24T14:17:34+02:00",
    "exs": [
@@ -627,220 +627,220 @@
  ],
  "trending": [
   {
-   "id": "evaa-protocol",
-   "sym": "EVAA",
-   "name": "EVAA Protocol",
-   "img": "https://coin-images.coingecko.com/coins/images/69601/large/evaa.png?1759214696",
-   "usd": 13.82,
-   "chg24": 30.03864,
-   "chg7d": 436.8794,
-   "mcap": 91482685.0,
-   "rank": 254,
-   "vol": 257578456.0,
-   "ath": 18.69,
-   "ath_chg": -26.04349,
-   "ath_date": "2026-11-30",
+   "id": "asenseai",
+   "sym": "ASENSE",
+   "name": "AsenseAI",
+   "img": "https://coin-images.coingecko.com/coins/images/102179328/large/asense.png?1791465945",
+   "usd": 0.01746358,
+   "chg24": null,
+   "chg7d": 689471.6012,
+   "mcap": 17464910.0,
+   "rank": 808,
+   "vol": 87506590.0,
+   "ath": 0.02506394,
+   "ath_chg": -30.32389,
+   "ath_date": "2026-12-01",
    "pos": 1,
    "risk": "tidig",
-   "cg": "evaa-protocol"
+   "cg": "asenseai"
   },
   {
-   "id": "pudgy-penguins",
-   "sym": "PENGU",
-   "name": "Pudgy Penguins",
-   "img": "https://coin-images.coingecko.com/coins/images/52622/large/PUDGY_PENGUINS_PENGU_PFP.png?1733809110",
-   "usd": 0.00450135,
-   "chg24": 3.56789,
-   "chg7d": -0.0996,
-   "mcap": 282956506.0,
-   "rank": 124,
-   "vol": 56461059.0,
-   "ath": 0.068447,
-   "ath_chg": -93.42357,
-   "ath_date": "2024-12-17",
+   "id": "official-trump",
+   "sym": "TRUMP",
+   "name": "Official Trump",
+   "img": "https://coin-images.coingecko.com/coins/images/53746/large/trump.png?1737171561",
+   "usd": 0.942418,
+   "chg24": 29.77591,
+   "chg7d": 22.9446,
+   "mcap": 275678925.0,
+   "rank": 129,
+   "vol": 440232911.0,
+   "ath": 73.43,
+   "ath_chg": -98.71658,
+   "ath_date": "2025-01-19",
    "pos": 2,
    "risk": "mellan",
-   "cg": "pudgy-penguins"
+   "cg": "official-trump"
   },
   {
    "id": "world-liberty-financial",
    "sym": "WLFI",
    "name": "World Liberty Financial",
    "img": "https://coin-images.coingecko.com/coins/images/50767/large/wlfi.png?1756438915",
-   "usd": 0.01354357,
-   "chg24": -3.50887,
-   "chg7d": -66.1168,
-   "mcap": 428830125.0,
+   "usd": 0.01553849,
+   "chg24": 22.17131,
+   "chg7d": -61.7965,
+   "mcap": 413628490.0,
    "rank": 107,
-   "vol": 176220420.0,
+   "vol": 249013171.0,
    "ath": 0.331336,
-   "ath_chg": -95.91244,
+   "ath_chg": -95.31035,
    "ath_date": "2025-09-01",
    "pos": 3,
    "risk": "mellan",
    "cg": "world-liberty-financial"
   },
   {
+   "id": "pudgy-penguins",
+   "sym": "PENGU",
+   "name": "Pudgy Penguins",
+   "img": "https://coin-images.coingecko.com/coins/images/52622/large/PUDGY_PENGUINS_PENGU_PFP.png?1733809110",
+   "usd": 0.00449571,
+   "chg24": 3.80367,
+   "chg7d": 5.6727,
+   "mcap": 282554407.0,
+   "rank": 125,
+   "vol": 53603859.0,
+   "ath": 0.068447,
+   "ath_chg": -93.43181,
+   "ath_date": "2024-12-17",
+   "pos": 4,
+   "risk": "mellan",
+   "cg": "pudgy-penguins"
+  },
+  {
+   "id": "evaa-protocol",
+   "sym": "EVAA",
+   "name": "EVAA Protocol",
+   "img": "https://coin-images.coingecko.com/coins/images/69601/large/evaa.png?1759214696",
+   "usd": 15.71,
+   "chg24": -5.40306,
+   "chg7d": 547.7187,
+   "mcap": 104096972.0,
+   "rank": 236,
+   "vol": 184047578.0,
+   "ath": 18.69,
+   "ath_chg": -15.97644,
+   "ath_date": "2026-11-30",
+   "pos": 5,
+   "risk": "mellan",
+   "cg": "evaa-protocol"
+  },
+  {
    "id": "extended-2",
    "sym": "XTEN",
    "name": "Extended",
    "img": "https://coin-images.coingecko.com/coins/images/102179927/large/extended.png?1793359432",
-   "usd": 0.143588,
-   "chg24": null,
+   "usd": 0.143525,
+   "chg24": 3.32117,
    "chg7d": null,
-   "mcap": 47181567.0,
-   "rank": 414,
-   "vol": 17606521.0,
-   "ath": 0.151046,
-   "ath_chg": -4.9372,
-   "ath_date": "2026-11-30",
-   "pos": 4,
+   "mcap": 47151375.0,
+   "rank": 415,
+   "vol": 17174501.0,
+   "ath": 0.156799,
+   "ath_chg": -8.46532,
+   "ath_date": "2026-12-01",
+   "pos": 6,
    "risk": "tidig",
    "cg": "extended-2"
-  },
-  {
-   "id": "pons",
-   "sym": "PONS",
-   "name": "Pons",
-   "img": "https://coin-images.coingecko.com/coins/images/102174571/large/jhitvkisdq8fhxvimdkpcw7y3dx5.?1784093932",
-   "usd": 0.116959,
-   "chg24": -3.61772,
-   "chg7d": 26.617,
-   "mcap": 78069905.0,
-   "rank": 286,
-   "vol": 25874386.0,
-   "ath": 0.971034,
-   "ath_chg": -87.95522,
-   "ath_date": "2026-09-05",
-   "pos": 5,
-   "risk": "tidig",
-   "cg": "pons"
-  },
-  {
-   "id": "ethereum",
-   "sym": "ETH",
-   "name": "Ethereum",
-   "img": "https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628",
-   "usd": 1698.76,
-   "chg24": 2.16794,
-   "chg7d": -0.4586,
-   "mcap": 207704666880.0,
-   "rank": 2,
-   "vol": 12740796428.0,
-   "ath": 4946.05,
-   "ath_chg": -65.65421,
-   "ath_date": "2025-08-24",
-   "pos": 6,
-   "risk": "stor",
-   "cg": "ethereum"
-  },
-  {
-   "id": "pearl-2",
-   "sym": "PEARL",
-   "name": "Pearl",
-   "img": "https://coin-images.coingecko.com/coins/images/102173580/large/pearl.png?1780324634",
-   "usd": 1.65,
-   "chg24": 1.40675,
-   "chg7d": -24.81,
-   "mcap": 651883033.0,
-   "rank": 85,
-   "vol": 20791294.0,
-   "ath": 2.48,
-   "ath_chg": -33.64459,
-   "ath_date": "2026-11-23",
-   "pos": 7,
-   "risk": "mellan",
-   "cg": "pearl-2"
   },
   {
    "id": "bitcoin",
    "sym": "BTC",
    "name": "Bitcoin",
    "img": "https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400",
-   "usd": 60569.0,
-   "chg24": 1.62491,
-   "chg7d": -0.0478,
-   "mcap": 1218618370932.0,
+   "usd": 60703.0,
+   "chg24": 3.29528,
+   "chg7d": 1.0801,
+   "mcap": 1221490076623.0,
    "rank": 1,
-   "vol": 34886944990.0,
+   "vol": 35894831345.0,
    "ath": 126080.0,
-   "ath_chg": -51.96005,
+   "ath_chg": -51.85355,
    "ath_date": "2025-10-06",
-   "pos": 8,
+   "pos": 7,
    "risk": "stor",
    "cg": "bitcoin"
+  },
+  {
+   "id": "pearl-2",
+   "sym": "PEARL",
+   "name": "Pearl",
+   "img": "https://coin-images.coingecko.com/coins/images/102173580/large/pearl.png?1780324634",
+   "usd": 1.69,
+   "chg24": 0.72487,
+   "chg7d": -19.6004,
+   "mcap": 668048602.0,
+   "rank": 84,
+   "vol": 20771149.0,
+   "ath": 2.48,
+   "ath_chg": -32.03536,
+   "ath_date": "2026-11-23",
+   "pos": 8,
+   "risk": "mellan",
+   "cg": "pearl-2"
   },
   {
    "id": "hyperliquid",
    "sym": "HYPE",
    "name": "Hyperliquid",
    "img": "https://coin-images.coingecko.com/coins/images/50882/large/hyperliquid.jpg?1729431300",
-   "usd": 68.97,
-   "chg24": 3.34204,
-   "chg7d": 7.0695,
-   "mcap": 16390441057.0,
+   "usd": 68.72,
+   "chg24": 6.4386,
+   "chg7d": 12.0873,
+   "mcap": 16336525880.0,
    "rank": 10,
-   "vol": 1193586645.0,
+   "vol": 1268915286.0,
    "ath": 97.96,
-   "ath_chg": -29.59259,
+   "ath_chg": -29.85335,
    "ath_date": "2026-09-23",
    "pos": 9,
    "risk": "stor",
    "cg": "hyperliquid"
   },
   {
-   "id": "river",
-   "sym": "RIVER",
-   "name": "River",
-   "img": "https://coin-images.coingecko.com/coins/images/69318/large/river-token.png?1758523089",
-   "usd": 1.16,
-   "chg24": 116.53948,
-   "chg7d": 91.6802,
-   "mcap": 47829386.0,
-   "rank": 411,
-   "vol": 58466592.0,
-   "ath": 87.73,
-   "ath_chg": -98.67935,
-   "ath_date": "2026-01-26",
+   "id": "derive",
+   "sym": "DRV",
+   "name": "Derive",
+   "img": "https://coin-images.coingecko.com/coins/images/52889/large/Token_Logo.png?1734601695",
+   "usd": 0.399286,
+   "chg24": 7.02115,
+   "chg7d": 24.5073,
+   "mcap": 424538922.0,
+   "rank": 106,
+   "vol": 14763291.0,
+   "ath": 0.569299,
+   "ath_chg": -29.86356,
+   "ath_date": "2026-10-09",
    "pos": 10,
-   "risk": "tidig",
-   "cg": "river"
+   "risk": "mellan",
+   "cg": "derive"
   },
   {
-   "id": "bitway",
-   "sym": "BTW",
-   "name": "Bitway",
-   "img": "https://coin-images.coingecko.com/coins/images/71205/large/BTW_Token_200x200.png?1786291907",
-   "usd": 2.31,
-   "chg24": 37.72338,
-   "chg7d": 215.6317,
-   "mcap": 2303014224.0,
-   "rank": 37,
-   "vol": 44279137.0,
-   "ath": 2.77,
-   "ath_chg": -16.52982,
-   "ath_date": "2026-10-14",
+   "id": "lighter",
+   "sym": "LIT",
+   "name": "Lighter",
+   "img": "https://coin-images.coingecko.com/coins/images/71121/large/lighter.png?1765888098",
+   "usd": 2.96,
+   "chg24": 5.84413,
+   "chg7d": 21.2061,
+   "mcap": 739713886.0,
+   "rank": 79,
+   "vol": 57378447.0,
+   "ath": 7.86,
+   "ath_chg": -62.35085,
+   "ath_date": "2025-12-30",
    "pos": 11,
-   "risk": "stor",
-   "cg": "bitway"
+   "risk": "mellan",
+   "cg": "lighter"
   },
   {
-   "id": "euler",
-   "sym": "EUL",
-   "name": "Euler",
-   "img": "https://coin-images.coingecko.com/coins/images/26149/large/Coingecko_logo_%281%29.png?1706026067",
-   "usd": 1.34,
-   "chg24": 6.53612,
-   "chg7d": 71.3396,
-   "mcap": 32324245.0,
-   "rank": 539,
-   "vol": 222039885.0,
-   "ath": 15.81,
-   "ath_chg": -91.49563,
-   "ath_date": "2025-07-10",
+   "id": "solana",
+   "sym": "SOL",
+   "name": "Solana",
+   "img": "https://coin-images.coingecko.com/coins/images/4128/large/solana.png?1718769756",
+   "usd": 73.24,
+   "chg24": 3.6934,
+   "chg7d": 5.1645,
+   "mcap": 43406943984.0,
+   "rank": 7,
+   "vol": 2534524354.0,
+   "ath": 293.31,
+   "ath_chg": -75.02985,
+   "ath_date": "2025-01-19",
    "pos": 12,
-   "risk": "tidig",
-   "cg": "euler"
+   "risk": "stor",
+   "cg": "solana"
   }
  ],
  "defi": [
@@ -861,13 +861,13 @@
    "rev_growth": 259.777074583664,
    "rev24": 98748,
    "fees24": 318782,
-   "tvl": 56273454.199173614,
-   "tvl_chg7d": 6.259749963595707,
+   "tvl": 56984749.24260382,
+   "tvl_chg7d": 7.602870526227679,
    "sym": "RUNE",
-   "usd": 0.57346,
-   "chg24": 0.68465,
-   "mcap": 188674718.0,
-   "vol": 284223765.0,
+   "usd": 0.581538,
+   "chg24": 3.01225,
+   "mcap": 191330083.0,
+   "vol": 270014204.0,
    "img": "https://coin-images.coingecko.com/coins/images/6595/large/THORChain_RUNE_Token.png?1782452363",
    "cg": "thorchain",
    "risk": "mellan"
@@ -892,38 +892,13 @@
    "tvl": null,
    "tvl_chg7d": null,
    "sym": "TWT",
-   "usd": 0.301227,
-   "chg24": 2.76621,
-   "mcap": 125506136.0,
-   "vol": 2538252.0,
+   "usd": 0.297873,
+   "chg24": 2.34183,
+   "mcap": 124110038.0,
+   "vol": 2595324.0,
    "img": "https://coin-images.coingecko.com/coins/images/11085/large/Trust.png?1696511026",
    "cg": "trust-wallet-token",
    "risk": "mellan"
-  },
-  {
-   "key": "parent#justlend",
-   "name": "JustLend",
-   "slug": "justlend",
-   "cat": "Lending",
-   "chains": [
-    "Tron"
-   ],
-   "gecko": "just",
-   "logo": "https://icons.llamao.fi/icons/protocols/justlend?w=48&h=48",
-   "rev30": 2638404,
-   "rev_growth": 40.84205098256719,
-   "rev24": 93661,
-   "fees24": 477862,
-   "tvl": 5729519021.151726,
-   "tvl_chg7d": -5.07111101718859,
-   "sym": "JST",
-   "usd": 0.160249,
-   "chg24": 2.08246,
-   "mcap": 1284877424.0,
-   "vol": 49028922.0,
-   "img": "https://coin-images.coingecko.com/coins/images/11095/large/JUST.jpg?1696511035",
-   "cg": "just",
-   "risk": "stor"
   },
   {
    "key": "2643",
@@ -938,20 +913,45 @@
    ],
    "gecko": "cow-protocol",
    "logo": "https://icons.llamao.fi/icons/protocols/cowswap?w=48&h=48",
-   "rev30": 1737757,
-   "rev_growth": 38.97675452697309,
-   "rev24": 21963,
-   "fees24": 40187,
+   "rev30": 1830625,
+   "rev_growth": 46.4038535053751,
+   "rev24": 92868,
+   "fees24": 147908,
    "tvl": null,
    "tvl_chg7d": null,
    "sym": "COW",
-   "usd": 0.099777,
-   "chg24": 2.36998,
-   "mcap": 57320563.0,
-   "vol": 1389687.0,
+   "usd": 0.099093,
+   "chg24": 3.91136,
+   "mcap": 56934757.0,
+   "vol": 1918648.0,
    "img": "https://coin-images.coingecko.com/coins/images/24384/large/CoW-token_logo.png?1719524382",
    "cg": "cow-protocol",
    "risk": "tidig"
+  },
+  {
+   "key": "parent#justlend",
+   "name": "JustLend",
+   "slug": "justlend",
+   "cat": "Lending",
+   "chains": [
+    "Tron"
+   ],
+   "gecko": "just",
+   "logo": "https://icons.llamao.fi/icons/protocols/justlend?w=48&h=48",
+   "rev30": 2934867,
+   "rev_growth": 38.845209670498534,
+   "rev24": 106381,
+   "fees24": 540813,
+   "tvl": 5724762941.652003,
+   "tvl_chg7d": -5.149911583371503,
+   "sym": "JST",
+   "usd": 0.157566,
+   "chg24": -6.02638,
+   "mcap": 1263569767.0,
+   "vol": 39202447.0,
+   "img": "https://coin-images.coingecko.com/coins/images/11095/large/JUST.jpg?1696511035",
+   "cg": "just",
+   "risk": "stor"
   },
   {
    "key": "parent#aave",
@@ -968,15 +968,15 @@
    "logo": "https://icons.llamao.fi/icons/protocols/aave?w=48&h=48",
    "rev30": 7306741,
    "rev_growth": 22.64725704046564,
-   "rev24": 168518,
-   "fees24": 1130299,
-   "tvl": 16780974835.63462,
-   "tvl_chg7d": 2.6534870536076394,
+   "rev24": 167461,
+   "fees24": 1129287,
+   "tvl": 16130403415.20389,
+   "tvl_chg7d": -1.326223632974033,
    "sym": "AAVE",
-   "usd": 97.33,
-   "chg24": 4.52704,
-   "mcap": 1503219213.0,
-   "vol": 151134382.0,
+   "usd": 97.67,
+   "chg24": 5.60142,
+   "mcap": 1508583979.0,
+   "vol": 163632471.0,
    "img": "https://coin-images.coingecko.com/coins/images/12645/large/aave-token-round.png?1720472354",
    "cg": "aave",
    "risk": "stor"
@@ -991,17 +991,17 @@
    ],
    "gecko": "hyperliquid",
    "logo": "https://icons.llamao.fi/icons/protocols/hyperliquid?w=48&h=48",
-   "rev30": 74875539,
-   "rev_growth": 11.502963500335394,
-   "rev24": 2397050,
-   "fees24": 3075083,
-   "tvl": 7537337428.615723,
-   "tvl_chg7d": 1.8104935145034196,
+   "rev30": 77725341,
+   "rev_growth": 15.746824347723521,
+   "rev24": 2904680,
+   "fees24": 3811918,
+   "tvl": 7551246001.664845,
+   "tvl_chg7d": 1.9983633955621638,
    "sym": "HYPE",
-   "usd": 68.97,
-   "chg24": 3.34204,
-   "mcap": 16390441057.0,
-   "vol": 1193586645.0,
+   "usd": 68.72,
+   "chg24": 6.28637,
+   "mcap": 16336525880.0,
+   "vol": 1268915286.0,
    "img": "https://coin-images.coingecko.com/coins/images/50882/large/hyperliquid.jpg?1729431300",
    "cg": "hyperliquid",
    "risk": "stor"
@@ -1017,17 +1017,17 @@
    ],
    "gecko": "lighter",
    "logo": "https://icons.llamao.fi/icons/protocols/lighter?w=48&h=48",
-   "rev30": 5596833,
-   "rev_growth": 10.833687475716669,
-   "rev24": 136392,
-   "fees24": 168273,
-   "tvl": 691657909.8100594,
-   "tvl_chg7d": 1.3286188508265573,
+   "rev30": 5700858,
+   "rev_growth": 13.325196351080294,
+   "rev24": 182329,
+   "fees24": 205357,
+   "tvl": 696744094.8532484,
+   "tvl_chg7d": 2.0737503650278377,
    "sym": "LIT",
-   "usd": 2.92,
-   "chg24": 2.89436,
-   "mcap": 729564985.0,
-   "vol": 57912694.0,
+   "usd": 2.96,
+   "chg24": 5.7311,
+   "mcap": 739713886.0,
+   "vol": 57378447.0,
    "img": "https://coin-images.coingecko.com/coins/images/71121/large/lighter.png?1765888098",
    "cg": "lighter",
    "risk": "mellan"
@@ -1047,15 +1047,15 @@
    "logo": "https://icons.llamao.fi/icons/protocols/aero?w=48&h=48",
    "rev30": 8321746.86,
    "rev_growth": 9.774905552784396,
-   "rev24": 290371.34,
-   "fees24": 348752.89,
-   "tvl": 295610188.2983333,
-   "tvl_chg7d": -1.3919718172421547,
+   "rev24": 299931.08,
+   "fees24": 365588.94,
+   "tvl": 298517257.24647665,
+   "tvl_chg7d": -0.42224767336914715,
    "sym": "AERO",
-   "usd": 0.400088,
-   "chg24": 3.95654,
-   "mcap": 317291493.0,
-   "vol": 15552558.0,
+   "usd": 0.402124,
+   "chg24": 6.99654,
+   "mcap": 318932049.0,
+   "vol": 26391604.0,
    "img": "https://coin-images.coingecko.com/coins/images/102179737/large/aero-token.png?1792751076",
    "cg": "aero",
    "risk": "mellan"
@@ -1069,11 +1069,11 @@
     "name": "Extended",
     "cg": "extended-2",
     "img": "https://coin-images.coingecko.com/coins/images/102179927/large/extended.png?1793359432",
-    "usd": 0.143588,
-    "chg24": null,
-    "mcap": 47181567.0,
-    "vol": 17606521.0,
-    "rank": 414,
+    "usd": 0.143525,
+    "chg24": 3.32117,
+    "mcap": 47151375.0,
+    "vol": 17174501.0,
+    "rank": 415,
     "risk": "tidig",
     "date": "2026-11-30T16:30:24+01:00",
     "exs": [
@@ -1093,11 +1093,11 @@
     "name": "Pearl",
     "cg": "pearl-2",
     "img": "https://coin-images.coingecko.com/coins/images/102173580/large/pearl.png?1780324634",
-    "usd": 1.65,
-    "chg24": 1.40675,
-    "mcap": 651883033.0,
-    "vol": 20791294.0,
-    "rank": 85,
+    "usd": 1.69,
+    "chg24": 0.72487,
+    "mcap": 668048602.0,
+    "vol": 20771149.0,
+    "rank": 84,
     "risk": "mellan",
     "date": "2026-11-13T15:38:42+01:00",
     "exs": [
@@ -1119,43 +1119,43 @@
   {
    "kind": "trending",
    "ref": {
-    "id": "evaa-protocol",
-    "sym": "EVAA",
-    "name": "EVAA Protocol",
-    "img": "https://coin-images.coingecko.com/coins/images/69601/large/evaa.png?1759214696",
-    "usd": 13.82,
-    "chg24": 30.03864,
-    "chg7d": 436.8794,
-    "mcap": 91482685.0,
-    "rank": 254,
-    "vol": 257578456.0,
-    "ath": 18.69,
-    "ath_chg": -26.04349,
-    "ath_date": "2026-11-30",
+    "id": "asenseai",
+    "sym": "ASENSE",
+    "name": "AsenseAI",
+    "img": "https://coin-images.coingecko.com/coins/images/102179328/large/asense.png?1791465945",
+    "usd": 0.01746358,
+    "chg24": null,
+    "chg7d": 689471.6012,
+    "mcap": 17464910.0,
+    "rank": 808,
+    "vol": 87506590.0,
+    "ath": 0.02506394,
+    "ath_chg": -30.32389,
+    "ath_date": "2026-12-01",
     "pos": 1,
     "risk": "tidig",
-    "cg": "evaa-protocol"
+    "cg": "asenseai"
    }
   },
   {
    "kind": "trending",
    "ref": {
-    "id": "pudgy-penguins",
-    "sym": "PENGU",
-    "name": "Pudgy Penguins",
-    "img": "https://coin-images.coingecko.com/coins/images/52622/large/PUDGY_PENGUINS_PENGU_PFP.png?1733809110",
-    "usd": 0.00450135,
-    "chg24": 3.56789,
-    "chg7d": -0.0996,
-    "mcap": 282956506.0,
-    "rank": 124,
-    "vol": 56461059.0,
-    "ath": 0.068447,
-    "ath_chg": -93.42357,
-    "ath_date": "2024-12-17",
+    "id": "official-trump",
+    "sym": "TRUMP",
+    "name": "Official Trump",
+    "img": "https://coin-images.coingecko.com/coins/images/53746/large/trump.png?1737171561",
+    "usd": 0.942418,
+    "chg24": 29.77591,
+    "chg7d": 22.9446,
+    "mcap": 275678925.0,
+    "rank": 129,
+    "vol": 440232911.0,
+    "ath": 73.43,
+    "ath_chg": -98.71658,
+    "ath_date": "2025-01-19",
     "pos": 2,
     "risk": "mellan",
-    "cg": "pudgy-penguins"
+    "cg": "official-trump"
    }
   }
  ],
@@ -1171,17 +1171,17 @@
     ],
     "gecko": "hyperliquid",
     "logo": "https://icons.llamao.fi/icons/protocols/hyperliquid?w=48&h=48",
-    "rev30": 74875539,
-    "rev_growth": 11.502963500335394,
-    "rev24": 2397050,
-    "fees24": 3075083,
-    "tvl": 7537337428.615723,
-    "tvl_chg7d": 1.8104935145034196,
+    "rev30": 77725341,
+    "rev_growth": 15.746824347723521,
+    "rev24": 2904680,
+    "fees24": 3811918,
+    "tvl": 7551246001.664845,
+    "tvl_chg7d": 1.9983633955621638,
     "sym": "HYPE",
-    "usd": 68.97,
-    "chg24": 3.34204,
-    "mcap": 16390441057.0,
-    "vol": 1193586645.0,
+    "usd": 68.72,
+    "chg24": 6.28637,
+    "mcap": 16336525880.0,
+    "vol": 1268915286.0,
     "img": "https://coin-images.coingecko.com/coins/images/50882/large/hyperliquid.jpg?1729431300",
     "cg": "hyperliquid",
     "risk": "stor",
@@ -1202,17 +1202,17 @@
     ],
     "gecko": "sky",
     "logo": "https://icons.llamao.fi/icons/protocols/sky?w=48&h=48",
-    "rev30": 13707030,
-    "rev_growth": 2.6160714967509824,
-    "rev24": 525137,
-    "fees24": 948439,
-    "tvl": 3302893123.275827,
-    "tvl_chg7d": 14.296575073490114,
+    "rev30": 14184680,
+    "rev_growth": 6.191942166795705,
+    "rev24": 477650,
+    "fees24": 860382,
+    "tvl": 3958334114.4764647,
+    "tvl_chg7d": 36.97810234698111,
     "sym": "SKY",
-    "usd": 0.052481,
-    "chg24": 11.68111,
-    "mcap": 1221558002.0,
-    "vol": 34186193.0,
+    "usd": 0.052496,
+    "chg24": 6.40302,
+    "mcap": 1221731161.0,
+    "vol": 27444304.0,
     "img": "https://coin-images.coingecko.com/coins/images/39925/large/sky.jpg?1724827980",
     "cg": "sky",
     "risk": "stor",
@@ -1228,11 +1228,11 @@
     "name": "Pearl",
     "cg": "pearl-2",
     "img": "https://coin-images.coingecko.com/coins/images/102173580/large/pearl.png?1780324634",
-    "usd": 1.65,
-    "chg24": 1.40675,
-    "mcap": 651883033.0,
-    "vol": 20791294.0,
-    "rank": 85,
+    "usd": 1.69,
+    "chg24": 0.72487,
+    "mcap": 668048602.0,
+    "vol": 20771149.0,
+    "rank": 84,
     "risk": "mellan",
     "date": "2026-11-13T15:38:42+01:00",
     "exs": [
@@ -1275,17 +1275,17 @@
     ],
     "gecko": "hyperliquid",
     "logo": "https://icons.llamao.fi/icons/protocols/hyperliquid?w=48&h=48",
-    "rev30": 74875539,
-    "rev_growth": 11.502963500335394,
-    "rev24": 2397050,
-    "fees24": 3075083,
-    "tvl": 7537337428.615723,
-    "tvl_chg7d": 1.8104935145034196,
+    "rev30": 77725341,
+    "rev_growth": 15.746824347723521,
+    "rev24": 2904680,
+    "fees24": 3811918,
+    "tvl": 7551246001.664845,
+    "tvl_chg7d": 1.9983633955621638,
     "sym": "HYPE",
-    "usd": 68.97,
-    "chg24": 3.34204,
-    "mcap": 16390441057.0,
-    "vol": 1193586645.0,
+    "usd": 68.72,
+    "chg24": 6.28637,
+    "mcap": 16336525880.0,
+    "vol": 1268915286.0,
     "img": "https://coin-images.coingecko.com/coins/images/50882/large/hyperliquid.jpg?1729431300",
     "cg": "hyperliquid",
     "risk": "stor"
@@ -1303,17 +1303,17 @@
     ],
     "gecko": "pump-fun",
     "logo": "https://icons.llamao.fi/icons/protocols/pump?w=48&h=48",
-    "rev30": 37272940.07,
-    "rev_growth": -37.84583352209344,
-    "rev24": 1109834.09,
-    "fees24": 2573332.09,
-    "tvl": 252051073.65238607,
-    "tvl_chg7d": 2.3765502358725765,
+    "rev30": 38223698.07,
+    "rev_growth": -36.26040530255344,
+    "rev24": 1272885.09,
+    "fees24": 2800544.09,
+    "tvl": 255958050.29450753,
+    "tvl_chg7d": 3.9634619068942945,
     "sym": "PUMP",
-    "usd": 0.00293507,
-    "chg24": 10.61553,
-    "mcap": 1031855817.0,
-    "vol": 101028578.0,
+    "usd": 0.00290751,
+    "chg24": 10.25578,
+    "mcap": 1022132346.0,
+    "vol": 107308392.0,
     "img": "https://coin-images.coingecko.com/coins/images/67164/large/pump.jpg?1751949376",
     "cg": "pump-fun",
     "risk": "stor"
@@ -1328,17 +1328,17 @@
     ],
     "gecko": "sky",
     "logo": "https://icons.llamao.fi/icons/protocols/sky?w=48&h=48",
-    "rev30": 13707030,
-    "rev_growth": 2.6160714967509824,
-    "rev24": 525137,
-    "fees24": 948439,
-    "tvl": 3302893123.275827,
-    "tvl_chg7d": 14.296575073490114,
+    "rev30": 14184680,
+    "rev_growth": 6.191942166795705,
+    "rev24": 477650,
+    "fees24": 860382,
+    "tvl": 3958334114.4764647,
+    "tvl_chg7d": 36.97810234698111,
     "sym": "SKY",
-    "usd": 0.052481,
-    "chg24": 11.68111,
-    "mcap": 1221558002.0,
-    "vol": 34186193.0,
+    "usd": 0.052496,
+    "chg24": 6.40302,
+    "mcap": 1221731161.0,
+    "vol": 27444304.0,
     "img": "https://coin-images.coingecko.com/coins/images/39925/large/sky.jpg?1724827980",
     "cg": "sky",
     "risk": "stor"
@@ -1354,17 +1354,17 @@
     ],
     "gecko": "world-liberty-financial",
     "logo": "https://icons.llamao.fi/icons/protocols/world-liberty-financial?w=48&h=48",
-    "rev30": 9052462,
-    "rev_growth": -22.465628211341127,
+    "rev30": 9049766,
+    "rev_growth": -22.48871946169293,
     "rev24": 243049,
     "fees24": 243049,
     "tvl": null,
     "tvl_chg7d": null,
     "sym": "WLFI",
-    "usd": 0.01354357,
-    "chg24": -3.50887,
-    "mcap": 428830125.0,
-    "vol": 176220420.0,
+    "usd": 0.01553849,
+    "chg24": 22.23994,
+    "mcap": 413628490.0,
+    "vol": 249013171.0,
     "img": "https://coin-images.coingecko.com/coins/images/50767/large/wlfi.png?1756438915",
     "cg": "world-liberty-financial",
     "risk": "mellan"
@@ -1384,15 +1384,15 @@
     "logo": "https://icons.llamao.fi/icons/protocols/aero?w=48&h=48",
     "rev30": 8321746.86,
     "rev_growth": 9.774905552784396,
-    "rev24": 290371.34,
-    "fees24": 348752.89,
-    "tvl": 295610188.2983333,
-    "tvl_chg7d": -1.3919718172421547,
+    "rev24": 299931.08,
+    "fees24": 365588.94,
+    "tvl": 298517257.24647665,
+    "tvl_chg7d": -0.42224767336914715,
     "sym": "AERO",
-    "usd": 0.400088,
-    "chg24": 3.95654,
-    "mcap": 317291493.0,
-    "vol": 15552558.0,
+    "usd": 0.402124,
+    "chg24": 6.99654,
+    "mcap": 318932049.0,
+    "vol": 26391604.0,
     "img": "https://coin-images.coingecko.com/coins/images/102179737/large/aero-token.png?1792751076",
     "cg": "aero",
     "risk": "mellan"
@@ -1412,15 +1412,15 @@
     "logo": "https://icons.llamao.fi/icons/protocols/aave?w=48&h=48",
     "rev30": 7306741,
     "rev_growth": 22.64725704046564,
-    "rev24": 168518,
-    "fees24": 1130299,
-    "tvl": 16780974835.63462,
-    "tvl_chg7d": 2.6534870536076394,
+    "rev24": 167461,
+    "fees24": 1129287,
+    "tvl": 16130403415.20389,
+    "tvl_chg7d": -1.326223632974033,
     "sym": "AAVE",
-    "usd": 97.33,
-    "chg24": 4.52704,
-    "mcap": 1503219213.0,
-    "vol": 151134382.0,
+    "usd": 97.67,
+    "chg24": 5.60142,
+    "mcap": 1508583979.0,
+    "vol": 163632471.0,
     "img": "https://coin-images.coingecko.com/coins/images/12645/large/aave-token-round.png?1720472354",
     "cg": "aave",
     "risk": "stor"
@@ -1445,10 +1445,10 @@
     "tvl": null,
     "tvl_chg7d": null,
     "sym": "CARDS",
-    "usd": 0.165789,
-    "chg24": 3.30634,
-    "mcap": 147631657.0,
-    "vol": 4032281.0,
+    "usd": 0.170149,
+    "chg24": 6.97474,
+    "mcap": 151510841.0,
+    "vol": 4224848.0,
     "img": "https://coin-images.coingecko.com/coins/images/68728/large/cards-logo.jpeg?1756534539",
     "cg": "collector-crypt",
     "risk": "mellan"
@@ -1463,17 +1463,17 @@
     ],
     "gecko": "jupiter-exchange-solana",
     "logo": "https://icons.llamao.fi/icons/protocols/jupiter?w=48&h=48",
-    "rev30": 6476480.23,
-    "rev_growth": -4.553322377311297,
-    "rev24": 94491,
-    "fees24": 455460,
-    "tvl": 2040644623.1133652,
-    "tvl_chg7d": 2.1910352439004965,
+    "rev30": 6544099.23,
+    "rev_growth": -3.5567920606938475,
+    "rev24": 156203,
+    "fees24": 525789,
+    "tvl": 2059374033.1298015,
+    "tvl_chg7d": 3.1289632777229848,
     "sym": "JUP",
-    "usd": 0.241738,
-    "chg24": -2.26233,
-    "mcap": 802418226.0,
-    "vol": 49813286.0,
+    "usd": 0.246041,
+    "chg24": 1.93403,
+    "mcap": 816589997.0,
+    "vol": 53249893.0,
     "img": "https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489",
     "cg": "jupiter-exchange-solana",
     "risk": "mellan"
@@ -2398,7 +2398,7 @@
     },
     {
      "ex": "Bybit EU",
-     "url": "https://www.bybit.eu/en-EU/trade/spot/LINK/EUR"
+     "url": "https://www.bybit.eu/en-EU/trade/spot/LINK/USDC"
     },
     {
      "ex": "Safello",
@@ -2439,7 +2439,7 @@
     },
     {
      "ex": "Bybit EU",
-     "url": "https://www.bybit.eu/en-EU/trade/spot/HYPE/EUR"
+     "url": "https://www.bybit.eu/en-EU/trade/spot/HYPE/USDC"
     }
    ],
    "web3": []
@@ -2547,7 +2547,7 @@
     },
     {
      "ex": "Bybit EU",
-     "url": "https://www.bybit.eu/en-EU/trade/spot/ONDO/USDC"
+     "url": "https://www.bybit.eu/en-EU/trade/spot/ONDO/EUR"
     }
    ],
    "web3": [
@@ -2861,48 +2861,44 @@
     }
    ]
   },
-  "evaa-protocol": {
+  "asenseai": {
    "chains": [
-    "TON",
-    "BNB Chain"
+    "Ethereum"
    ],
-   "cex": [
-    {
-     "ex": "Kraken",
-     "url": "https://www.kraken.com/prices/evaa-protocol"
-    }
-   ],
+   "cex": [],
    "web3": []
   },
-  "pudgy-penguins": {
+  "official-trump": {
    "chains": [
-    "Solana",
-    "Ethereum",
-    "BNB Chain"
+    "Solana"
    ],
    "cex": [
     {
      "ex": "Crypto.com",
-     "url": "https://crypto.com/price/pudgy-penguins"
+     "url": "https://crypto.com/price/official-trump"
     },
     {
      "ex": "Coinbase",
-     "url": "https://www.coinbase.com/price/pengu"
+     "url": "https://www.coinbase.com/price/official-trump"
     },
     {
      "ex": "Kraken",
-     "url": "https://www.kraken.com/prices/pudgy-penguins"
+     "url": "https://www.kraken.com/prices/official-trump"
     },
     {
      "ex": "Bybit EU",
-     "url": "https://www.bybit.eu/en-EU/trade/spot/PENGU/USDC"
+     "url": "https://www.bybit.eu/en-EU/trade/spot/TRUMP/USDC"
+    },
+    {
+     "ex": "Safello",
+     "url": "https://safello.com/sv/buy/trump"
     }
    ],
    "web3": [
     {
      "ex": "Phantom / Jupiter",
      "chain": "Solana",
-     "url": "https://jup.ag/swap/SOL-2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv"
+     "url": "https://jup.ag/swap/SOL-6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN"
     }
    ]
   },
@@ -2941,61 +2937,84 @@
     }
    ]
   },
-  "river": {
+  "pudgy-penguins": {
    "chains": [
+    "Solana",
     "Ethereum",
-    "Base",
+    "BNB Chain"
+   ],
+   "cex": [
+    {
+     "ex": "Crypto.com",
+     "url": "https://crypto.com/price/pudgy-penguins"
+    },
+    {
+     "ex": "Coinbase",
+     "url": "https://www.coinbase.com/price/pengu"
+    },
+    {
+     "ex": "Kraken",
+     "url": "https://www.kraken.com/prices/pudgy-penguins"
+    },
+    {
+     "ex": "Bybit EU",
+     "url": "https://www.bybit.eu/en-EU/trade/spot/PENGU/USDC"
+    }
+   ],
+   "web3": [
+    {
+     "ex": "Phantom / Jupiter",
+     "chain": "Solana",
+     "url": "https://jup.ag/swap/SOL-2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv"
+    }
+   ]
+  },
+  "evaa-protocol": {
+   "chains": [
+    "TON",
     "BNB Chain"
    ],
    "cex": [
     {
      "ex": "Kraken",
-     "url": "https://www.kraken.com/prices/river"
+     "url": "https://www.kraken.com/prices/evaa-protocol"
     }
    ],
    "web3": []
   },
-  "bitway": {
-   "chains": [
-    "BNB Chain",
-    "Ethereum"
-   ],
-   "cex": [],
-   "web3": [
-    {
-     "ex": "1inch",
-     "chain": "BNB Chain",
-     "url": "https://1inch.com/swap?src=56:BNB&dst=56:0x444045b0ee1ee319a660a5e3d604ca0ffa35acaa",
-     "also": "",
-     "cdc_onchain": true
-    }
-   ]
-  },
-  "euler": {
+  "derive": {
    "chains": [
     "Ethereum",
-    "BNB Chain",
-    "Avalanche"
+    "HyperEVM",
+    "Optimism"
    ],
    "cex": [
     {
-     "ex": "Crypto.com",
-     "url": "https://crypto.com/exchange/trade/EUL_USD"
-    },
-    {
      "ex": "Coinbase",
-     "url": "https://www.coinbase.com/advanced-trade/spot/EUL-USD"
+     "url": "https://www.coinbase.com/price/derive"
     },
     {
      "ex": "Kraken",
-     "url": "https://www.kraken.com/prices/euler"
+     "url": "https://www.kraken.com/prices/derive"
+    }
+   ],
+   "web3": []
+  },
+  "lighter": {
+   "chains": [
+    "Ethereum"
+   ],
+   "cex": [
+    {
+     "ex": "Bybit EU",
+     "url": "https://www.bybit.eu/en-EU/trade/spot/LIT/USDC"
     }
    ],
    "web3": [
     {
      "ex": "1inch",
      "chain": "Ethereum",
-     "url": "https://1inch.com/swap?src=1:ETH&dst=1:0xd9fcd98c322942075a5c3860693e9f4f03aae07b",
+     "url": "https://1inch.com/swap?src=1:ETH&dst=1:0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2",
      "also": "Phantom",
      "cdc_onchain": true
     }
@@ -3032,18 +3051,6 @@
     }
    ]
   },
-  "just": {
-   "chains": [
-    "Tron"
-   ],
-   "cex": [
-    {
-     "ex": "Kraken",
-     "url": "https://www.kraken.com/prices/just"
-    }
-   ],
-   "web3": []
-  },
   "cow-protocol": {
    "chains": [
     "Ethereum",
@@ -3073,6 +3080,18 @@
      "cdc_onchain": true
     }
    ]
+  },
+  "just": {
+   "chains": [
+    "Tron"
+   ],
+   "cex": [
+    {
+     "ex": "Kraken",
+     "url": "https://www.kraken.com/prices/just"
+    }
+   ],
+   "web3": []
   },
   "aave": {
    "chains": [
@@ -3112,26 +3131,6 @@
      "ex": "1inch",
      "chain": "Ethereum",
      "url": "https://1inch.com/swap?src=1:ETH&dst=1:0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
-     "also": "Phantom",
-     "cdc_onchain": true
-    }
-   ]
-  },
-  "lighter": {
-   "chains": [
-    "Ethereum"
-   ],
-   "cex": [
-    {
-     "ex": "Bybit EU",
-     "url": "https://www.bybit.eu/en-EU/trade/spot/LIT/USDC"
-    }
-   ],
-   "web3": [
-    {
-     "ex": "1inch",
-     "chain": "Ethereum",
-     "url": "https://1inch.com/swap?src=1:ETH&dst=1:0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2",
      "also": "Phantom",
      "cdc_onchain": true
     }
