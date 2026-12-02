@@ -201,7 +201,7 @@ def kraken_price(sym, fx):
 
 
 def kraken_listings(fx, limit=8):
-    x = fetch("https://blog.kraken.com/category/product/asset-listings/feed", raw=True)
+    x = fetch("https://blog.kraken.com/feed", raw=True)
     root = ET.fromstring(x)
     out = []
     for it in root.iter("item"):

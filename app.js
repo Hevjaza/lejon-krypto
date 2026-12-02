@@ -9,10 +9,12 @@ const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == nu
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* privat läge */ } } };
 
 const S = {
-  data: null, view: LS.get('lk_view', 'oversikt'), cur: LS.get('lk_cur', 'SEK'), filter: 'alla', favOnly: false,
+  data: null, view: LS.get('lk_view', 'oversikt'), cur: LS.get('lk_cur', 'SEK'), filter: 'radar', favOnly: false,
   port: LS.get('lk_port', {}),      // { cgId: { fav: bool, amt: number, cost: number(SEK), sym, name, img } }
-  live: {}, liveAt: null, fx: null, fng: null, busy: false
+  live: {}, liveAt: null, fx: null, fng: null, busy: false, radar: null, radarAt: 0
 };
+/* 📡 Radar: skannas var 15:e minut av GitHub Actions och läggs på grenen radar-data (reserv: radar.json på sidan) */
+const RADAR_URLS = ['https://raw.githubusercontent.com/Hevjaza/lejon-krypto/radar-data/radar.json', 'radar.json'];
 const TIERS = [
   { id: 'bas', name: 'Tryggare bas', desc: 'Grunden i en långsiktig portfölj – t.ex. 50–60 %.' },
   { id: 'tillvaxt', name: 'Tillväxt 2027+', desc: 'Starka projekt med riktig användning – t.ex. 25–35 %.' },
@@ -101,6 +103,19 @@ async function loadData() {
   }
   if (S.data.fng && !S.fng) S.fng = S.data.fng;
   render();
+}
+
+async function loadRadar() {
+  for (const u of RADAR_URLS) {
+    try {
+      const r = await fetch(u + (u.startsWith('http') ? '' : '?t=' + Date.now()), { cache: 'no-store' });
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (j && j.app === 'Lejon Krypto Radar' && (!S.radar || j.updated >= S.radar.updated)) { S.radar = j; break; }
+    } catch (e) { /* prova nästa */ }
+  }
+  S.radarAt = Date.now();
+  if (S.data) render(true);
 }
 
 async function fetchLive(manual) {
@@ -208,6 +223,58 @@ function buyBlock(c, bigBtns) {
   </div>`;
 }
 
+/* ---------- 📡 Radar ---------- */
+const VERD = { gron: ['🟢 Klarar säkerhetskollen', 'r-stor'], gul: ['🟡 Varning – osäkert', 'r-mellan'], rod: ['🔴 Stopp – bluffrisk', 'r-tidig'] };
+function radarAge() { const r = S.radar; return r ? ago(r.updated) : '–'; }
+function radarSummary() {
+  const r = S.radar; if (!r) return '';
+  const c = r.counts || {}; const off = (r.official || []).length;
+  return `<div class="card radar-sum" role="button" data-radar="1"><div class="row"><h3>📡 Radar – nya coins</h3><span class="chip">var 15:e min</span></div>
+    <p class="txt" style="margin:6px 0 4px">${off === 1 ? '1 officiell börsnyhet' : off + ' officiella börsnyheter'} · ${(r.dex || []).length} nya DEX-coins kollade: <b style="color:var(--grn)">${c.gron || 0} klarar</b>, <b style="color:var(--org)">${c.gul || 0} varning</b>, <b style="color:var(--red)">${c.rod || 0} stopp</b></p>
+    <p class="muted small" style="margin:0">Senast skannad ${radarAge()} · Tryck för att se alla</p></div>`;
+}
+function officialCard(o) {
+  const st = o.status === 'kommer' ? `<span class="chip c-gold">⏳ Kommer${o.start ? ' ' + when(o.start, true) : ''}</span>` : `<span class="chip r-stor">✅ Listad ${when(o.date, true)}</span>`;
+  return `<div class="card"><div class="ch">${img(null, o.sym)}<div class="nm"><b>${esc(o.name || o.sym)}</b><span>${esc(o.sym)} · ${esc(o.ex)}</span></div>
+    <div class="pr">${o.usd ? `<b>${money(o.usd)}</b>` : ''}</div></div>
+    <div class="chips" style="margin-top:8px"><span class="chip c-ex">🏦 ${esc(o.ex)} (officiellt)</span>${st}</div>
+    ${o.title ? `<p class="txt muted">${esc(o.title)}</p>` : ''}
+    <div class="links2"><a class="lbtn" href="${esc(o.url)}" target="_blank" rel="noopener">📣 Läs meddelandet</a><a class="lbtn" href="${cgUrl(null, o.sym)}" target="_blank" rel="noopener">🦎 CoinGecko</a></div></div>`;
+}
+function radarCard(x) {
+  const v = VERD[x.verdict] || VERD.gul;
+  const ico = ok => ok === true ? '<span class="up">✓</span>' : ok === false ? '<span class="dn">✗</span>' : '<span style="color:var(--org)">?</span>';
+  const age = x.age_h < 48 ? `${nf(x.age_h, 0)} h` : `${nf(x.age_h / 24, 0)} dagar`;
+  const links = [`<a class="lbtn" href="${esc(x.url)}" target="_blank" rel="noopener">📊 DexScreener</a>`]
+    .concat((x.check_links || []).map(l => `<a class="lbtn" href="${esc(l.url)}" target="_blank" rel="noopener">🛡️ ${esc(l.ex)}</a>`)).join('');
+  const buy = x.buy && x.verdict !== 'rod' ? `<div class="buy"><div class="buyh">🌐 Web3 – egen plånbok <span class="chip r-tidig">Bara DEX · mycket hög risk</span></div>
+    <div class="bbs"><a class="bb w3 ${x.buy.ex.startsWith('Phantom') ? 'mine' : ''}" href="${esc(x.buy.url)}" target="_blank" rel="noopener">${x.buy.ex.startsWith('Phantom') ? '👻 ' : '🔀 '}${esc(x.buy.ex)}<small>${esc(x.chain_name)}</small></a></div>
+    <p class="muted small" style="margin:5px 0 0">⚠️ Kontrollera att adressen i plånboken är <b>${esc(x.addr.slice(0, 6))}…${esc(x.addr.slice(-4))}</b>. Satsa bara pengar du kan förlora helt.</p></div>`
+    : (x.verdict === 'rod' ? '<div class="warn" style="margin:10px 0 0">🔴 Köp inte. Radarn hittade allvarliga bluff-tecken.</div>' : '');
+  return `<div class="card"><div class="ch">${img(x.img, x.sym)}<div class="nm"><b>${esc(x.name || x.sym)}</b><span>${esc(x.sym || '')} · ${esc(x.chain_name)}</span></div>
+      <div class="pr"><b>${money(x.usd)}</b><span>${pct(x.chg24)}</span></div></div>
+    <div class="chips" style="margin-top:8px"><span class="chip ${v[1]}">${v[0]}</span><span class="chip c-chain">⛓ ${esc(x.chain_name)}</span><span class="chip">🕒 ${age} gammal</span>${x.boosted ? '<span class="chip r-mellan">📢 Betald reklam</span>' : ''}</div>
+    <div class="stats"><div class="st"><small>Likviditet</small><b>${big(x.liq)}</b></div><div class="st"><small>Volym 24 h</small><b>${big(x.vol24)}</b></div><div class="st"><small>1 h</small><b>${pct(x.chg1h)}</b></div></div>
+    ${x.why && x.why.length ? `<ul class="chk">${x.why.map(t => `<li>${x.verdict === 'rod' ? '<span class="dn">✗</span>' : '<span style="color:var(--org)">!</span>'} ${esc(t)}</li>`).join('')}</ul>` : '<p class="txt up" style="margin:8px 0 0">Alla kontroller gick igenom – men nya coins är fortfarande mycket riskabla.</p>'}
+    <details class="chkd"><summary>Alla ${(x.checks || []).length} kontroller · ${esc((x.safety_src || []).join(', ') || 'ingen källa svarade')}</summary>
+      <ul class="chk">${(x.checks || []).map(c => `<li>${ico(c.ok)} ${esc(c.txt)}</li>`).join('')}</ul></details>
+    ${buy}<div class="links2">${links}</div></div>`;
+}
+function vRadar() {
+  const r = S.radar;
+  if (!r) return '<div class="empty">Radarn har inte hunnit skanna än, eller så går den inte att nå just nu. Försök igen om en stund.</div>';
+  const dex = r.dex || []; const off = r.official || [];
+  const showRed = S.radarRed;
+  const list = dex.filter(x => showRed || x.verdict !== 'rod');
+  return `<div class="info">📡 <b>Radarn skannar var 15:e minut</b> (senast ${radarAge()}). Den letar nya coins på Solana, Ethereum, Base, BNB och Arbitrum och kör en automatisk bluff-koll: går den att sälja, kan någon skapa fler tokens eller frysa plånböcker, hur mycket äger de största plånböckerna, är likviditeten låst, är kontraktet verifierat. <b>Grönt betyder bara att inga bluff-tecken hittades – inte att den kommer stiga.</b></div>
+  <div class="sec">🏦 Officiella börsnyheter (Coinbase, Kraken, Bybit EU)</div>
+  ${off.length ? off.map(officialCard).join('') : '<div class="empty">Inga nya officiella listningar de senaste dagarna.</div>'}
+  <div class="sec">🧪 Nya DEX-coins med säkerhetskoll</div>
+  <div class="pills" id="redSeg"><button data-red="0" class="${showRed ? '' : 'on'}">Dölj 🔴 stopp</button><button data-red="1" class="${showRed ? 'on' : ''}">Visa alla (${dex.length})</button></div>
+  ${list.length ? list.map(radarCard).join('') : '<div class="empty">Inga nya coins klarar kollen just nu. Det är vanligt – de flesta nya coins är för riskabla.</div>'}
+  <p class="muted small" style="margin:8px 2px">Källor: DexScreener, GeckoTerminal, RugCheck, GoPlus, Honeypot.is och börsernas egna meddelanden. Kollen kan missa saker – en ny coin kan falla till noll på minuter.</p>`;
+}
+
 /* ---------- vyer ---------- */
 function vOversikt() {
   const d = S.data; const f = S.fng && S.fng.now;
@@ -228,6 +295,7 @@ function vOversikt() {
       <div class="p">${money(c.usd)}</div><div class="p2">${money(c.usd, other())}</div><div class="c">${pct(c.chg24)}</div></button>`).join('')}</div>
     <p class="muted small" style="margin:10px 0 0">1 USD = ${fx() ? nf(fx(), 2) : '–'} kr · ${S.liveAt ? 'Live ' + when(S.liveAt, true) : 'Uppdaterat ' + when(d.updated, true)}</p>
   </div>
+  ${radarSummary()}
   <div class="sec">🔥 Nytt &amp; hett just nu</div>
   ${hot.length ? hot.map(h => `<div class="card"><div role="button" class="coin" data-coin="${esc(h.c.cg || h.c.id)}">${coinHead(h.c, h.k === 'listing' ? 'Ny på ' + esc((h.c.exs || []).map(x => x.ex).join(' + ')) : '#' + h.c.pos + ' trendar')}</div>
     <div class="chips" style="margin-top:8px">${riskChip(h.c.risk)}<span class="chip">Börsvärde ${big(h.c.mcap)}</span><span class="chip">Volym ${big(h.c.vol)}</span></div>${buyBlock(h.c)}</div>`).join('')
@@ -263,11 +331,17 @@ function vToppval() {
 }
 
 function vNya() {
-  const d = S.data; const F = [['alla', 'Alla'], ['listing', 'Börslistningar'], ['trending', 'Hett på CoinGecko'], ['defi', 'Riktiga intäkter (DeFi)']];
+  const d = S.data; const F = [['radar', '📡 Radar'], ['alla', 'Alla'], ['listing', 'Börslistningar'], ['trending', 'Hett på CoinGecko'], ['defi', 'Riktiga intäkter (DeFi)']];
   let items = [];
   if (S.filter === 'alla' || S.filter === 'listing') items = items.concat((d.listings || []).map(c => ['listing', c]));
   if (S.filter === 'alla' || S.filter === 'trending') items = items.concat((d.trending || []).map(c => ['trending', c]));
   if (S.filter === 'alla' || S.filter === 'defi') items = items.concat((d.defi || []).map(c => ['defi', c]));
+  if (S.filter === 'radar') {
+    return `<h2>Nya coins</h2><p class="lead">Lanseringar &amp; listningar – bara riktig data, inget påhittat.</p>
+  <div class="warn">⚠️ <b>Nya små coins kan falla till noll på minuter</b> – satsa aldrig stort och koppla aldrig plånboken till TikTok-länkar.</div>
+  <div class="pills" id="pills">${F.map(([k, t]) => `<button data-f="${k}" class="${S.filter === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+  ${vRadar()}`;
+  }
   const st = d.status || {};
   const srcNote = { listing: `Riktiga listningar från Coinbase, Kraken och Bybit EU · ${when((st.listings || {}).at, true)}`,
     trending: `Mest sökta på CoinGecko senaste dygnet · ${when((st.trending || {}).at, true)}`,
@@ -400,6 +474,9 @@ document.addEventListener('click', e => {
   const tab = t.closest('#tabbar button'); if (tab) return go(tab.dataset.v);
   const g = t.closest('[data-go]'); if (g) return go(g.dataset.go);
   const f = t.closest('#pills button'); if (f) { S.filter = f.dataset.f; return render(true); }
+  const rs = t.closest('#redSeg button'); if (rs) { S.radarRed = rs.dataset.red === '1'; return render(true); }
+  if (t.closest('[data-radar]')) { S.filter = 'radar'; return go('nya'); }
+  if (t.closest('details')) return;
   const fo = t.closest('#favSeg button'); if (fo) { S.favOnly = fo.dataset.fo === '1'; return render(true); }
   const cs = t.closest('#curSeg button'); if (cs) return setCur(cs.dataset.c);
   if (t.closest('#liveBtn')) return fetchLive(true);
@@ -411,9 +488,11 @@ $('#curBtn').onclick = () => setCur(S.cur === 'SEK' ? 'USD' : 'SEK');
 $('#sheetBg').onclick = closeSheet;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && (!S.liveAt || Date.now() - new Date(S.liveAt) > 120000)) { loadData().then(() => fetchLive(false)); }
+  if (document.visibilityState === 'visible' && (!S.liveAt || Date.now() - new Date(S.liveAt) > 120000)) { loadData().then(() => fetchLive(false)); loadRadar(); }
 });
 setInterval(() => { if (document.visibilityState === 'visible' && S.data) $('#upd').textContent = S.liveAt ? `Live-kurser ${ago(S.liveAt)}` : `Uppdaterat ${when(S.data.updated, true)}`; }, 30000);
 
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 loadData().then(() => fetchLive(false));
+loadRadar();
+setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - S.radarAt > 300000) loadRadar(); }, 60000);

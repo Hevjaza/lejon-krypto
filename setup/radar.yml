@@ -1,0 +1,57 @@
+# AKTIVERAS genom att filen flyttas till .github/workflows/radar.yml (kräver en GitHub-inloggning med "workflow"-behörighet).
+# Tills dess körs samma skanner från Grok Bots box var 15:e minut (scripts/radar_loop.sh).
+# Lejon Krypto Radar – skannar nya coins och officiella börslistningar var 15:e minut.
+# Gratis: publikt repo = obegränsade Actions-minuter. Inga API-nycklar används.
+# Resultatet (radar.json) läggs på grenen "radar-data" (bara 1 commit, skrivs över varje gång),
+# så main-grenen inte fylls med hundratals data-commits.
+name: Radar (var 15:e minut)
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # GitHub kan ibland försena schemalagda körningar några minuter
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Hämta förra radar.json (för minne av likviditet och säkerhetskoll)
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/radar-data/radar.json" -o prev.json || echo '{}' > prev.json
+
+      - name: Skanna
+        env:
+          RADAR_PREV: prev.json
+          RADAR_OUT: radar.json
+        run: python scan_radar.py
+
+      - name: Kontrollera JSON
+        run: python -c "import json; d=json.load(open('radar.json')); assert d.get('app')=='Lejon Krypto Radar'"
+
+      - name: Hemlighetsskanning (inget pushas om något hittas)
+        run: bash scripts/secret_scan.sh . radar.json scan_radar.py .github/workflows/radar.yml
+
+      - name: Publicera på grenen radar-data
+        run: |
+          mkdir -p /tmp/out && cp radar.json /tmp/out/radar.json
+          cd /tmp/out
+          git init -q -b radar-data
+          git config user.name "lejon-radar[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add radar.json
+          git commit -q -m "Radar $(TZ=Europe/Stockholm date '+%Y-%m-%d %H:%M')"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" radar-data

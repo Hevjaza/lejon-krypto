@@ -127,3 +127,7 @@ ol.rules{margin:6px 0 0;padding-left:20px}ol.rules li{margin:8px 0;font-size:14p
 .tabbar button span{font-size:19px}
 .mineapps{border-color:rgba(255,196,0,.4)}
 .buy.big .bb.mine:first-child small{color:#3a2a00}
+/* 📡 Radar */
+.radar-sum{border-color:rgba(34,211,238,.35)}
+.chk{list-style:none;padding:0;margin:8px 0 0}.chk li{font-size:13.5px;margin:4px 0;line-height:1.35}
+.chkd{margin-top:8px}.chkd summary{font-size:13px;color:var(--sub);cursor:pointer;padding:4px 0}
