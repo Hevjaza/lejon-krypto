@@ -176,7 +176,7 @@ function gCard(i) {
     <div class="chips" style="margin:8px 0"><span class="chip ${s[1]}">${s[0]}</span><span class="chip ${k[1]}">${k[0]}</span><span class="chip c-chain">⛓ ${esc(i.chain)}</span>${i.ends ? `<span class="chip">⏰ till ${when(i.ends + 'T12:00:00')}</span>` : ''}</div>
     <p style="margin:0 0 8px;font-size:14px">${esc(i.summary)}</p>
     ${i.status !== 'slut' ? `<ol class="gsteps">${i.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
-    <div class="stats"><div class="st"><small>Kostnad</small><b style="font-size:12.5px;white-space:normal">${esc(i.cost)}</b></div><div class="st"><small>Insats</small><b style="font-size:12.5px;white-space:normal">${esc(i.effort)}</b></div></div>`
+    <div class="stats"><div class="st"><small>Kostnad</small><b class="gw">${esc(i.cost)}</b></div><div class="st"><small>Insats</small><b class="gw">${esc(i.effort)}</b></div></div>`
     : `<ul class="gsteps nolist">${i.steps.map(t => `<li>⚠️ ${esc(t)}</li>`).join('')}</ul>`}
     ${dead ? '<div class="warn" style="margin:8px 0 0">⚠️ Länken svarar inte just nu. Använd den inte förrän listan uppdaterats.</div>' : ''}
     <div class="links2"><a class="lbtn gold" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(i.link_label)}</a></div>
