@@ -459,7 +459,7 @@ function closeSheet() { $('#sheet').classList.remove('show'); $('#sheetBg').clas
 function render(keepScroll) {
   if (!S.data) return;
   const y = window.scrollY;
-  const v = { oversikt: vOversikt, topp: vToppval, nya: vNya, lang: vLang, guide: vGuide }[S.view] || vOversikt;
+  const v = { oversikt: vOversikt, topp: vToppval, nya: vNya, lang: vLang, guide: vGuide, gratis: typeof vGratis === 'function' ? vGratis : vOversikt }[S.view] || vOversikt;
   $('#app').innerHTML = v();
   document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
   $('#curBtn').textContent = S.cur;

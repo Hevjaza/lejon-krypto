@@ -23,3 +23,11 @@ Mobilapp (PWA) för iPhone: nya coins, börslistningar (Coinbase, Kraken, Bybit 
 - Inga API-nycklar. Workflowen kör `scripts/secret_scan.sh` före varje push.
 
 *Endast information, ingen finansiell rådgivning – inga garantier, krypto kan falla 50–80 %.*
+
+## 🎁 Gratis – äkta gratis crypto, tryggt (flik "Gratis")
+- **Bara läsning.** Appen ber aldrig om seed phrase/privat nyckel, signerar eller skickar aldrig något, hämtar inget automatiskt och länkar bara till projektens/börsernas egna officiella sidor.
+- **Wallet:** användaren klistrar in sin *publika* Solana-adress (valideras som base58, 32–44 tecken). Den sparas bara i `localStorage` på telefonen. En länk med `?wallet=ADRESS` sparar den åt användaren första gången (adressen tas sedan bort ur webbadressen). Ingen adress finns i repot.
+- **Läsning av wallet:** Jupiters öppna, nyckelfria `lite-api.jup.ag/ultra/v1/holdings/{adress}` (SOL, tokens, tomma token-konton). Solana Foundations gratis-RPC stoppar anrop från webbsidor och andra gratis-RPC:er kräver nyckel för token-listor, så `solana-rpc.publicnode.com` används bara som reserv för SOL-saldot.
+- **Bluff-koll av okända tokens:** RugCheck + DexScreener (båda öppna, utan nyckel). Röd = "Rör inte – klicka inte på länkar, försök inte sälja".
+- **Listan** är handkurerad i `gratis/items.json` (varje post: officiell länk, källa, verifierat-datum, kostnad, status). `.github/workflows/gratis.yml` (var 6:e timme + manuellt) kör `scripts/gratis_check.py`, som kollar att länkarna lever, sätter status *slut* när slutdatum passerat, bara släpper igenom https-länkar vars värdnamn stämmer med postens `host`, hemlighetsskannar och publicerar `gratis.json` på grenen `gratis-data`. Appen läser därifrån (reserv: `gratis.json` på sidan). Skriptet hittar aldrig på nya airdrops – nya poster läggs bara till av en människa som kollat källan.
+- GitHubs cron-schema har visat sig köras bara ibland, så en reservslinga på Grok Bots box startar workflowerna med `workflow_dispatch` (`scripts/kick_workflows.sh`).

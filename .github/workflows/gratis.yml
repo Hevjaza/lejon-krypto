@@ -1,0 +1,42 @@
+# Lejon Krypto Gratis – kollar länkarna i den handkurerade listan och publicerar gratis.json på grenen gratis-data.
+# Inga API-nycklar. GitHubs schema (cron) körs inte alltid i tid, så en reservslinga på Grok Bots box
+# startar den även manuellt (workflow_dispatch). Listan själv ändras bara av en människa som kollat källan.
+name: Gratis (var 6:e timme)
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gratis
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bygg gratis.json
+        run: python scripts/gratis_check.py gratis/items.json gratis.json
+      - name: Kontrollera JSON
+        run: python -c "import json; d=json.load(open('gratis.json')); assert d.get('app')=='Lejon Krypto Gratis' and len(d['items'])>=5"
+      - name: Hemlighetsskanning (inget pushas om något hittas)
+        run: bash scripts/secret_scan.sh . gratis.json gratis/items.json scripts/gratis_check.py .github/workflows/gratis.yml
+      - name: Publicera på grenen gratis-data
+        run: |
+          mkdir -p /tmp/out && cp gratis.json /tmp/out/gratis.json
+          cd /tmp/out
+          git init -q -b gratis-data
+          git config user.name "lejon-gratis[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gratis.json
+          git commit -q -m "Gratis $(TZ=Europe/Stockholm date '+%Y-%m-%d %H:%M')"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gratis-data
