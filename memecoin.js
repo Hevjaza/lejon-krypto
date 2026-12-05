@@ -6,6 +6,10 @@ const MC_URLS = ['https://raw.githubusercontent.com/Hevjaza/lejon-krypto/memecoi
 const M = { d: null, at: 0, tryAt: 0, bot: 'alla', dayBot: 'alla', more: 30, err: false, loading: false };
 const MC_COL = { a3: '#ffc400', blixt: '#22d3ee', sniper: '#ff6b5b', a1: '#8b96aa' };
 (function () { try { if (location.hash === '#memecoin') { S.view = 'memecoin'; } } catch (e) { /* ignorera */ } })();
+try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('mc-slow'); } catch (e) { /* ignorera */ }
+function mSlow() { return document.body.classList.contains('mc-slow'); }
+function mMotionOn() { return document.visibilityState === 'visible' && S.view === 'memecoin'; }
+
 
 async function loadMemecoin(force) {
   if (M.loading) return; M.loading = true; M.tryAt = Date.now();
@@ -19,7 +23,7 @@ async function loadMemecoin(force) {
       } catch (e) { M.err = true; }
     }
   } finally { M.loading = false; }
-  if (S.data && S.view === 'memecoin') render(true);
+  if (S.data && S.view === 'memecoin') { if (document.querySelector('#mc-swarm-svg')) mSoftRender(); else render(true); }
 }
 
 /* ---------- små hjälpare ---------- */
@@ -146,7 +150,7 @@ function mBotCard(b) {
   const hb = !b.heartbeat_utc || (Date.now() - new Date(b.heartbeat_utc) < 300000) ? '<span class="chip r-stor">● igång</span>' : '<span class="chip r-tidig">● pausad?</span>';
   return `<div class="card mbot" style="border-top:3px solid ${col}">
     <div class="row"><h3>${b.emoji} ${esc(b.name)}</h3>${hb}</div>
-    <div class="msaldo"><small>Saldo (låtsas)</small><b>${nf(b.equity_sol, 3)} <em>SOL</em></b></div>
+    <div class="msaldo"><small>Saldo (låtsas)</small><b><span data-nv="eq-${b.id}" data-fmt="sol3">${nf(b.equity_sol, 3)}</span> <em>SOL</em></b></div>
     <div class="mpnl ${mCls(b.pnl_sol)}">${mSgn(b.pnl_sol)} SOL <span>(${mPct(b.pnl_pct)})</span> <small class="muted">sedan start ${nf(b.start_sol, 0)} SOL</small></div>
     <div class="stats m4"><div class="st"><small>Affärer</small><b>${b.closed} <span class="muted small">av ${b.buys ?? '–'}</span></b></div><div class="st"><small>Vinstprocent</small><b>${b.win_rate == null ? '–' : nf(b.win_rate, 0) + ' %'}</b></div><div class="st"><small>Öppna</small><b>${b.open}/${b.max_open ?? '–'}</b></div></div>
     <p class="muted small" style="margin:8px 0 0">Orealiserat: <span class="${mCls(b.unrealised_sol)}">${mSgn(b.unrealised_sol)} SOL</span> · Stängt: <span class="${mCls(b.realised_sol)}">${mSgn(b.realised_sol)} SOL</span></p>
@@ -220,11 +224,37 @@ function mSegBar(open, max) {
   max = Math.max(0, parseInt(max, 10) || 0);
   open = Math.max(0, parseInt(open, 10) || 0);
   if (!max) return '<span class="muted small">–</span>';
-  const cells = Array.from({ length: max }, (_, i) => `<i class="${i < open ? 'on' : ''}"></i>`).join('');
+  const cells = Array.from({ length: max }, (_, i) => `<i class="${i < open ? 'on' : ''}" style="--d:${(i * 0.045).toFixed(2)}s"></i>`).join('');
   return `<div class="nseg" aria-label="${open} av ${max}">${cells}</div>`;
 }
 function mPanel(title, body, extra) {
   return `<section class="npanel${extra ? ' ' + extra : ''}"><header class="nhead">${title}</header><div class="nbody">${body}</div></section>`;
+}
+function mParticles(pid, kind) {
+  const n = kind === 'hot' ? 5 : kind === 'mt5' ? 2 : 3;
+  const base = kind === 'hot' ? 1.9 : kind === 'mt5' ? 10 : 5.4;
+  const slow = mSlow() ? 1.85 : 1;
+  const r = kind === 'mt5' ? 1.5 : kind === 'hot' ? 2.3 : 2;
+  const glow = kind === 'mt5' ? 3.2 : 4.4;
+  const op = kind === 'mt5' ? 0.4 : 0.95;
+  const gop = kind === 'mt5' ? 0.18 : 0.4;
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const dur = ((base + i * 0.55) * slow).toFixed(2);
+    const begin = ((-i * (parseFloat(dur) / n))).toFixed(2);
+    out += `<g class="nbit" opacity="${op}">
+      <circle r="${glow}" fill="#ff6a1a" fill-opacity="${gop}"/>
+      <circle r="${r}" fill="#ffe0a0"/>
+      <animateMotion dur="${dur}s" repeatCount="indefinite" begin="${begin}s" rotate="0"><mpath href="#${pid}" xlink:href="#${pid}"/></animateMotion>
+    </g>`;
+  }
+  return out;
+}
+function mHot(d, b, id) {
+  if (!b || b.status === 'mt5' || b.cluster === 'mt5') return false;
+  if ((b.open || 0) > 0) return true;
+  const row = ((d.daily || {})[id] || []).find(r => r.day === mStoToday());
+  return !!(row && (row.closed || row.open || (row.pnl_sol && row.pnl_sol !== 0)));
 }
 function mSwarm(d, bots) {
   const W = 340, H = 508;
@@ -247,14 +277,18 @@ function mSwarm(d, bots) {
   };
   const lines = nodes.map(n => {
     const dth = q(n.x, n.y);
+    const pid = 'np-' + n.id;
+    const b = bots.find(x => x.id === n.id) || {};
     const muted = n.cluster === 'mt5';
-    return `<path d="${dth}" fill="none" stroke="#ff6a1a" stroke-width="4" stroke-opacity="${muted ? '.10' : '.18'}"/><path d="${dth}" fill="none" stroke="#ff8c3a" stroke-width="1.3" stroke-opacity="${muted ? '.55' : '1'}"${muted ? ' stroke-dasharray="3 3"' : ''}/>`;
+    const kind = muted ? 'mt5' : (mHot(d, b, n.id) ? 'hot' : 'idle');
+    return `<path d="${dth}" fill="none" stroke="#ff6a1a" stroke-width="4" stroke-opacity="${muted ? '.10' : '.18'}"/><path id="${pid}" d="${dth}" fill="none" stroke="#ff8c3a" stroke-width="1.3" stroke-opacity="${muted ? '.55' : '1'}"${muted ? ' stroke-dasharray="3 3"' : ''}/>${mParticles(pid, kind)}`;
   }).join('');
-  const nodeSvg = nodes.map(n => {
+  const nodeSvg = nodes.map((n, i) => {
     const b = bots.find(x => x.id === n.id) || {};
     const today = mBotTodayPnl(d, n.id);
     const tot = b.pnl_sol;
     const open = b.open;
+    const delay = `style="animation-delay:${(-i * 0.35).toFixed(2)}s"`;
     let stats;
     if (b.status === 'mt5' || b.cluster === 'mt5') {
       stats = `<text y="20" text-anchor="middle" fill="#9a7b60" font-size="7.5" font-family="ui-monospace,Menlo,monospace">MT5 – körs på datorn,</text>
@@ -262,19 +296,20 @@ function mSwarm(d, bots) {
     } else {
       const tFill = today > 0 ? '#3ccf8e' : today < 0 ? '#ff6b5b' : '#8b96aa';
       const totFill = tot > 0 ? '#3ccf8e' : tot < 0 ? '#ff6b5b' : '#8b96aa';
-      stats = `<text y="18" text-anchor="middle" fill="#e8dcc8" font-size="8" font-family="ui-monospace,Menlo,monospace">${open == null ? '–' : open} öppna</text>
-      <text y="28" text-anchor="middle" fill="${tFill}" font-size="8" font-family="ui-monospace,Menlo,monospace">${today == null ? 'idag –' : 'idag ' + mSgn(today)}</text>
-      <text y="38" text-anchor="middle" fill="${totFill}" font-size="8" font-family="ui-monospace,Menlo,monospace">${tot == null ? 'tot –' : 'tot ' + mSgn(tot)}</text>`;
+      stats = `<text y="18" text-anchor="middle" fill="#e8dcc8" font-size="8" font-family="ui-monospace,Menlo,monospace"><tspan class="nopen">${open == null ? '–' : open}</tspan> öppna</text>
+      <text y="28" text-anchor="middle" fill="${tFill}" font-size="8" font-family="ui-monospace,Menlo,monospace">idag <tspan class="ntoday">${today == null ? '–' : mSgn(today)}</tspan></text>
+      <text y="38" text-anchor="middle" fill="${totFill}" font-size="8" font-family="ui-monospace,Menlo,monospace">tot <tspan class="ntot">${tot == null ? '–' : mSgn(tot)}</tspan></text>`;
     }
-    return `<g class="nnode" transform="translate(${n.x},${n.y})">
+    return `<g class="nnode" data-nid="${n.id}" transform="translate(${n.x},${n.y})">
+      <circle class="nring" r="11" fill="none" stroke="#ff6a1a" stroke-width="1" stroke-opacity=".4" ${delay}/>
       <circle r="8" fill="#1a0c04" stroke="#ff6a1a" stroke-width="1.4"/>
-      <circle r="2.8" fill="#ff8c3a"/>
+      <circle class="ndot" r="2.8" fill="#ff8c3a" ${delay}/>
       <text y="-14" text-anchor="middle" fill="#ff8c3a" font-size="8" font-family="ui-monospace,Menlo,monospace" letter-spacing="0.6">${n.label}</text>
       ${stats}
     </g>`;
   }).join('');
   return `<div class="nswarm">${mPanel('SWARM', `
-    <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Botnätverk">
+    <svg id="mc-swarm-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Botnätverk" xmlns:xlink="http://www.w3.org/1999/xlink">
       <text x="170" y="16" text-anchor="middle" fill="#ff8c3a" font-size="10" font-family="ui-monospace,Menlo,monospace" letter-spacing="2.2">MEMECOIN</text>
       <line x1="40" x2="300" y1="368" y2="368" stroke="#ff6a1a" stroke-opacity=".28" stroke-width="1"/>
       <text x="170" y="386" text-anchor="middle" fill="#ff8c3a" font-size="10" font-family="ui-monospace,Menlo,monospace" letter-spacing="2.2">MT5</text>
@@ -293,12 +328,12 @@ function mLog(d) {
     if (p.archived || p.bot === 'a1') continue;
     const bot = MC_SHORT[p.bot] || p.bot;
     const sym = mName(p);
-    if (p.entry_utc) ev.push({ t: p.entry_utc, html: `<span class="nt">${mClock(p.entry_utc)}</span> <span class="nb">${esc(bot)}</span> <span class="nk">KÖP</span> ${esc(sym)}` });
-    if (p.status === 'CLOSED' && p.exit_utc) ev.push({ t: p.exit_utc, html: `<span class="nt">${mClock(p.exit_utc)}</span> <span class="nb">${esc(bot)}</span> <span class="ns">SÄLJ</span> ${esc(sym)} <span class="${mCls(p.pnl_sol)}">${mPct(p.pnl_pct)}</span>` });
+    if (p.entry_utc) ev.push({ t: p.entry_utc, plain: `${mClock(p.entry_utc)} ${bot} KÖP ${sym}`, html: `<span class="nt">${mClock(p.entry_utc)}</span> <span class="nb">${esc(bot)}</span> <span class="nk">KÖP</span> ${esc(sym)}` });
+    if (p.status === 'CLOSED' && p.exit_utc) ev.push({ t: p.exit_utc, plain: `${mClock(p.exit_utc)} ${bot} SÄLJ ${sym} ${mPct(p.pnl_pct)}`, html: `<span class="nt">${mClock(p.exit_utc)}</span> <span class="nb">${esc(bot)}</span> <span class="ns">SÄLJ</span> ${esc(sym)} <span class="${mCls(p.pnl_sol)}">${mPct(p.pnl_pct)}</span>` });
   }
   ev.sort((a, b) => (b.t || '').localeCompare(a.t || ''));
   const lines = ev.slice(0, 10);
-  const body = lines.length ? `<div class="nlog">${lines.map(x => `<div>${x.html}</div>`).join('')}</div>` : '<div class="empty">Inga köp eller sälj i boken än.</div>';
+  const body = lines.length ? `<div class="nlog">${lines.map(x => `<div class="nlogline" data-plain="${esc(x.plain)}" data-html="${esc(x.html)}"><span class="nlogtxt"></span><span class="ncur" hidden>█</span></div>`).join('')}</div>` : '<div class="empty">Inga köp eller sälj i boken än.</div>';
   return mPanel('LOGG', body);
 }
 function mDispatch(bots) {
@@ -317,7 +352,7 @@ function mOutput(bots) {
   const live = bots.filter(b => !b.archived && b.cluster !== 'mt5' && b.status !== 'mt5');
   const open = live.reduce((a, b) => a + (b.open || 0), 0);
   const max = live.reduce((a, b) => a + (parseInt(b.max_open, 10) || 0), 0);
-  return mPanel('OUTPUT', `<div class="nout"><div class="noutv">${open} / ${max || '–'}</div><div class="noutm">öppna positioner / max totalt</div></div>`);
+  return mPanel('OUTPUT', `<div class="nout"><div class="noutv"><span data-nv="out-open" data-fmt="int">${open}</span> / <span data-nv="out-max" data-fmt="int">${max || 0}</span></div><div class="noutm">öppna positioner / max totalt</div></div>`);
 }
 
 function mTodayStats(d) {
@@ -341,7 +376,7 @@ function mTodayCard(d) {
   const s = mTodayStats(d);
   const val = s.pnl == null ? '–' : mSgn(s.pnl) + ' SOL';
   const cls = s.pnl == null ? '' : mCls(s.pnl);
-  return mPanel('SÅ GICK DET IDAG', `<div class="mtodaycard"><div class="mtodayv ${cls}">${val}</div>
+  return mPanel('SÅ GICK DET IDAG', `<div class="mtodaycard"><div class="mtodayv ${cls}" data-nv="today" data-fmt="sol">${val}</div>
   <div class="mtodaym">${s.buys} köp · ${s.closed} avslutade</div></div>`);
 }
 
@@ -459,7 +494,132 @@ function mScrub(ev) {
   tip.style.left = Math.max(0, Math.min(rc.width - 150, (px / c.W) * rc.width - 60)) + 'px';
 }
 ['pointermove', 'pointerdown', 'touchmove'].forEach(n => document.addEventListener(n, mScrub, { passive: true }));
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.view === 'memecoin') loadMemecoin(true); });
-setInterval(() => { if (document.visibilityState === 'visible' && S.view === 'memecoin' && Date.now() - M.at > 120000) loadMemecoin(true); }, 30000);
+function mMotionSync() {
+  const on = mMotionOn();
+  document.body.classList.toggle('mc-paused', !on && document.body.classList.contains('mc-neon'));
+  document.querySelectorAll('#mc-swarm-svg').forEach(svg => { try { on ? svg.unpauseAnimations() : svg.pauseAnimations(); } catch (e) { /* ignorera */ } });
+}
+function mFmtNv(fmt, v) {
+  if (v == null || !isFinite(v)) return '–';
+  if (fmt === 'int') return String(Math.round(v));
+  if (fmt === 'sol') return mSgn(v) + ' SOL';
+  if (fmt === 'sol3') return nf(v, 3);
+  if (fmt === 'sgn') return mSgn(v);
+  return String(v);
+}
+function mTweenEl(el, to) {
+  const fmt = el.dataset.fmt || 'sol3';
+  const from = el.dataset.cur != null && el.dataset.cur !== '' ? parseFloat(el.dataset.cur) : to;
+  el.dataset.cur = to;
+  if (from === to || !isFinite(from) || !isFinite(to)) { el.textContent = mFmtNv(fmt, to); return; }
+  const start = performance.now(), dur = 550;
+  const step = now => {
+    if (!mMotionOn()) { el.textContent = mFmtNv(fmt, to); return; }
+    const t = Math.min(1, (now - start) / dur);
+    el.textContent = mFmtNv(fmt, from + (to - from) * t);
+    if (t < 1) requestAnimationFrame(step);
+    else el.textContent = mFmtNv(fmt, to);
+  };
+  requestAnimationFrame(step);
+}
+function mParseShown(el) {
+  const t = (el.textContent || '').replace(/\s/g, ' ').replace('SOL', '').replace('−', '-').replace(/[^\d.,+-]/g, '').replace(',', '.');
+  const n = parseFloat(t);
+  return isFinite(n) ? n : null;
+}
+function mSyncSwarm(d) {
+  const bots = (d && d.bots) || [];
+  M.nodeHash = M.nodeHash || {};
+  document.querySelectorAll('#mc-swarm-svg .nnode[data-nid]').forEach(g => {
+    const id = g.dataset.nid;
+    const b = bots.find(x => x.id === id) || {};
+    if (b.status === 'mt5' || b.cluster === 'mt5') return;
+    const today = mBotTodayPnl(d, id), tot = b.pnl_sol, open = b.open;
+    const hash = [open, today, tot].join('|');
+    const o = g.querySelector('.nopen'), td = g.querySelector('.ntoday'), tt = g.querySelector('.ntot');
+    if (o) o.textContent = open == null ? '–' : open;
+    if (td) { td.textContent = today == null ? '–' : mSgn(today); td.closest('text').setAttribute('fill', today > 0 ? '#3ccf8e' : today < 0 ? '#ff6b5b' : '#8b96aa'); }
+    if (tt) { tt.textContent = tot == null ? '–' : mSgn(tot); tt.closest('text').setAttribute('fill', tot > 0 ? '#3ccf8e' : tot < 0 ? '#ff6b5b' : '#8b96aa'); }
+    if (M.nodeHash[id] && M.nodeHash[id] !== hash) {
+      g.classList.remove('nflash'); void g.offsetWidth; g.classList.add('nflash');
+      setTimeout(() => g.classList.remove('nflash'), 800);
+    }
+    M.nodeHash[id] = hash;
+  });
+}
+function mPlayLog() {
+  const box = document.querySelector('.nlog');
+  if (!box) return;
+  const rows = [...box.querySelectorAll('.nlogline')];
+  const sig = rows.map(r => r.dataset.plain).join('|');
+  const instant = M.introDone && M.logSig === sig;
+  M.logSig = sig;
+  if (M.logTimer) { clearTimeout(M.logTimer); M.logTimer = 0; }
+  if (instant || !rows.length) {
+    rows.forEach(r => { r.querySelector('.nlogtxt').innerHTML = r.dataset.html; const c = r.querySelector('.ncur'); if (c) c.hidden = true; });
+    const last = rows[rows.length - 1]; if (last) { const c = last.querySelector('.ncur'); if (c) c.hidden = false; }
+    return;
+  }
+  rows.forEach(r => { r.querySelector('.nlogtxt').textContent = ''; const c = r.querySelector('.ncur'); if (c) c.hidden = true; });
+  let i = 0, j = 0;
+  const tick = () => {
+    if (!mMotionOn() && S.view !== 'memecoin') return;
+    if (i >= rows.length) { M.introDone = true; return; }
+    const r = rows[i], plain = r.dataset.plain || '', cur = r.querySelector('.ncur'), txt = r.querySelector('.nlogtxt');
+    cur.hidden = false;
+    if (j < plain.length) { txt.textContent = plain.slice(0, j + 1); j++; M.logTimer = setTimeout(tick, mSlow() ? 22 : 14); }
+    else { txt.innerHTML = r.dataset.html; cur.hidden = true; i++; j = 0; if (i >= rows.length && cur) cur.hidden = false; M.logTimer = setTimeout(tick, 80); }
+  };
+  tick();
+}
+function mTweenNumbers() {
+  document.querySelectorAll('[data-nv]').forEach(el => {
+    const to = mParseShown(el);
+    if (to == null) return;
+    const prev = M.nums && M.nums[el.dataset.nv];
+    if (M.introDone && prev != null && prev !== to) { el.dataset.cur = prev; mTweenEl(el, to); }
+    else { el.dataset.cur = to; }
+    M.nums = M.nums || {}; M.nums[el.dataset.nv] = to;
+  });
+}
+function mAfterRender(keptSwarm) {
+  if (S.view !== 'memecoin') return;
+  const root = document.querySelector('.neon'); if (!root) return;
+  if (root.dataset.armed && !keptSwarm) return;
+  root.dataset.armed = '1';
+  mMotionSync();
+  const d = M.d; if (!d) return;
+  if (keptSwarm) mSyncSwarm(d);
+  else { M.nodeHash = {}; mSyncSwarm(d); }
+  const seg = document.querySelectorAll('.nseg');
+  if (!M.introDone) seg.forEach(el => el.classList.add('nseg-play'));
+  mPlayLog();
+  mTweenNumbers();
+  if (!M.introDone && !document.querySelector('.nlogline')) M.introDone = true;
+}
+function mSoftRender() {
+  M.skipObs = true;
+  const svg = document.querySelector('#mc-swarm-svg');
+  render(true);
+  let kept = false;
+  if (svg && !svg.isConnected) {
+    const neu = document.querySelector('#mc-swarm-svg');
+    if (neu) { neu.replaceWith(svg); kept = true; try { if (mMotionOn()) svg.unpauseAnimations(); } catch (e) { /* ignorera */ } }
+  }
+  mAfterRender(kept);
+  setTimeout(() => { M.skipObs = false; }, 0);
+}
+
+document.addEventListener('visibilitychange', () => {
+  mMotionSync();
+  if (document.visibilityState === 'visible' && S.view === 'memecoin') loadMemecoin(true);
+});
+setInterval(() => { if (mMotionOn()) loadMemecoin(true); }, 60000);
 document.addEventListener('click', e => { if (e.target.closest('#refresh') && S.view === 'memecoin') loadMemecoin(true); });
+const mcApp = document.getElementById('app');
+if (mcApp) new MutationObserver(() => {
+  if (M.skipObs) return;
+  if (S.view === 'memecoin' && document.querySelector('.neon')) mAfterRender(false);
+  mMotionSync();
+}).observe(mcApp, { childList: true });
 loadMemecoin();
