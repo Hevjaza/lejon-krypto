@@ -1,0 +1,260 @@
+{
+ "app": "Lejon Krypto Gratis",
+ "updated": "2026-12-05T09:07:10+00:00",
+ "items": [
+  {
+   "id": "grass-stage2",
+   "name": "Grass – USDC-belöning (Stage 2)",
+   "chain": "Solana",
+   "kind": "villkor",
+   "status": "aktiv",
+   "ends": "2027-01-22",
+   "summary": "Du får riktiga pengar (USDC) om du delat din internetkapacitet med Grass mellan 14 okt 2024 och 8 juni 2026 och fick poäng. Har du aldrig använt Grass finns inget att hämta.",
+   "steps": [
+    "Öppna Grass officiella sida (knappen nedan) i Safari.",
+    "Logga in på ditt Grass-konto, det du använde förut.",
+    "Gå till sidan Allocation. Där står om du har något att hämta och hur mycket.",
+    "Har du något: bekräfta hämtningen. USDC skickas till din Grass-plånbok.",
+    "Grass skriver aldrig till dig först och frågar aldrig efter din seed phrase. Hämta bara via den officiella sidan."
+   ],
+   "cost": "Gratis. En liten nätverksavgift kan dras från beloppet.",
+   "effort": "Låg, ca 5 minuter – men bara om du varit med i Grass.",
+   "link": "https://app.grass.io/dashboard",
+   "link_label": "Grass officiella sida",
+   "host": "app.grass.io",
+   "source": {
+    "label": "Grass egen förklaring (10 juli 2026)",
+    "url": "https://www.grass.io/learn/how-your-stage-2-rewards-allocation-works/"
+   },
+   "verified": "2026-12-04",
+   "link_ok": true
+  },
+  {
+   "id": "jup-checker",
+   "name": "Jupiters airdrop-koll (officiell)",
+   "chain": "Solana",
+   "kind": "info",
+   "status": "aktiv",
+   "ends": null,
+   "summary": "Jupiter har en egen koll som tittar på en wallet-adress och visar vilka airdrops den kan ha rätt till. Att kolla kräver bara din publika adress.",
+   "steps": [
+    "Öppna Jupiters koll (knappen nedan).",
+    "Skriv in din publika adress om sidan frågar efter en.",
+    "Godkänn ingenting i Phantom bara för att kolla. En koll kräver aldrig en signatur.",
+    "Hittar den något: gå till projektets egen officiella sida för att hämta. Använd aldrig länkar från mejl, DM eller tokens som dykt upp i din wallet."
+   ],
+   "cost": "Gratis att kolla.",
+   "effort": "Låg, 2 minuter.",
+   "link": "https://jup.ag/portfolio/airdrop-checker",
+   "link_label": "Jupiters airdrop-koll",
+   "host": "jup.ag",
+   "source": {
+    "label": "jup.ag (Jupiters officiella sida)",
+    "url": "https://jup.ag/portfolio/airdrop-checker"
+   },
+   "verified": "2026-12-04",
+   "link_ok": true
+  },
+  {
+   "id": "jup-asr",
+   "name": "Jupiter ASR – belöning till JUP-stakare",
+   "chain": "Solana",
+   "kind": "villkor",
+   "status": "aktiv",
+   "ends": null,
+   "summary": "Jupiter delar ut JUP varje kvartal till dem som stakat JUP. Äger du inte JUP och har inte stakat finns inget för dig här. Enligt jup.ag/rewards fanns vid vår koll ungefär 1 månad kvar att hämta för perioden jul–sep 2026.",
+   "steps": [
+    "Har du inte stakat JUP: hoppa över denna.",
+    "Har du stakat: öppna Jupiters belöningssida (knappen nedan) och anslut samma wallet som du stakade från.",
+    "Leta efter kortet ASR. Finns det ett belopp kan du hämta det.",
+    "Godkänn i Phantom bara om förhandsvisningen visar att du FÅR JUP och inget lämnar din wallet."
+   ],
+   "cost": "Gratis för stakare. Du behöver lite SOL för avgift.",
+   "effort": "Låg, men bara om du stakat JUP.",
+   "link": "https://jup.ag/rewards",
+   "link_label": "Jupiters belöningssida",
+   "host": "jup.ag",
+   "source": {
+    "label": "jup.ag/rewards (Jupiters officiella sida)",
+    "url": "https://jup.ag/rewards"
+   },
+   "verified": "2026-12-04",
+   "link_ok": true
+  },
+  {
+   "id": "phantom-referral",
+   "name": "Phantom – bjud in en kompis (extra bra till 13 dec)",
+   "chain": "Solana",
+   "kind": "van",
+   "status": "aktiv",
+   "ends": "2026-12-13",
+   "summary": "Du får 35 % av Phantoms avgift när kompisen handlar (annars 25 %). Kompisen får 15 % av sina avgifter tillbaka (annars 10 %). Gäller 3 månader och betalas i CASH i Phantom.",
+   "steps": [
+    "Öppna Phantom och tryck på din profilbild uppe till vänster.",
+    "Tryck Earn och sedan Referrals.",
+    "Kopiera din länk eller tryck Invite Friends.",
+    "Kompisen måste skapa sitt konto i Phantoms mobilapp med din länk eller kod och göra sin första handel."
+   ],
+   "cost": "Inget kostar, men du får bara betalt om en kompis handlar. Det är en del av kompisens avgifter, inte gratis pengar.",
+   "effort": "Medel, kräver att du har en kompis som vill handla.",
+   "link": "https://help.phantom.com/articles/refer-friends-and-earn-with-phantom-55653835150099",
+   "link_label": "Phantoms officiella förklaring",
+   "host": "help.phantom.com",
+   "source": {
+    "label": "Phantom Help Center",
+    "url": "https://help.phantom.com/articles/refer-friends-and-earn-with-phantom-55653835150099"
+   },
+   "verified": "2026-12-04",
+   "link_ok": true
+  },
+  {
+   "id": "cryptocom-referral",
+   "name": "Crypto.com – bjud in en vän",
+   "chain": "Crypto.com-appen",
+   "kind": "van",
+   "status": "aktiv",
+   "ends": null,
+   "summary": "För Sverige gäller: du och din vän får var 5 USD när vännen handlat för 100 USD inom 30 dagar efter godkänd ID-koll. Vid 500 USD handel 10 USD var, vid 1 000 USD 20 USD var och som mest 65 USD var vid 5 000 USD.",
+   "steps": [
+    "Öppna Crypto.com-appen och leta efter Referral (bjud in vänner). Platsen kan ändras i appen.",
+    "Dela din länk eller kod med en vän.",
+    "Vännen skapar konto, gör ID-koll och handlar inom 30 dagar.",
+    "Läs villkoren i appen innan du delar."
+   ],
+   "cost": "Vännen måste handla för minst 100 USD för att något ska betalas ut. Det ger avgifter för vännen.",
+   "effort": "Medel, kräver en vän som vill handla.",
+   "link": "https://help.crypto.com/en/articles/3124990-app-referral-programme",
+   "link_label": "Crypto.coms officiella villkor",
+   "host": "help.crypto.com",
+   "source": {
+    "label": "Crypto.com Help Center (nivå 2 inkluderar Sverige)",
+    "url": "https://help.crypto.com/en/articles/3124990-app-referral-programme"
+   },
+   "verified": "2026-12-04",
+   "link_ok": true
+  },
+  {
+   "id": "cryptocom-usdu",
+   "name": "Crypto.com – USDU-kampanj (inte i Sverige)",
+   "chain": "Crypto.com-appen",
+   "kind": "slut",
+   "status": "slut",
+   "ends": "2026-12-14",
+   "summary": "Inte för dig: enligt Crypto.coms egna villkor är USDU spärrad i Sverige (och många andra EU-länder), så du kan inte vara med. Köp inte USDU för den här kampanjen.",
+   "steps": [
+    "Öppna Crypto.com-appen. Ser du ingen kampanj på startsidan är den inte öppen för dig.",
+    "Tryck på kampanjen USDU Reward Campaign och sedan Join Now.",
+    "Köp eller sätt in USDU så att du har minst 50 USD netto under kampanjen.",
+    "Läs villkoren i appen innan du gör något."
+   ],
+   "cost": "Du binder minst 50 USD. Pengarna är kvar hos dig, men det är inte gratis och en stablecoin kan avvika lite från 1 dollar.",
+   "effort": "Medel.",
+   "link": "https://crypto.com/en/events/usdu-app-campaign",
+   "link_label": "Kampanjen hos Crypto.com",
+   "host": "crypto.com",
+   "source": {
+    "label": "Crypto.com Events – villkor (USDU restricted in ... Sweden)",
+    "url": "https://crypto.com/en/events/usdu-app-campaign"
+   },
+   "verified": "2026-12-05",
+   "link_ok": true
+  },
+  {
+   "id": "cryptocom-arena",
+   "name": "Crypto.com Airdrop Arena",
+   "chain": "Crypto.com-appen",
+   "kind": "pengar",
+   "status": "aktiv",
+   "ends": null,
+   "summary": "Du låser CRO i appen och får poäng som ger en del av en månatlig prispott. Din CRO är låst i 6 månader och kan inte tas ut tidigare.",
+   "steps": [
+    "Det kräver att du redan äger CRO i din Token Wallet.",
+    "Allokera CRO till Airdrop Arena i appen. Varje 100 CRO ger 1 poäng.",
+    "Belöningen kommer inom 7 bankdagar efter varje månadsevent."
+   ],
+   "cost": "Inte gratis. Du låser dina CRO i 6 månader, och priset kan falla under tiden.",
+   "effort": "Medel. Gör inte detta bara för belöningen.",
+   "link": "https://help.crypto.com/en/articles/9388431-airdrop-arena",
+   "link_label": "Crypto.coms officiella förklaring",
+   "host": "help.crypto.com",
+   "source": {
+    "label": "Crypto.com Help Center (5 okt 2026)",
+    "url": "https://help.crypto.com/en/articles/9388431-airdrop-arena"
+   },
+   "verified": "2026-12-04",
+   "link_ok": true
+  },
+  {
+   "id": "kraken-new",
+   "name": "Kraken – bitcoin-belöning för nya kunder",
+   "chain": "Börs (EU-reglerad)",
+   "kind": "pengar",
+   "status": "aktiv",
+   "ends": "2027-04-30",
+   "summary": "Nya kunder som skapar konto via en partnerlänk, verifierar sig (Intermediate), sätter in minst 100 USD i riktiga pengar och handlar crypto för minst 100 USD inom 30 dagar får en bitcoin-belöning. Hur stor den är står i Krakens regler.",
+   "steps": [
+    "Läs Krakens officiella regler (knappen nedan) först.",
+    "Det kräver ett nytt Kraken-konto och att du sätter in och handlar för egna pengar.",
+    "Gör bara detta om du ändå ville börja handla på Kraken."
+   ],
+   "cost": "Inte gratis. Du måste sätta in minst 100 USD och handla för minst 100 USD.",
+   "effort": "Hög.",
+   "link": "https://www.kraken.com/se/legal/promotions",
+   "link_label": "Krakens officiella regler",
+   "host": "www.kraken.com",
+   "source": {
+    "label": "Kraken Official Rules (gäller från 1 nov 2026)",
+    "url": "https://www.kraken.com/se/legal/promotions"
+   },
+   "verified": "2026-12-04",
+   "link_ok": true
+  },
+  {
+   "id": "jupuary-slut",
+   "name": "Jupuary (Jupiters stora airdrop)",
+   "chain": "Solana",
+   "kind": "slut",
+   "status": "slut",
+   "ends": null,
+   "summary": "Uppskjuten på obestämd tid efter en omröstning 22 feb 2026 (75 % röstade för att skjuta upp). Det finns ingen officiell sida att hämta från. Vi har inte hittat något nytt officiellt besked. Alla 'Jupuary-claim'-länkar du ser är bluff.",
+   "steps": [
+    "Klicka inte på någon 'Jupuary claim'-länk.",
+    "Godkänn aldrig en transaktion för att 'kolla' om du har något."
+   ],
+   "cost": "–",
+   "effort": "–",
+   "link": "https://discuss.jup.ag/t/faqs-net-zero-emission-proposal/39974",
+   "link_label": "Jupiters egen förklaring",
+   "host": "discuss.jup.ag",
+   "source": {
+    "label": "Jupiters omröstning #35 (jup.live)",
+    "url": "https://www.jup.live/governance/C5XRDvjHZXmMs45WhjzEKdg2dcSg2aCSwEvPvivWpBF6"
+   },
+   "verified": "2026-12-04",
+   "link_ok": true
+  },
+  {
+   "id": "coinbase-learn-slut",
+   "name": "Coinbase Learn & Earn (få crypto för att titta på filmer)",
+   "chain": "Börs",
+   "kind": "slut",
+   "status": "slut",
+   "ends": null,
+   "summary": "Slutade 27 maj 2025 enligt Coinbases egen hjälpsida. Många sidor skriver fortfarande att det finns, men de är gamla.",
+   "steps": [
+    "Lita inte på sidor som lovar gratis crypto via Coinbase-quiz."
+   ],
+   "cost": "–",
+   "effort": "–",
+   "link": "https://help.coinbase.com/en/coinbase/getting-started/getting-started-with-coinbase/learning-rewards-faq-and-terms",
+   "link_label": "Coinbases hjälpsida",
+   "host": "help.coinbase.com",
+   "source": {
+    "label": "Coinbase Help Center",
+    "url": "https://help.coinbase.com/en/coinbase/getting-started/getting-started-with-coinbase/learning-rewards-faq-and-terms"
+   },
+   "verified": "2026-12-04",
+   "link_ok": null
+  }
+ ]
+}
