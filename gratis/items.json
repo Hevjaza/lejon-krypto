@@ -22,7 +22,10 @@
       "link": "https://app.grass.io/dashboard",
       "link_label": "Grass officiella sida",
       "host": "app.grass.io",
-      "source": { "label": "Grass egen förklaring (10 juli 2026)", "url": "https://www.grass.io/learn/how-your-stage-2-rewards-allocation-works/" },
+      "source": {
+        "label": "Grass egen förklaring (10 juli 2026)",
+        "url": "https://www.grass.io/learn/how-your-stage-2-rewards-allocation-works/"
+      },
       "verified": "2026-12-04"
     },
     {
@@ -44,7 +47,10 @@
       "link": "https://jup.ag/portfolio/airdrop-checker",
       "link_label": "Jupiters airdrop-koll",
       "host": "jup.ag",
-      "source": { "label": "jup.ag (Jupiters officiella sida)", "url": "https://jup.ag/portfolio/airdrop-checker" },
+      "source": {
+        "label": "jup.ag (Jupiters officiella sida)",
+        "url": "https://jup.ag/portfolio/airdrop-checker"
+      },
       "verified": "2026-12-04"
     },
     {
@@ -66,7 +72,10 @@
       "link": "https://jup.ag/rewards",
       "link_label": "Jupiters belöningssida",
       "host": "jup.ag",
-      "source": { "label": "jup.ag/rewards (Jupiters officiella sida)", "url": "https://jup.ag/rewards" },
+      "source": {
+        "label": "jup.ag/rewards (Jupiters officiella sida)",
+        "url": "https://jup.ag/rewards"
+      },
       "verified": "2026-12-04"
     },
     {
@@ -88,7 +97,10 @@
       "link": "https://help.phantom.com/articles/refer-friends-and-earn-with-phantom-55653835150099",
       "link_label": "Phantoms officiella förklaring",
       "host": "help.phantom.com",
-      "source": { "label": "Phantom Help Center", "url": "https://help.phantom.com/articles/refer-friends-and-earn-with-phantom-55653835150099" },
+      "source": {
+        "label": "Phantom Help Center",
+        "url": "https://help.phantom.com/articles/refer-friends-and-earn-with-phantom-55653835150099"
+      },
       "verified": "2026-12-04"
     },
     {
@@ -110,17 +122,20 @@
       "link": "https://help.crypto.com/en/articles/3124990-app-referral-programme",
       "link_label": "Crypto.coms officiella villkor",
       "host": "help.crypto.com",
-      "source": { "label": "Crypto.com Help Center (nivå 2 inkluderar Sverige)", "url": "https://help.crypto.com/en/articles/3124990-app-referral-programme" },
+      "source": {
+        "label": "Crypto.com Help Center (nivå 2 inkluderar Sverige)",
+        "url": "https://help.crypto.com/en/articles/3124990-app-referral-programme"
+      },
       "verified": "2026-12-04"
     },
     {
       "id": "cryptocom-usdu",
-      "name": "Crypto.com – USDU-kampanj (till 14 dec)",
+      "name": "Crypto.com – USDU-kampanj (inte i Sverige)",
       "chain": "Crypto.com-appen",
-      "kind": "pengar",
-      "status": "aktiv",
+      "kind": "slut",
+      "status": "slut",
       "ends": "2026-12-14",
-      "summary": "Ha minst 50 USD netto i USDU (en stablecoin kopplad till dollarn) under kampanjen. De 10 000 bästa får 10 USD i USDU var. Det är en tävling, så inget är garanterat, och den finns bara där USDU är tillgänglig.",
+      "summary": "Inte för dig: enligt Crypto.coms egna villkor är USDU spärrad i Sverige (och många andra EU-länder), så du kan inte vara med. Köp inte USDU för den här kampanjen.",
       "steps": [
         "Öppna Crypto.com-appen. Ser du ingen kampanj på startsidan är den inte öppen för dig.",
         "Tryck på kampanjen USDU Reward Campaign och sedan Join Now.",
@@ -132,8 +147,11 @@
       "link": "https://crypto.com/en/events/usdu-app-campaign",
       "link_label": "Kampanjen hos Crypto.com",
       "host": "crypto.com",
-      "source": { "label": "Crypto.com Events (23 nov 2026)", "url": "https://crypto.com/en/events/usdu-app-campaign" },
-      "verified": "2026-12-04"
+      "source": {
+        "label": "Crypto.com Events – villkor (USDU restricted in ... Sweden)",
+        "url": "https://crypto.com/en/events/usdu-app-campaign"
+      },
+      "verified": "2026-12-05"
     },
     {
       "id": "cryptocom-arena",
@@ -153,7 +171,10 @@
       "link": "https://help.crypto.com/en/articles/9388431-airdrop-arena",
       "link_label": "Crypto.coms officiella förklaring",
       "host": "help.crypto.com",
-      "source": { "label": "Crypto.com Help Center (5 okt 2026)", "url": "https://help.crypto.com/en/articles/9388431-airdrop-arena" },
+      "source": {
+        "label": "Crypto.com Help Center (5 okt 2026)",
+        "url": "https://help.crypto.com/en/articles/9388431-airdrop-arena"
+      },
       "verified": "2026-12-04"
     },
     {
@@ -174,7 +195,10 @@
       "link": "https://www.kraken.com/se/legal/promotions",
       "link_label": "Krakens officiella regler",
       "host": "www.kraken.com",
-      "source": { "label": "Kraken Official Rules (gäller från 1 nov 2026)", "url": "https://www.kraken.com/se/legal/promotions" },
+      "source": {
+        "label": "Kraken Official Rules (gäller från 1 nov 2026)",
+        "url": "https://www.kraken.com/se/legal/promotions"
+      },
       "verified": "2026-12-04"
     },
     {
@@ -194,7 +218,10 @@
       "link": "https://discuss.jup.ag/t/faqs-net-zero-emission-proposal/39974",
       "link_label": "Jupiters egen förklaring",
       "host": "discuss.jup.ag",
-      "source": { "label": "Jupiters omröstning #35 (jup.live)", "url": "https://www.jup.live/governance/C5XRDvjHZXmMs45WhjzEKdg2dcSg2aCSwEvPvivWpBF6" },
+      "source": {
+        "label": "Jupiters omröstning #35 (jup.live)",
+        "url": "https://www.jup.live/governance/C5XRDvjHZXmMs45WhjzEKdg2dcSg2aCSwEvPvivWpBF6"
+      },
       "verified": "2026-12-04"
     },
     {
@@ -213,7 +240,10 @@
       "link": "https://help.coinbase.com/en/coinbase/getting-started/getting-started-with-coinbase/learning-rewards-faq-and-terms",
       "link_label": "Coinbases hjälpsida",
       "host": "help.coinbase.com",
-      "source": { "label": "Coinbase Help Center", "url": "https://help.coinbase.com/en/coinbase/getting-started/getting-started-with-coinbase/learning-rewards-faq-and-terms" },
+      "source": {
+        "label": "Coinbase Help Center",
+        "url": "https://help.coinbase.com/en/coinbase/getting-started/getting-started-with-coinbase/learning-rewards-faq-and-terms"
+      },
       "verified": "2026-12-04"
     }
   ]
