@@ -3,12 +3,12 @@
    (skrivs var 5:e minut från Grok Bots box). Inget hittas på – saknas data visas tomt läge. */
 'use strict';
 const MC_URLS = ['https://raw.githubusercontent.com/Hevjaza/lejon-krypto/memecoin-data/memecoin.json'];
-const M = { d: null, at: 0, bot: 'alla', more: 30, err: false, loading: false };
+const M = { d: null, at: 0, tryAt: 0, bot: 'alla', more: 30, err: false, loading: false };
 const MC_COL = { a3: '#ffc400', blixt: '#22d3ee', sniper: '#ff6b5b', a1: '#8b96aa' };
 (function () { try { if (location.hash === '#memecoin') { S.view = 'memecoin'; } } catch (e) { /* ignorera */ } })();
 
 async function loadMemecoin(force) {
-  if (M.loading) return; M.loading = true;
+  if (M.loading) return; M.loading = true; M.tryAt = Date.now();
   try {
     for (const u of MC_URLS) {
       try {
@@ -142,7 +142,7 @@ function mWalletCard(totalEq) {
 
 function vMemecoin() {
   if (!M.d) {
-    if (!M.loading && (!M.at || Date.now() - M.at > 60000)) loadMemecoin();
+    if (!M.loading && Date.now() - M.tryAt > 15000) loadMemecoin();
     return `<h2>Memecoin 🪙</h2><div class="empty">${M.err ? 'Kunde inte hämta just nu. Dra ner / tryck ↻ och försök igen.' : 'Hämtar botarnas affärer…'}</div>`;
   }
   const d = M.d; const bots = d.bots.filter(b => !b.archived); const arch = d.bots.filter(b => b.archived);
