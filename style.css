@@ -265,8 +265,8 @@ body.mc-neon,body.mc-neon .neon{font-family:var(--n-sans)}
 body.mc-neon .upd,body.mc-neon h1,.neon .sec,.neon .nhead,.neon .nstrip,.neon .chip,.neon .mbadge b,.ndlab,.nlog,.nrun,.nclock{font-family:var(--n-mono)}
 .neon .mtodayv,.neon .noutv,.neon .msaldo b,.neon .mright b,.neon .mpnl,.mbv,.nopen,.ntoday,.ntot{font-family:var(--n-sans);font-variant-numeric:tabular-nums lining-nums}
 body.mc-neon::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;background-image:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.14) 3px),radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(0,0,0,.62) 100%);opacity:.42}
-.nstrip{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 8px;padding:8px 10px;background:linear-gradient(180deg,rgba(42,21,8,.95),rgba(18,12,8,.88));border:1px solid rgba(255,106,26,.5);box-shadow:0 0 18px rgba(255,106,26,.12),inset 0 1px 0 rgba(255,176,102,.12);font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:#ffb066}
-.nstrip-l,.nstrip-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.nstrip{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 8px;padding:8px 10px;background:linear-gradient(180deg,rgba(42,21,8,.95),rgba(18,12,8,.88));border:1px solid rgba(255,106,26,.5);box-shadow:0 0 18px rgba(255,106,26,.12),inset 0 1px 0 rgba(255,176,102,.12);font-size:9.5px;letter-spacing:.45px;text-transform:uppercase;color:#ffb066}
+.nstrip-l,.nstrip-r{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;white-space:nowrap;min-width:0}
 .nstrip-k{font-weight:700;text-shadow:0 0 8px rgba(255,106,26,.55);white-space:nowrap}
 .nstrip-paper{color:#ff8c3a;font-weight:700}
 .nstrip .ndot{opacity:.45}
@@ -301,3 +301,5 @@ body.mc-neon::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 .nswarm svg{overflow:visible}
 body.mc-paused .nline-fresh,body.mc-paused .nled animate{animation-play-state:paused !important}
 body.mc-slow .nline-fresh{animation-duration:2.8s}
+
+.neon .mwallet,.neon .info{overflow-wrap:anywhere}

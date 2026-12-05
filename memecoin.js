@@ -292,9 +292,10 @@ function mTickClock() {
   if (clk) clk.textContent = new Date().toLocaleTimeString('sv-SE', { timeZone: 'Europe/Stockholm', hour: '2-digit', minute: '2-digit', second: '2-digit' });
   if (run && M.runFrom) {
     let s = Math.max(0, Math.floor((Date.now() - M.runFrom) / 1000));
+    const days = Math.floor(s / 86400); s %= 86400;
     const h = String(Math.floor(s / 3600)).padStart(2, '0'); s %= 3600;
     const m = String(Math.floor(s / 60)).padStart(2, '0'); const sec = String(s % 60).padStart(2, '0');
-    run.textContent = h + ':' + m + ':' + sec;
+    run.textContent = (days ? days + 'd ' : '') + h + ':' + m + ':' + sec;
   }
 }
 
@@ -302,14 +303,14 @@ function mSwarm(d, bots) {
   const W = 340, H = 536;
   const cx = 170, cy = 220;
   const nodes = [
-    { id: 'a3', x: 170, y: 92, label: 'A-3', cluster: 'memecoin' },
+    { id: 'a3', x: 170, y: 102, label: 'A-3', cluster: 'memecoin' },
     { id: 'b', x: 62, y: 140, label: 'SKUGGA B', cluster: 'memecoin' },
     { id: 'c', x: 278, y: 140, label: 'SKUGGA C', cluster: 'memecoin' },
     { id: 'blixt', x: 42, y: 228, label: 'BLIXT', cluster: 'memecoin' },
     { id: 'sniper', x: 298, y: 228, label: 'SNIPER', cluster: 'memecoin' },
-    { id: 'd', x: 170, y: 332, label: 'SKUGGA D', cluster: 'memecoin' },
+    { id: 'd', x: 170, y: 338, label: 'SKUGGA D', cluster: 'memecoin' },
     { id: 'trader', x: 78, y: 470, label: 'TRADER', cluster: 'mt5' },
-    { id: 'scalper', x: 260, y: 448, label: 'SCALPER', cluster: 'mt5' }
+    { id: 'scalper', x: 262, y: 470, label: 'SCALPER', cluster: 'mt5' }
   ];
   const q = (x, y) => {
     const mx = (cx + x) / 2, my = (cy + y) / 2;
@@ -337,18 +338,18 @@ function mSwarm(d, bots) {
     const mt5 = b.status === 'mt5' || b.cluster === 'mt5';
     const led = mLedKind(d, b, n.id);
     const ledC = led === 'on' ? '#3ccf8e' : led === 'idle' ? '#ff8c3a' : '#6b5e54';
-    const cw = 86, ch = mt5 ? 40 : 60;
+    const cw = 88, ch = mt5 ? 40 : 66;
     const anc = anchors[n.id] || 'down';
-    const ox = -cw / 2, oy = anc === 'up' ? -(ch + 12) : 13;
+    const ox = -cw / 2, oy = anc === 'up' ? -(ch + 11) : 13;
     const tFill = today > 0 ? '#3ccf8e' : today < 0 ? '#ff6b5b' : '#8b96aa';
     const totFill = tot > 0 ? '#3ccf8e' : tot < 0 ? '#ff6b5b' : '#8b96aa';
     const spark = mt5 ? '' : mMiniSpark(d, n.id, cw - 12, 10);
     const body = mt5
       ? `<text x="6" y="24" fill="#9a7b60" font-size="6.7" font-family="${FF}">MT5 – körs på datorn,</text><text x="6" y="33" fill="#9a7b60" font-size="6.7" font-family="${FF}">ingen data här</text>`
-      : `<text x="6" y="23" fill="#e8dcc8" font-size="7.2" font-family="${FF}"><tspan class="nopen">${open == null ? '–' : open}</tspan> öppna</text>
-      <text x="6" y="33" fill="${tFill}" font-size="7.2" font-family="${FF}">idag <tspan class="ntoday">${today == null ? '–' : mSgn(today)}</tspan></text>
-      <text x="48" y="33" fill="${totFill}" font-size="7.2" font-family="${FF}">tot <tspan class="ntot">${tot == null ? '–' : mSgn(tot)}</tspan></text>
-      ${spark ? `<g transform="translate(6,40)">${spark}</g>` : ''}`;
+      : `<text x="6" y="23" fill="#e8dcc8" font-size="7" font-family="${FF}"><tspan class="nopen">${open == null ? '–' : open}</tspan> öppna</text>
+      <text x="6" y="32" fill="${tFill}" font-size="7" font-family="${FF}">idag <tspan class="ntoday">${today == null ? '–' : mSgn(today)}</tspan></text>
+      <text x="6" y="41" fill="${totFill}" font-size="7" font-family="${FF}">tot <tspan class="ntot">${tot == null ? '–' : mSgn(tot)}</tspan></text>
+      ${spark ? `<g transform="translate(6,46)">${spark}</g>` : ''}`;
     return `<g class="nnode" data-nid="${n.id}" transform="translate(${n.x},${n.y})">
       <circle class="nring" r="10" fill="none" stroke="#ff6a1a" stroke-width="1" stroke-opacity=".45" ${delay}/>
       <circle r="6.5" fill="#1a0c04" stroke="#ff6a1a" stroke-width="1.3"/>
