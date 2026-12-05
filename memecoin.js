@@ -188,6 +188,32 @@ function mWalletCard(totalEq) {
   </div>`;
 }
 
+function mTodayStats(d) {
+  const tz = { timeZone: 'Europe/Stockholm' };
+  const today = new Date().toLocaleDateString('sv-SE', tz);
+  const dayOf = iso => { if (!iso) return ''; const x = new Date(iso); return isNaN(x) ? '' : x.toLocaleDateString('sv-SE', tz); };
+  const pos = d.positions || [];
+  const buys = pos.filter(p => dayOf(p.entry_utc) === today).length;
+  const closed = pos.filter(p => p.status === 'CLOSED' && dayOf(p.exit_utc) === today);
+  const row = ((d.daily || {}).alla || []).find(r => r.day === today);
+  let pnl = null;
+  if (row && row.pnl_sol != null) pnl = row.pnl_sol;
+  else if (buys || closed.length) {
+    const real = closed.reduce((a, p) => a + (p.pnl_sol || 0), 0);
+    const unreal = pos.filter(p => p.status === 'OPEN').reduce((a, p) => a + (p.pnl_sol || 0), 0);
+    pnl = real + unreal;
+  }
+  return { today, buys, closed: closed.length, pnl };
+}
+function mTodayCard(d) {
+  const s = mTodayStats(d);
+  const val = s.pnl == null ? '–' : mSgn(s.pnl) + ' SOL';
+  const cls = s.pnl == null ? '' : mCls(s.pnl);
+  return `<div class="mtoday"><div class="sec" style="margin-top:4px">Så gick det idag</div>
+  <div class="card mtodaycard"><div class="mtodayv ${cls}">${val}</div>
+  <div class="mtodaym">${s.buys} köp · ${s.closed} avslutade</div></div></div>`;
+}
+
 function vMemecoin() {
   if (!M.d) {
     if (!M.loading && Date.now() - M.tryAt > 15000) loadMemecoin();
@@ -208,6 +234,7 @@ function vMemecoin() {
   return `<h2>Memecoin 🪙</h2>
   <div class="mbadge"><b>📝 Låtsaspengar (paper)</b><span>Botarna handlar på låtsas – inga riktiga pengar, ingen plånbok är inblandad.</span></div>
   <div class="muted small" style="margin:0 2px 12px">Uppdaterad ${esc(mTime(d.generated_utc))} (svensk tid)${stale ? ' <b class="dn">· data är ' + Math.round(ageMin) + ' min gammal – exporten kan ha stannat</b>' : ' · uppdateras var 5:e minut'}</div>
+  ${mTodayCard(d)}
   <div class="sec" style="margin-top:4px">Botarna just nu</div>
   ${bots.map(mBotCard).join('')}
   <div class="sec">Vinst och förlust per dag 📊</div>
