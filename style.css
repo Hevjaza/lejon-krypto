@@ -236,3 +236,7 @@ body.mc-neon .sheet-bg{background:rgba(0,0,0,.7)}
 .neon .mpos:active{background:#1a0e08}
 .neon .empty{color:#9a7b60}
 .neon .nupd{margin:0 2px 12px}
+.ndrow{grid-template-columns:86px 1fr 52px}
+.ndlab{font-size:10px}
+.ndmt5{grid-template-columns:86px 1fr}
+.ndstatus{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;color:#9a7b60;line-height:1.3}
