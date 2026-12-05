@@ -3,7 +3,7 @@
    (skrivs var 5:e minut från Grok Bots box). Inget hittas på – saknas data visas tomt läge. */
 'use strict';
 const MC_URLS = ['https://raw.githubusercontent.com/Hevjaza/lejon-krypto/memecoin-data/memecoin.json'];
-const M = { d: null, at: 0, tryAt: 0, bot: 'alla', more: 30, err: false, loading: false };
+const M = { d: null, at: 0, tryAt: 0, bot: 'alla', dayBot: 'alla', more: 30, err: false, loading: false };
 const MC_COL = { a3: '#ffc400', blixt: '#22d3ee', sniper: '#ff6b5b', a1: '#8b96aa' };
 (function () { try { if (location.hash === '#memecoin') { S.view = 'memecoin'; } } catch (e) { /* ignorera */ } })();
 
@@ -82,6 +82,53 @@ function barChart(rows) {
   }).join('')}</div>`;
 }
 
+
+function mDayName(day) {
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm' });
+  if (day === today) return 'idag';
+  const [y, m, d] = (day || '').split('-');
+  const mon = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+  return (parseInt(d, 10) || day) + ' ' + (mon[parseInt(m, 10) - 1] || '');
+}
+
+function dayBarChart(rows) {
+  /* rows: [{day, pnl_sol, realised_sol, unrealised_sol, closed, open}] – en stapel per dag, nollinje, grön/röd */
+  if (!rows || !rows.length) return '<div class="empty" style="padding:18px 6px">Inga dagar med vinst eller förlust än. Staplarna kommer när en bot har gjort affärer.</div>';
+  const W = 340, H = 200, L = 42, R = 10, T = 14, B = 32;
+  const mx = Math.max(0.001, ...rows.map(r => Math.abs(r.pnl_sol || 0)));
+  const lo = -mx * 1.2, hi = mx * 1.2;
+  const Y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const y0 = Y(0);
+  const plotW = W - L - R;
+  const n = rows.length;
+  const slot = plotW / n;
+  const bw = Math.min(28, Math.max(10, slot * 0.62));
+  const ticks = [hi * 0.7, 0, lo * 0.7];
+  const grid = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? '#8b96aa' : '#263042'}" stroke-width="${v === 0 ? 1.2 : 1}" ${v === 0 ? '' : 'stroke-dasharray="3 3"'}/>` +
+    `<text x="${L - 5}" y="${Y(v) + 3.5}" text-anchor="end" fill="#8b96aa" font-size="9.5">${v === 0 ? '0' : (v > 0 ? '+' : '−') + nf(Math.abs(v), 3)}</text>`).join('');
+  const bars = rows.map((r, i) => {
+    const cx = L + slot * (i + 0.5);
+    const x = cx - bw / 2;
+    const v = r.pnl_sol || 0;
+    const y = v >= 0 ? Y(v) : y0;
+    const h = Math.max(v === 0 ? 0 : 3, Math.abs(Y(v) - y0));
+    const fill = v > 0 ? '#3ccf8e' : v < 0 ? '#ff6b5b' : '#8b96aa';
+    const lab = mDayName(r.day);
+    const show = n <= 8 || i === 0 || i === n - 1 || i === Math.floor((n - 1) / 2) || n <= 14;
+    return `<rect class="mdbar" data-i="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${fill}"/>` +
+      (show ? `<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#8b96aa" font-size="9.5">${esc(lab)}</text>` : '');
+  }).join('');
+  const data = { W, L, R, rows };
+  return `<div class="mdaychart" data-chart='${esc(JSON.stringify(data))}'><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Vinst och förlust per dag">${grid}${bars}</svg><div class="mtip" hidden></div></div>`;
+}
+
+function tradePctBar(pct) {
+  if (pct == null || !isFinite(pct)) return '';
+  const cap = 50;
+  const w = Math.min(50, Math.max(2, Math.abs(pct) / cap * 50));
+  return `<div class="mtr" aria-hidden="true"><div class="mtrz"></div><div class="mtrb ${pct >= 0 ? 'p' : 'n'}" style="width:${w}%;${pct >= 0 ? 'left:50%' : 'right:50%'}"></div></div>`;
+}
+
 function spark(pts, w, h) {
   if (!pts || pts.length < 2) return '';
   w = w || 70; h = h || 26;
@@ -118,6 +165,7 @@ function mPosCard(p) {
   }
   return `<div class="card mpos" data-mpos="${esc(p.ticket)}">
     <div class="row"><div class="mtitle"><b>${esc(mName(p))}</b> <span class="chip" style="color:${MC_COL[p.bot]}">${b.emoji} ${esc(b.name)}</span></div><div class="mright ${mCls(p.pnl_sol)}"><b>${mPct(p.pnl_pct)}</b><small>${mSgn(p.pnl_sol, 4)} SOL</small></div></div>
+    ${tradePctBar(p.pnl_pct)}
     <div class="muted small" style="margin-top:6px">${p.pnl_sol > 0 ? '✅ Vinst' : p.pnl_sol < 0 ? '❌ Förlust' : '➖ Plus minus noll'} · ${esc(p.exit_reason || 'Stängd')}<br>Köpt ${mTime(p.entry_utc)} · såld ${mTime(p.exit_utc)}</div>
   </div>`;
 }
@@ -154,15 +202,17 @@ function vMemecoin() {
   const sel = x => M.bot === 'alla' ? !x.archived : x.bot === M.bot;
   const open = d.positions.filter(p => p.status === 'OPEN' && sel(p));
   const closed = d.positions.filter(p => p.status === 'CLOSED' && !p.archived && sel(p)).sort((a, b) => (b.exit_utc || '').localeCompare(a.exit_utc || ''));
-  const eqSeries = bots.filter(b => b.status === 'aktiv').map(b => ({ name: b.name, color: MC_COL[b.id], pts: (d.equity || {})[b.id] || [] }));
+  const dayPills = [['alla', 'Alla'], ...bots.map(b => [b.id, b.emoji + ' ' + b.name])];
+  const dayRows = ((d.daily || {})[M.dayBot]) || [];
   const sumPnl = live.reduce((a, b) => a + b.pnl_sol, 0);
   return `<h2>Memecoin 🪙</h2>
   <div class="mbadge"><b>📝 Låtsaspengar (paper)</b><span>Botarna handlar på låtsas – inga riktiga pengar, ingen plånbok är inblandad.</span></div>
   <div class="muted small" style="margin:0 2px 12px">Uppdaterad ${esc(mTime(d.generated_utc))} (svensk tid)${stale ? ' <b class="dn">· data är ' + Math.round(ageMin) + ' min gammal – exporten kan ha stannat</b>' : ' · uppdateras var 5:e minut'}</div>
   <div class="sec" style="margin-top:4px">Botarna just nu</div>
   ${bots.map(mBotCard).join('')}
-  <div class="sec">Saldo över tid (SOL)</div>
-  <div class="card">${lineChart('mc-eq', eqSeries, { ref: live.length ? live[0].start_sol : null, label: 'Saldo över tid', h: 190 })}<p class="muted small" style="margin:6px 0 0">Streckad linje = startsaldot. Tryck på grafen för att se värden.</p></div>
+  <div class="sec">Vinst och förlust per dag 📊</div>
+  <div class="pills" id="mdaypills">${dayPills.map(([k, t]) => `<button data-db="${k}" class="${M.dayBot === k ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>
+  <div class="card">${dayBarChart(dayRows)}<p class="muted small" style="margin:6px 0 0">En stapel per dag (svensk tid). Grön = plus, röd = minus. Dagens stapel räknar in öppna affärer. Tryck på en stapel för att se värdet i SOL.</p></div>
   <div class="sec">Vinst / förlust per bot</div>
   <div class="card">${live.length ? barChart(live.map(b => ({ name: b.emoji + ' ' + b.name, color: MC_COL[b.id], v: b.pnl_sol }))) : '<div class="empty">Inga botar igång än.</div>'}${live.length ? `<p class="muted small" style="margin:8px 0 0">Totalt: <b class="${mCls(sumPnl)}">${mSgn(sumPnl)} SOL</b> (öppna + stängda affärer)</p>` : ''}</div>
   ${mWalletCard(totEq)}
@@ -202,12 +252,37 @@ function mOpen(ticket) {
 /* ---------- händelser ---------- */
 document.addEventListener('click', e => {
   const t = e.target; if (S.view !== 'memecoin') return;
+  const db = t.closest('#mdaypills button'); if (db) { M.dayBot = db.dataset.db; return render(true); }
   const pb = t.closest('#mpills button'); if (pb) { M.bot = pb.dataset.mb; M.more = 30; return render(true); }
   if (t.closest('#mMore')) { M.more += 30; return render(true); }
   if (t.closest('a') || t.closest('summary') || t.closest('#sheet')) return;
   const c = t.closest('[data-mpos]'); if (c) return mOpen(c.dataset.mpos);
 });
+function mDayScrub(ev) {
+  const box = ev.target.closest && ev.target.closest('.mdaychart'); if (!box) return true;
+  const c = JSON.parse(box.dataset.chart); const svg = box.querySelector('svg'); const rc = svg.getBoundingClientRect();
+  const cx = (ev.touches ? ev.touches[0].clientX : ev.clientX);
+  const x = (cx - rc.left) / rc.width * c.W;
+  const plotW = c.W - c.L - c.R; const slot = plotW / c.rows.length;
+  let i = Math.floor((x - c.L) / slot);
+  i = Math.max(0, Math.min(c.rows.length - 1, i));
+  const r = c.rows[i]; if (!r) return true;
+  const tip = box.querySelector('.mtip'); tip.hidden = false;
+  const extra = [];
+  if (r.closed) extra.push(r.closed + ' stängd' + (r.closed > 1 ? 'a' : ''));
+  if (r.open) extra.push(r.open + ' öppen' + (r.open > 1 ? 'a' : ''));
+  const parts = extra.length ? '<div class="muted">' + extra.join(', ') + '</div>' : '';
+  const openBit = r.open && r.unrealised_sol ? '<div>varav öppna ' + mSgn(r.unrealised_sol) + ' SOL</div>' : '';
+  tip.innerHTML = `<b>${esc(mDayName(r.day))}</b><div class="${mCls(r.pnl_sol)}">${mSgn(r.pnl_sol)} SOL</div>${parts}${openBit}`;
+  const barX = c.L + slot * (i + 0.5);
+  tip.style.left = Math.max(0, Math.min(rc.width - 150, (barX / c.W) * rc.width - 60)) + 'px';
+  svg.querySelectorAll('.mdbar').forEach((el, k) => el.setAttribute('opacity', k === i ? '1' : '.45'));
+  ev.stopPropagation && ev.stopPropagation();
+  return true;
+}
 function mScrub(ev) {
+  if (ev.target.closest && ev.target.closest('.mdaychart')) return mDayScrub(ev);
+
   const box = ev.target.closest && ev.target.closest('.mchart'); if (!box) return;
   const c = JSON.parse(box.dataset.chart); const svg = box.querySelector('svg'); const rc = svg.getBoundingClientRect();
   const cx = (ev.touches ? ev.touches[0].clientX : ev.clientX); const x = (cx - rc.left) / rc.width * c.W;
