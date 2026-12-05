@@ -1,6 +1,6 @@
 // Lejon Krypto service worker: nätverk först (alltid färsk data), cache bara som reserv offline.
-const CACHE = 'lejon-krypto-v12';
-const SHELL = ['./', './index.html', './style.css?v=16', './app.js?v=8', './gratis.js?v=3', './memecoin.js?v=10', './gratis.json', './manifest.json', './icon-192.png', './apple-touch-icon.png', './data.json'];
+const CACHE = 'lejon-krypto-v13';
+const SHELL = ['./', './index.html', './style.css?v=17', './app.js?v=8', './gratis.js?v=3', './memecoin.js?v=11', './gratis.json', './manifest.json', './icon-192.png', './apple-touch-icon.png', './data.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

@@ -258,3 +258,46 @@ body.mc-paused .ncur,body.mc-paused .nseg i.on{animation-play-state:paused !impo
 .ndlab{font-size:10px}
 .ndmt5{grid-template-columns:86px 1fr}
 .ndstatus{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;color:#9a7b60;line-height:1.3}
+
+/* 🪙 Memecoin polish – premium terminal, bara body.mc-neon */
+body.mc-neon{--n-orange:#ff6a1a;--n-amber:#ff8c3a;--n-glow:#ffb066;--n-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--n-sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif}
+body.mc-neon,body.mc-neon .neon{font-family:var(--n-sans)}
+body.mc-neon .upd,body.mc-neon h1,.neon .sec,.neon .nhead,.neon .nstrip,.neon .chip,.neon .mbadge b,.ndlab,.nlog,.nrun,.nclock{font-family:var(--n-mono)}
+.neon .mtodayv,.neon .noutv,.neon .msaldo b,.neon .mright b,.neon .mpnl,.mbv,.nopen,.ntoday,.ntot{font-family:var(--n-sans);font-variant-numeric:tabular-nums lining-nums}
+body.mc-neon::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;background-image:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.14) 3px),radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(0,0,0,.62) 100%);opacity:.42}
+.nstrip{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 8px;padding:8px 10px;background:linear-gradient(180deg,rgba(42,21,8,.95),rgba(18,12,8,.88));border:1px solid rgba(255,106,26,.5);box-shadow:0 0 18px rgba(255,106,26,.12),inset 0 1px 0 rgba(255,176,102,.12);font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:#ffb066}
+.nstrip-l,.nstrip-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.nstrip-k{font-weight:700;text-shadow:0 0 8px rgba(255,106,26,.55);white-space:nowrap}
+.nstrip-paper{color:#ff8c3a;font-weight:700}
+.nstrip .ndot{opacity:.45}
+.nclock{color:#e8dcc8;font-variant-numeric:tabular-nums}
+.nrun{color:#ff8c3a;font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 0 6px rgba(255,106,26,.35)}
+.neon .nframed,.neon .npanel{position:relative;background:rgba(18,12,8,.86);border:1px solid rgba(255,106,26,.42);border-radius:2px;box-shadow:0 0 20px rgba(255,106,26,.08),inset 0 1px 0 rgba(255,176,102,.08);margin-bottom:8px}
+.neon .nbr{position:absolute;width:8px;height:8px;border:1.5px solid #ff6a1a;pointer-events:none;z-index:1;box-shadow:0 0 6px rgba(255,106,26,.45)}
+.neon .nbr.tl{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.neon .nbr.tr{top:-1px;right:-1px;border-left:0;border-bottom:0}
+.neon .nbr.bl{bottom:-1px;left:-1px;border-right:0;border-top:0}
+.neon .nbr.br{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.neon .nhead{letter-spacing:2px;font-size:10.5px;padding:8px 10px;background:linear-gradient(180deg,#32180a,#241209)}
+.neon .nbody{padding:8px 10px 10px}
+.neon .sec{margin:16px 2px 8px;letter-spacing:1.6px}
+.neon .mbadge{margin-bottom:8px;padding:8px 10px;border-radius:2px}
+.neon .nupd{margin:0 2px 8px}
+.neon .mtodayv,.neon .noutv{text-shadow:0 0 18px rgba(255,106,26,.45),0 0 4px rgba(255,176,102,.35);font-weight:700;letter-spacing:.4px}
+.neon .mtodayv.dn{text-shadow:0 0 16px rgba(255,107,91,.4)}.neon .mtodayv.up{text-shadow:0 0 16px rgba(60,207,142,.4)}
+.neon .msaldo b{text-shadow:0 0 12px rgba(255,106,26,.3)}
+.neon .card{border-radius:2px;padding:12px;margin-bottom:8px}
+.neon .pills{margin:0 -8px 8px;padding:0 8px;gap:8px}
+.neon .pills button{border-radius:2px;padding:8px 12px}
+.nled{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle;box-shadow:0 0 6px currentColor}
+.nled-on{background:#3ccf8e;color:#3ccf8e}.nled-idle{background:#ff8c3a;color:#ff8c3a}.nled-off{background:#6b5e54;color:#6b5e54;box-shadow:none}
+.nline-fresh{animation:nhead 1.6s ease-in-out infinite}
+@keyframes nhead{0%,100%{opacity:.35}50%{opacity:1}}
+.neon .nreveal{opacity:0;transform:translateY(10px)}
+.neon .nreveal.in{opacity:1;transform:none;transition:opacity .45s ease,transform .45s ease}
+.neon .mpos,.neon .mbot,.neon .pills button,.neon .bigbtn{transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.neon .mpos:active,.neon .mbot:active,.neon .pills button:active{transform:scale(.98)}
+.neon .mpos:active{background:#1a0e08;box-shadow:0 0 14px rgba(255,106,26,.18)}
+.nswarm svg{overflow:visible}
+body.mc-paused .nline-fresh,body.mc-paused .nled animate{animation-play-state:paused !important}
+body.mc-slow .nline-fresh{animation-duration:2.8s}
