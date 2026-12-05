@@ -46,6 +46,7 @@ function mAgeTxt(h) {
   return m < 60 ? m + ' min' : nf(h, 1) + ' h';
 }
 const mBot = id => (M.d.bots || []).find(b => b.id === id) || { name: id, emoji: '🪙' };
+const mSkan = p => (p.mint ? `<a class="skmini" href="#skanna/${esc(p.mint)}" aria-label="Skanna ${esc(mName(p))}">🔍 Skanna</a>` : '');
 const mName = p => p.symbol || (p.mint ? p.mint.slice(0, 4) + '…' + p.mint.slice(-4) : '?');
 
 /* ---------- SVG-grafer (egna, inga bibliotek) ---------- */
@@ -162,13 +163,13 @@ function mPosCard(p) {
   const b = mBot(p.bot);
   if (p.status === 'OPEN') {
     return `<div class="card mpos nframed nreveal" data-mpos="${esc(p.ticket)}">
-      <div class="row"><div class="mtitle"><b>${esc(mName(p))}</b> <span class="chip" style="color:${MC_COL[p.bot]}">${b.emoji} ${esc(b.name)}</span></div><div class="mright ${mCls(p.pnl_sol)}"><b>${mPct(p.pnl_pct)}</b><small>${mSgn(p.pnl_sol, 4)} SOL</small></div></div>
+      <div class="row"><div class="mtitle"><b>${esc(mName(p))}</b> <span class="chip" style="color:${MC_COL[p.bot]}">${b.emoji} ${esc(b.name)}</span> ${mSkan(p)}</div><div class="mright ${mCls(p.pnl_sol)}"><b>${mPct(p.pnl_pct)}</b><small>${mSgn(p.pnl_sol, 4)} SOL</small></div></div>
       <div class="row" style="margin-top:6px"><div class="muted small">Köpt ${mTime(p.entry_utc)}${p.age_h != null ? ' (' + mAgeTxt(p.age_h) + ' sedan)' : ''}<br>Insats ${nf(p.cost_sol, 3)} SOL · värde ${p.value_sol == null ? '–' : nf(p.value_sol, 3) + ' SOL'}</div>${orangeBars(s && s.map(x => [x[0], x[1]]))}</div>
       <div class="chips" style="margin-top:8px"><span class="chip">🛑 ${esc(p.stop_sv || '–')}</span><span class="chip">🎯 ${esc(p.target_sv || '–')}</span>${p.partials && p.partials.length ? '<span class="chip r-stor">delvinst tagen</span>' : ''}</div>
     </div>`;
   }
   return `<div class="card mpos nframed nreveal" data-mpos="${esc(p.ticket)}">
-    <div class="row"><div class="mtitle"><b>${esc(mName(p))}</b> <span class="chip" style="color:${MC_COL[p.bot]}">${b.emoji} ${esc(b.name)}</span></div><div class="mright ${mCls(p.pnl_sol)}"><b>${mPct(p.pnl_pct)}</b><small>${mSgn(p.pnl_sol, 4)} SOL</small></div></div>
+    <div class="row"><div class="mtitle"><b>${esc(mName(p))}</b> <span class="chip" style="color:${MC_COL[p.bot]}">${b.emoji} ${esc(b.name)}</span> ${mSkan(p)}</div><div class="mright ${mCls(p.pnl_sol)}"><b>${mPct(p.pnl_pct)}</b><small>${mSgn(p.pnl_sol, 4)} SOL</small></div></div>
     ${tradePctBar(p.pnl_pct)}
     <div class="muted small" style="margin-top:6px">${p.pnl_sol > 0 ? '✅ Vinst' : p.pnl_sol < 0 ? '❌ Förlust' : '➖ Plus minus noll'} · ${esc(p.exit_reason || 'Stängd')}<br>Köpt ${mTime(p.entry_utc)} · såld ${mTime(p.exit_utc)}</div>
   </div>`;
@@ -505,7 +506,7 @@ function mOpen(ticket) {
     <div class="sec">Botens värde sedan köpet (%)</div>
     <div class="card" style="margin-bottom:8px">${lineChart('mc-pos', [{ name: 'Värde', color: (p.pnl_sol || 0) >= 0 ? '#3ccf8e' : '#ff6b5b', pts }], { ref: 0, h: 150, fmt: v => nf(v, 0) + ' %', fk: 'pct', label: 'Värde sedan köp' })}<p class="muted small" style="margin:6px 0 0">Från botens egna mätningar (inte varje sekund).</p></div>
     ${emb ? `<div class="sec">Prisgraf (DexScreener)</div><div class="mdex"><iframe src="${emb}" title="Prisgraf" loading="lazy" referrerpolicy="no-referrer"></iframe></div>` : ''}
-    <div class="links2"><a class="lbtn gold" href="${dex}" target="_blank" rel="noopener">📊 Öppna på DexScreener</a></div>
+    <div class="links2"><a class="lbtn gold" href="${dex}" target="_blank" rel="noopener">📊 Öppna på DexScreener</a>${p.mint ? `<a class="lbtn" href="#skanna/${esc(p.mint)}" onclick="closeSheet()">🔍 Skanna</a>` : ''}</div>
     <p class="muted small" style="margin:10px 2px 0">Låtsaspengar – ingen riktig affär. Kolla alltid själv innan du köper något på riktigt: de flesta memecoins går till noll.</p>`;
   sh.classList.add('show'); $('#sheetBg').classList.add('show');
 }

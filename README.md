@@ -31,3 +31,11 @@ Mobilapp (PWA) för iPhone: nya coins, börslistningar (Coinbase, Kraken, Bybit 
 - **Bluff-koll av okända tokens:** RugCheck + DexScreener (båda öppna, utan nyckel). Röd = "Rör inte – klicka inte på länkar, försök inte sälja".
 - **Listan** är handkurerad i `gratis/items.json` (varje post: officiell länk, källa, verifierat-datum, kostnad, status). `.github/workflows/gratis.yml` (var 6:e timme + manuellt) kör `scripts/gratis_check.py`, som kollar att länkarna lever, sätter status *slut* när slutdatum passerat, bara släpper igenom https-länkar vars värdnamn stämmer med postens `host`, hemlighetsskannar och publicerar `gratis.json` på grenen `gratis-data`. Appen läser därifrån (reserv: `gratis.json` på sidan). Skriptet hittar aldrig på nya airdrops – nya poster läggs bara till av en människa som kollat källan.
 - GitHubs cron-schema har visat sig köras bara ibland, så en reservslinga på Grok Bots box startar workflowerna med `workflow_dispatch` (`scripts/kick_workflows.sh`).
+
+## 🔍 Skanna – gratis coin-, wallet- och marknadsskanner (flik "Skanna")
+Allt körs i webbläsaren (`skanna.js`), inga nycklar, ingen server. Bara läsning – appen kan aldrig flytta pengar. Fyra delflikar:
+- **Coin:** klistra in en Solana- eller EVM-adress. Marknadsdata från DexScreener (pris, börsvärde, likviditet, volym, ålder, länk). Solana: bluff-koll från RugCheck (mint-/freeze-behörighet, låst LP, de 10 största ägarna utan pooler, risklista, poäng). EVM: GoPlus (honeypot, skatt, öppen kod, ägarbehörigheter, ägare, låst LP). Trafikljus Grön/Gul/Röd med förklaring på svenska. Om ett API inte svarar står det så – inga värden hittas på, och bluff-koll som saknas kan aldrig ge grönt.
+- **Wallet:** publik Solana-adress → SOL och tokens med värde via Jupiters öppna API (samma som Gratis-fliken), senaste transaktioner via publicnode (bara tid/status/länk). Vinst/förlust och win rate: "finns inte gratis".
+- **Marknad:** Fear & Greed (Alternative.me), BTC/ETH-dominans, totalt börsvärde och volym (CoinGecko).
+- **Graf:** instruktion att skicka en skärmdump till Chief – ingen AI inbyggd.
+Senaste 5 skanningarna sparas i `localStorage` (`lk_skanna`). Länk `#skanna/ADRESS` (genväg "🔍 Skanna" i Memecoin-fliken) öppnar skannern och skannar direkt. Flikfältet kan skrollas i sidled (8 flikar).

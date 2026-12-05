@@ -457,25 +457,27 @@ function closeSheet() { $('#sheet').classList.remove('show'); $('#sheetBg').clas
 
 /* ---------- render & händelser ---------- */
 function render(keepScroll) {
-  document.body.classList.toggle('mc-neon', S.view === 'memecoin');
+  document.body.classList.toggle('mc-neon', S.view === 'memecoin' || S.view === 'skanna');
   if (!S.data) return;
   const y = window.scrollY;
-  const v = { oversikt: vOversikt, topp: vToppval, nya: vNya, lang: vLang, guide: vGuide, gratis: typeof vGratis === 'function' ? vGratis : vOversikt, memecoin: typeof vMemecoin === 'function' ? vMemecoin : vOversikt }[S.view] || vOversikt;
+  const v = { oversikt: vOversikt, topp: vToppval, nya: vNya, lang: vLang, guide: vGuide, gratis: typeof vGratis === 'function' ? vGratis : vOversikt, memecoin: typeof vMemecoin === 'function' ? vMemecoin : vOversikt, skanna: typeof vSkanna === 'function' ? vSkanna : vOversikt }[S.view] || vOversikt;
   $('#app').innerHTML = v();
   document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+  const tb = $('#tabbar'), onb = tb && tb.querySelector('button.on');
+  if (onb && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = Math.max(0, onb.offsetLeft - (tb.clientWidth - onb.offsetWidth) / 2);
   $('#curBtn').textContent = S.cur;
   $('#upd').textContent = S.liveAt ? `Live-kurser ${ago(S.liveAt)}` : `Uppdaterat ${when(S.data.updated, true)}`;
   if (keepScroll) window.scrollTo(0, y);
 }
-const VIEWS = ['oversikt', 'topp', 'nya', 'lang', 'gratis', 'memecoin', 'guide'];
-(function () { try { const v = (location.hash || '').replace(/^#/, ''); if (VIEWS.includes(v)) S.view = v; } catch (e) { /* ignorera */ } })();
+const VIEWS = ['oversikt', 'topp', 'nya', 'lang', 'gratis', 'memecoin', 'skanna', 'guide'];
+(function () { try { const v = (location.hash || '').replace(/^#/, '').split('/')[0]; if (VIEWS.includes(v)) S.view = v; } catch (e) { /* ignorera */ } })();
 function syncHash(v) {
   const want = v === 'oversikt' ? '' : '#' + v;
   if (location.hash !== want) history.replaceState(null, '', location.pathname + location.search + want);
 }
 function go(v) { S.view = v; LS.set('lk_view', v); syncHash(v); render(); window.scrollTo(0, 0); }
 window.addEventListener('hashchange', () => {
-  const v = (location.hash || '#oversikt').replace(/^#/, '') || 'oversikt';
+  const v = (location.hash || '#oversikt').replace(/^#/, '').split('/')[0] || 'oversikt';
   if (VIEWS.includes(v) && S.view !== v) { S.view = v; LS.set('lk_view', v); render(); window.scrollTo(0, 0); }
 });
 function setCur(c) { S.cur = c; LS.set('lk_cur', c); render(true); }
