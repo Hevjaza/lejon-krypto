@@ -228,12 +228,12 @@ function mPanel(title, body, extra) {
 }
 function mSwarm(d, bots) {
   const live = bots.filter(b => b.status === 'aktiv' || true).slice(0, 3);
-  const W = 340, H = 210;
+  const W = 340, H = 236;
   const cx = 170, cy = 88;
   const nodes = [
     { id: 'a3', x: 170, y: 28, label: 'PUMPGROK A-3' },
-    { id: 'blixt', x: 52, y: 178, label: 'BLIXT' },
-    { id: 'sniper', x: 288, y: 178, label: 'SNIPER' }
+    { id: 'blixt', x: 52, y: 168, label: 'BLIXT' },
+    { id: 'sniper', x: 288, y: 168, label: 'SNIPER' }
   ];
   const q = (x, y) => {
     const mx = (cx + x) / 2, my = (cy + y) / 2;

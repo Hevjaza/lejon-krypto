@@ -221,8 +221,8 @@ body.mc-neon .sheet-bg{background:rgba(0,0,0,.7)}
 .ndrow{display:grid;grid-template-columns:74px 1fr 44px;gap:8px;align-items:center}
 .ndlab{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.6px;color:#ff8c3a;font-weight:700}
 .ndn{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#e8dcc8;text-align:right;font-variant-numeric:tabular-nums}
-.nseg{display:flex;flex-wrap:wrap;gap:3px}
-.nseg i{width:8px;height:8px;background:#2a1508;border:1px solid rgba(255,106,26,.28);display:block;flex:none}
+.nseg{display:flex;flex-wrap:nowrap;gap:2px}
+.nseg i{width:7px;height:7px;background:#2a1508;border:1px solid rgba(255,106,26,.28);display:block;flex:none}
 .nseg i.on{background:#ff6a1a;border-color:#ff8c3a;box-shadow:0 0 5px rgba(255,106,26,.7)}
 .neon .mtodaycard{padding:8px 8px 4px;text-align:center}
 .neon .mtodayv{text-shadow:none}
