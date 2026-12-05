@@ -457,6 +457,7 @@ function closeSheet() { $('#sheet').classList.remove('show'); $('#sheetBg').clas
 
 /* ---------- render & händelser ---------- */
 function render(keepScroll) {
+  document.body.classList.toggle('mc-neon', S.view === 'memecoin');
   if (!S.data) return;
   const y = window.scrollY;
   const v = { oversikt: vOversikt, topp: vToppval, nya: vNya, lang: vLang, guide: vGuide, gratis: typeof vGratis === 'function' ? vGratis : vOversikt, memecoin: typeof vMemecoin === 'function' ? vMemecoin : vOversikt }[S.view] || vOversikt;

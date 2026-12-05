@@ -159,7 +159,7 @@ function mPosCard(p) {
   if (p.status === 'OPEN') {
     return `<div class="card mpos" data-mpos="${esc(p.ticket)}">
       <div class="row"><div class="mtitle"><b>${esc(mName(p))}</b> <span class="chip" style="color:${MC_COL[p.bot]}">${b.emoji} ${esc(b.name)}</span></div><div class="mright ${mCls(p.pnl_sol)}"><b>${mPct(p.pnl_pct)}</b><small>${mSgn(p.pnl_sol, 4)} SOL</small></div></div>
-      <div class="row" style="margin-top:6px"><div class="muted small">Köpt ${mTime(p.entry_utc)}${p.age_h != null ? ' (' + mAgeTxt(p.age_h) + ' sedan)' : ''}<br>Insats ${nf(p.cost_sol, 3)} SOL · värde ${p.value_sol == null ? '–' : nf(p.value_sol, 3) + ' SOL'}</div>${spark(s && s.map(x => [x[0], x[1]]))}</div>
+      <div class="row" style="margin-top:6px"><div class="muted small">Köpt ${mTime(p.entry_utc)}${p.age_h != null ? ' (' + mAgeTxt(p.age_h) + ' sedan)' : ''}<br>Insats ${nf(p.cost_sol, 3)} SOL · värde ${p.value_sol == null ? '–' : nf(p.value_sol, 3) + ' SOL'}</div>${orangeBars(s && s.map(x => [x[0], x[1]]))}</div>
       <div class="chips" style="margin-top:8px"><span class="chip">🛑 ${esc(p.stop_sv || '–')}</span><span class="chip">🎯 ${esc(p.target_sv || '–')}</span>${p.partials && p.partials.length ? '<span class="chip r-stor">delvinst tagen</span>' : ''}</div>
     </div>`;
   }
@@ -188,6 +188,115 @@ function mWalletCard(totalEq) {
   </div>`;
 }
 
+
+const MC_SHORT = { a3: 'A-3', blixt: 'BLIXT', sniper: 'SNIPER', a1: 'A-1' };
+function mStoToday() { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm' }); }
+function mBotTodayPnl(d, id) {
+  const row = ((d.daily || {})[id] || []).find(r => r.day === mStoToday());
+  return row && row.pnl_sol != null ? row.pnl_sol : null;
+}
+function mClock(isoStr) {
+  if (!isoStr) return '--:--';
+  const d = new Date(isoStr); if (isNaN(d)) return '--:--';
+  return d.toLocaleTimeString('sv-SE', { timeZone: 'Europe/Stockholm', hour: '2-digit', minute: '2-digit' });
+}
+function orangeBars(pts, w, h) {
+  if (!pts || pts.length < 2) return '';
+  w = w || 72; h = h || 22;
+  const n = Math.min(pts.length, 14);
+  const sample = [];
+  for (let i = 0; i < n; i++) sample.push(pts[Math.round(i * (pts.length - 1) / (n - 1))][1]);
+  const lo = Math.min(...sample), hi = Math.max(...sample);
+  const dv = (hi - lo) || 1e-6;
+  const gap = 1.4, bw = Math.max(2, (w - gap * (n + 1)) / n);
+  const bars = sample.map((v, i) => {
+    const bh = Math.max(2, (v - lo) / dv * (h - 3));
+    const x = gap + i * (bw + gap);
+    return `<rect x="${x.toFixed(1)}" y="${(h - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="0.6" fill="#ff6a1a"/>`;
+  }).join('');
+  return `<svg class="spk nspk" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${bars}</svg>`;
+}
+function mSegBar(open, max) {
+  max = Math.max(0, parseInt(max, 10) || 0);
+  open = Math.max(0, parseInt(open, 10) || 0);
+  if (!max) return '<span class="muted small">–</span>';
+  const cells = Array.from({ length: max }, (_, i) => `<i class="${i < open ? 'on' : ''}"></i>`).join('');
+  return `<div class="nseg" aria-label="${open} av ${max}">${cells}</div>`;
+}
+function mPanel(title, body, extra) {
+  return `<section class="npanel${extra ? ' ' + extra : ''}"><header class="nhead">${title}</header><div class="nbody">${body}</div></section>`;
+}
+function mSwarm(d, bots) {
+  const live = bots.filter(b => b.status === 'aktiv' || true).slice(0, 3);
+  const W = 340, H = 210;
+  const cx = 170, cy = 88;
+  const nodes = [
+    { id: 'a3', x: 170, y: 28, label: 'PUMPGROK A-3' },
+    { id: 'blixt', x: 52, y: 178, label: 'BLIXT' },
+    { id: 'sniper', x: 288, y: 178, label: 'SNIPER' }
+  ];
+  const q = (x, y) => {
+    const mx = (cx + x) / 2, my = (cy + y) / 2;
+    const dx = x - cx, dy = y - cy;
+    const px = -dy * 0.18, py = dx * 0.18;
+    return `M${cx} ${cy} Q${(mx + px).toFixed(1)} ${(my + py).toFixed(1)} ${x} ${y}`;
+  };
+  const lines = nodes.map(n => {
+    const dth = q(n.x, n.y);
+    return `<path d="${dth}" fill="none" stroke="#ff6a1a" stroke-width="4" stroke-opacity=".18"/><path d="${dth}" fill="none" stroke="#ff8c3a" stroke-width="1.4"/>`;
+  }).join('');
+  const nodeSvg = nodes.map(n => {
+    const b = bots.find(x => x.id === n.id) || {};
+    const pnl = mBotTodayPnl(d, n.id);
+    const open = b.open != null ? b.open : 0;
+    const cls = mCls(pnl);
+    return `<g class="nnode" transform="translate(${n.x},${n.y})">
+      <circle r="9" fill="#1a0c04" stroke="#ff6a1a" stroke-width="1.5"/>
+      <circle r="3.2" fill="#ff8c3a"/>
+      <text y="-16" text-anchor="middle" fill="#ff8c3a" font-size="8.5" font-family="ui-monospace,Menlo,monospace" letter-spacing="0.8">${n.label}</text>
+      <text y="22" text-anchor="middle" fill="#e8dcc8" font-size="9" font-family="ui-monospace,Menlo,monospace">${open} öppna</text>
+      <text y="34" text-anchor="middle" fill="${pnl > 0 ? '#3ccf8e' : pnl < 0 ? '#ff6b5b' : '#8b96aa'}" font-size="9" font-family="ui-monospace,Menlo,monospace">${pnl == null ? 'idag –' : 'idag ' + mSgn(pnl)}</text>
+    </g>`;
+  }).join('');
+  return `<div class="nswarm">${mPanel('SWARM', `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Botnätverk">
+      ${lines}
+      <g class="ncore">
+        <circle cx="${cx}" cy="${cy}" r="22" fill="#1a0c04" stroke="#ff6a1a" stroke-width="1.6"/>
+        <circle cx="${cx}" cy="${cy}" r="14" fill="#ff6a1a" fill-opacity=".18"/>
+        <text x="${cx}" y="${cy + 3.5}" text-anchor="middle" fill="#ffb066" font-size="9.5" font-weight="700" font-family="ui-monospace,Menlo,monospace" letter-spacing="1.2">LEJON</text>
+      </g>
+      ${nodeSvg}
+    </svg>`)}</div>`;
+}
+function mLog(d) {
+  const ev = [];
+  for (const p of (d.positions || [])) {
+    if (p.archived || p.bot === 'a1') continue;
+    const bot = MC_SHORT[p.bot] || p.bot;
+    const sym = mName(p);
+    if (p.entry_utc) ev.push({ t: p.entry_utc, html: `<span class="nt">${mClock(p.entry_utc)}</span> <span class="nb">${esc(bot)}</span> <span class="nk">KÖP</span> ${esc(sym)}` });
+    if (p.status === 'CLOSED' && p.exit_utc) ev.push({ t: p.exit_utc, html: `<span class="nt">${mClock(p.exit_utc)}</span> <span class="nb">${esc(bot)}</span> <span class="ns">SÄLJ</span> ${esc(sym)} <span class="${mCls(p.pnl_sol)}">${mPct(p.pnl_pct)}</span>` });
+  }
+  ev.sort((a, b) => (b.t || '').localeCompare(a.t || ''));
+  const lines = ev.slice(0, 10);
+  const body = lines.length ? `<div class="nlog">${lines.map(x => `<div>${x.html}</div>`).join('')}</div>` : '<div class="empty">Inga köp eller sälj i boken än.</div>';
+  return mPanel('LOGG', body);
+}
+function mDispatch(bots) {
+  const rows = bots.filter(b => !b.archived).map(b => {
+    const max = b.max_open, open = b.open || 0;
+    return `<div class="ndrow"><div class="ndlab">${esc(MC_SHORT[b.id] || b.name)}</div>${mSegBar(open, max)}<div class="ndn">${open}/${max ?? '–'}</div></div>`;
+  }).join('');
+  return mPanel('DISPATCH', rows ? `<div class="ndisp">${rows}</div>` : '<div class="empty">Inga botar igång än.</div>');
+}
+function mOutput(bots) {
+  const live = bots.filter(b => !b.archived);
+  const open = live.reduce((a, b) => a + (b.open || 0), 0);
+  const max = live.reduce((a, b) => a + (parseInt(b.max_open, 10) || 0), 0);
+  return mPanel('OUTPUT', `<div class="nout"><div class="noutv">${open} / ${max || '–'}</div><div class="noutm">öppna positioner / max totalt</div></div>`);
+}
+
 function mTodayStats(d) {
   const tz = { timeZone: 'Europe/Stockholm' };
   const today = new Date().toLocaleDateString('sv-SE', tz);
@@ -209,15 +318,14 @@ function mTodayCard(d) {
   const s = mTodayStats(d);
   const val = s.pnl == null ? '–' : mSgn(s.pnl) + ' SOL';
   const cls = s.pnl == null ? '' : mCls(s.pnl);
-  return `<div class="mtoday"><div class="sec" style="margin-top:4px">Så gick det idag</div>
-  <div class="card mtodaycard"><div class="mtodayv ${cls}">${val}</div>
-  <div class="mtodaym">${s.buys} köp · ${s.closed} avslutade</div></div></div>`;
+  return mPanel('SÅ GICK DET IDAG', `<div class="mtodaycard"><div class="mtodayv ${cls}">${val}</div>
+  <div class="mtodaym">${s.buys} köp · ${s.closed} avslutade</div></div>`);
 }
 
 function vMemecoin() {
   if (!M.d) {
     if (!M.loading && Date.now() - M.tryAt > 15000) loadMemecoin();
-    return `<h2>Memecoin 🪙</h2><div class="empty">${M.err ? 'Kunde inte hämta just nu. Dra ner / tryck ↻ och försök igen.' : 'Hämtar botarnas affärer…'}</div>`;
+    return `<div class="neon"><h2>Memecoin</h2><div class="empty">${M.err ? 'Kunde inte hämta just nu. Dra ner / tryck ↻ och försök igen.' : 'Hämtar botarnas affärer…'}</div></div>`;
   }
   const d = M.d; const bots = d.bots.filter(b => !b.archived); const arch = d.bots.filter(b => b.archived);
   const ageMin = (Date.now() - new Date(d.generated_utc)) / 60000;
@@ -231,11 +339,16 @@ function vMemecoin() {
   const dayPills = [['alla', 'Alla'], ...bots.map(b => [b.id, b.emoji + ' ' + b.name])];
   const dayRows = ((d.daily || {})[M.dayBot]) || [];
   const sumPnl = live.reduce((a, b) => a + b.pnl_sol, 0);
-  return `<h2>Memecoin 🪙</h2>
-  <div class="mbadge"><b>📝 Låtsaspengar (paper)</b><span>Botarna handlar på låtsas – inga riktiga pengar, ingen plånbok är inblandad.</span></div>
-  <div class="muted small" style="margin:0 2px 12px">Uppdaterad ${esc(mTime(d.generated_utc))} (svensk tid)${stale ? ' <b class="dn">· data är ' + Math.round(ageMin) + ' min gammal – exporten kan ha stannat</b>' : ' · uppdateras var 5:e minut'}</div>
+  return `<div class="neon">
+  <h2>Memecoin</h2>
+  <div class="mbadge"><b>LÅTSASPENGAR (PAPER)</b><span>Botarna handlar på låtsas – inga riktiga pengar, ingen plånbok är inblandad.</span></div>
+  <div class="muted small nupd">Uppdaterad ${esc(mTime(d.generated_utc))} (svensk tid)${stale ? ' <b class="dn">· data är ' + Math.round(ageMin) + ' min gammal – exporten kan ha stannat</b>' : ' · uppdateras var 5:e minut'}</div>
   ${mTodayCard(d)}
-  <div class="sec" style="margin-top:4px">Botarna just nu</div>
+  ${mOutput(bots)}
+  ${mSwarm(d, bots)}
+  ${mDispatch(bots)}
+  ${mLog(d)}
+  <div class="sec">Botarna just nu</div>
   ${bots.map(mBotCard).join('')}
   <div class="sec">Vinst och förlust per dag 📊</div>
   <div class="pills" id="mdaypills">${dayPills.map(([k, t]) => `<button data-db="${k}" class="${M.dayBot === k ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>
@@ -252,7 +365,7 @@ function vMemecoin() {
   <div class="sec">Så fungerar botarna</div>
   <div class="card">${bots.map(b => `<details class="chkd"><summary>${b.emoji} <b>${esc(b.name)}</b> – ${esc(b.desc || '')}</summary><p class="muted small" style="margin:6px 0 4px">${esc(b.rules || 'Startar snart.')}</p></details>`).join('')}</div>
   ${arch.map(b => `<details class="card march"><summary><b>${b.emoji} ${esc(b.name)}</b> <span class="muted small">· arkiv: ${b.closed} affärer, ${mSgn(b.pnl_sol)} SOL</span></summary><p class="muted small" style="margin:8px 0">${esc(b.rules || '')}</p>${d.positions.filter(p => p.bot === b.id).map(mPosCard).join('')}</details>`).join('')}
-  <div class="info" style="margin-top:12px">ℹ️ <b>Ärligt om siffrorna:</b> köpen är <b>simulerade</b> med riktiga kurser och inräknade avgifter, men utan att vi konkurrerar med andra botar, försenade transaktioner eller kursglidning. Riktiga pengar skulle gett något sämre resultat. Värdena på öppna positioner uppdateras bara när boten tar en ny mätning, så de kan släpa några minuter. Ingen finansiell rådgivning.</div>`;
+  <div class="info" style="margin-top:12px">ℹ️ <b>Ärligt om siffrorna:</b> köpen är <b>simulerade</b> med riktiga kurser och inräknade avgifter, men utan att vi konkurrerar med andra botar, försenade transaktioner eller kursglidning. Riktiga pengar skulle gett något sämre resultat. Värdena på öppna positioner uppdateras bara när boten tar en ny mätning, så de kan släpa några minuter. Ingen finansiell rådgivning.</div></div>`;
 }
 
 /* ---------- detaljer (tryck på en coin) ---------- */
