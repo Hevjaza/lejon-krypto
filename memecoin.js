@@ -143,7 +143,7 @@ function spark(pts, w, h) {
 function mBotCard(b) {
   const col = MC_COL[b.id] || '#ffc400';
   if (b.status !== 'aktiv') return `<div class="card mbot" style="border-top:3px solid ${col}"><div class="row"><h3>${b.emoji} ${esc(b.name)}</h3><span class="chip">startar snart</span></div><p class="muted small" style="margin:8px 0 0">${esc(b.desc || '')} Boken finns inte än – den dyker upp här så fort den börjar handla.</p></div>`;
-  const hb = b.heartbeat_utc ? (Date.now() - new Date(b.heartbeat_utc) < 300000 ? '<span class="chip r-stor">● igång</span>' : '<span class="chip r-tidig">● pausad?</span>') : '';
+  const hb = !b.heartbeat_utc || (Date.now() - new Date(b.heartbeat_utc) < 300000) ? '<span class="chip r-stor">● igång</span>' : '<span class="chip r-tidig">● pausad?</span>';
   return `<div class="card mbot" style="border-top:3px solid ${col}">
     <div class="row"><h3>${b.emoji} ${esc(b.name)}</h3>${hb}</div>
     <div class="msaldo"><small>Saldo (låtsas)</small><b>${nf(b.equity_sol, 3)} <em>SOL</em></b></div>

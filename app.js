@@ -331,7 +331,7 @@ function vToppval() {
 }
 
 function vNya() {
-  const d = S.data; const F = [['radar', '📡 Radar'], ['alla', 'Alla'], ['listing', 'Börslistningar'], ['trending', 'Hett på CoinGecko'], ['defi', 'Riktiga intäkter (DeFi)']];
+  const d = S.data; const F = [['radar', '📡 Radar'], ['alla', 'Alla'], ['listing', 'Listningar'], ['trending', 'Trendar'], ['defi', 'DeFi']];
   let items = [];
   if (S.filter === 'alla' || S.filter === 'listing') items = items.concat((d.listings || []).map(c => ['listing', c]));
   if (S.filter === 'alla' || S.filter === 'trending') items = items.concat((d.trending || []).map(c => ['trending', c]));
@@ -466,7 +466,17 @@ function render(keepScroll) {
   $('#upd').textContent = S.liveAt ? `Live-kurser ${ago(S.liveAt)}` : `Uppdaterat ${when(S.data.updated, true)}`;
   if (keepScroll) window.scrollTo(0, y);
 }
-function go(v) { S.view = v; LS.set('lk_view', v); render(); window.scrollTo(0, 0); }
+const VIEWS = ['oversikt', 'topp', 'nya', 'lang', 'gratis', 'memecoin', 'guide'];
+(function () { try { const v = (location.hash || '').replace(/^#/, ''); if (VIEWS.includes(v)) S.view = v; } catch (e) { /* ignorera */ } })();
+function syncHash(v) {
+  const want = v === 'oversikt' ? '' : '#' + v;
+  if (location.hash !== want) history.replaceState(null, '', location.pathname + location.search + want);
+}
+function go(v) { S.view = v; LS.set('lk_view', v); syncHash(v); render(); window.scrollTo(0, 0); }
+window.addEventListener('hashchange', () => {
+  const v = (location.hash || '#oversikt').replace(/^#/, '') || 'oversikt';
+  if (VIEWS.includes(v) && S.view !== v) { S.view = v; LS.set('lk_view', v); render(); window.scrollTo(0, 0); }
+});
 function setCur(c) { S.cur = c; LS.set('lk_cur', c); render(true); }
 
 document.addEventListener('click', e => {

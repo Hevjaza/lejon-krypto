@@ -184,7 +184,7 @@ function gCard(i) {
 }
 function vGratis() {
   const items = gItems();
-  const F = [['aktiva', '🟢 Aktiva'], ['gratis', 'Gratis'], ['pengar', 'Kräver pengar/vän'], ['slut', 'Slut / bluff']];
+  const F = [['aktiva', '🟢 Aktiva'], ['gratis', 'Gratis'], ['pengar', 'Kräver mer'], ['slut', 'Slut']];
   const pass = { aktiva: i => i.status !== 'slut', gratis: i => i.status !== 'slut' && ['gratis', 'villkor', 'info'].includes(i.kind), pengar: i => i.status !== 'slut' && ['pengar', 'van'].includes(i.kind), slut: i => i.status === 'slut' }[G.f] || (() => true);
   const list = items.filter(pass);
   const stale = G.upd && (Date.now() - new Date(G.upd)) > 3 * 86400000;

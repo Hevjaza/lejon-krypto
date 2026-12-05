@@ -25,7 +25,7 @@ h3{font-size:16px;margin:0}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .muted{color:var(--sub);font-size:12.5px}.small{font-size:12px}
 .sec{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--sub);margin:18px 2px 8px}
-.pills{display:flex;gap:6px;overflow-x:auto;margin:0 -14px 12px;padding:0 14px;scrollbar-width:none}.pills::-webkit-scrollbar{display:none}
+.pills{display:flex;gap:6px;overflow-x:auto;margin:0 -14px 12px;padding:0 14px 0 14px;padding-right:28px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.pills::-webkit-scrollbar{display:none}
 .pills button{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--sub);padding:8px 13px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap}
 .pills button.on{background:var(--acc);border-color:var(--acc);color:#111}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
