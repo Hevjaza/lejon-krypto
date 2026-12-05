@@ -271,7 +271,7 @@ body.mc-neon::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 .nstrip-paper{color:#ff8c3a;font-weight:700}
 .nstrip .ndot{opacity:.45}
 .nclock{color:#e8dcc8;font-variant-numeric:tabular-nums}
-.nrun{color:#ff8c3a;font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 0 6px rgba(255,106,26,.35)}
+ .nrun,.nclock{text-transform:none}.nrun{color:#ff8c3a;font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 0 6px rgba(255,106,26,.35)}
 .neon .nframed,.neon .npanel{position:relative;background:rgba(18,12,8,.86);border:1px solid rgba(255,106,26,.42);border-radius:2px;box-shadow:0 0 20px rgba(255,106,26,.08),inset 0 1px 0 rgba(255,176,102,.08);margin-bottom:8px}
 .neon .nbr{position:absolute;width:8px;height:8px;border:1.5px solid #ff6a1a;pointer-events:none;z-index:1;box-shadow:0 0 6px rgba(255,106,26,.45)}
 .neon .nbr.tl{top:-1px;left:-1px;border-right:0;border-bottom:0}
@@ -301,5 +301,3 @@ body.mc-neon::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 .nswarm svg{overflow:visible}
 body.mc-paused .nline-fresh,body.mc-paused .nled animate{animation-play-state:paused !important}
 body.mc-slow .nline-fresh{animation-duration:2.8s}
-
-.neon .mwallet,.neon .info{overflow-wrap:anywhere}
