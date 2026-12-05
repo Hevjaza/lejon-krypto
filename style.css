@@ -136,3 +136,35 @@ ol.rules{margin:6px 0 0;padding-left:20px}ol.rules li{margin:8px 0;font-size:14p
 .gsteps{margin:0 0 10px;padding-left:20px;font-size:13.5px;color:#d5dbe7}.gsteps li{margin:4px 0}
 .gsteps.nolist{list-style:none;padding-left:0}
 .st b.gw{font-size:12.5px;white-space:normal;overflow:visible;text-overflow:clip;word-break:normal}
+
+/* 🪙 Memecoin */
+.mbadge{background:linear-gradient(135deg,rgba(255,196,0,.16),rgba(255,196,0,.06));border:1px solid rgba(255,196,0,.4);border-radius:14px;padding:10px 13px;margin-bottom:8px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.mbadge b{color:var(--acc);font-size:14.5px}.mbadge span{color:#e6dcae}
+.msaldo{margin:10px 0 2px}.msaldo small{display:block;font-size:11.5px;color:var(--sub);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.msaldo b{font-size:30px;letter-spacing:-.8px;line-height:1.1}.msaldo em{font-style:normal;font-size:15px;color:var(--sub);font-weight:700}
+.mpnl{font-weight:800;font-size:15px;margin-bottom:6px}.mpnl span{font-weight:700}.mpnl small{font-weight:600}
+.stats.m4{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.mtitle{min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mtitle b{font-size:17px}
+.mright{text-align:right;flex:none}.mright b{display:block;font-size:17px}.mright small{font-size:12px;opacity:.9}
+.mpos{padding:12px 14px;cursor:pointer}.mpos:active{background:var(--card2)}
+.spk{flex:none;display:block}
+.mchart{position:relative;touch-action:pan-y}.mchart svg{display:block;width:100%;height:auto}
+.mtip{position:absolute;top:0;background:rgba(10,14,22,.94);border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:11.5px;width:150px;pointer-events:none}
+.mtip b{display:block;margin-bottom:2px}.mtip i,.mleg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.mleg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:6px}
+.mbars{display:flex;flex-direction:column;gap:10px}
+.mbr{display:grid;grid-template-columns:96px 1fr 76px;gap:8px;align-items:center;font-size:13px}
+.mbn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mbt{position:relative;height:18px;background:var(--card2);border-radius:6px}.mbz{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#8b96aa}
+.mbb{position:absolute;top:2px;bottom:2px;border-radius:4px}.mbb.p{background:var(--grn)}.mbb.n{background:var(--red)}
+.mbv{text-align:right;font-weight:800;font-size:12.5px;white-space:nowrap}
+.mdex{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0b0f18}.mdex iframe{width:100%;height:340px;border:0;display:block}
+.mwallet{border-color:rgba(255,196,0,.28)}
+.mwbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.mwbtn .bigbtn{margin-top:4px;opacity:.55;cursor:not-allowed;display:flex;flex-direction:column;align-items:center;gap:1px}
+.mwbtn .bigbtn small{font-size:11px;font-weight:700;color:var(--acc)}
+.mdep{display:flex;gap:12px;align-items:center;margin-top:12px;padding:10px;border:1px dashed var(--line);border-radius:14px}
+.mqr{flex:none;width:76px;height:76px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;opacity:.8}
+.maddr{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;word-break:break-all;color:#fff}
+.march{margin-top:10px}.march summary{cursor:pointer}
+.tabbar button{font-size:9.5px;letter-spacing:-.1px}.tabbar button span{font-size:18px}
