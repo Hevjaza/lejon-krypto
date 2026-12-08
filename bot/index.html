@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Lejon Bot</title>
+<meta name="description" content="Lejon Bot – se PumpGrok, Blixt och Sniper jobba live med papperspengar. Inga riktiga pengar.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#fafaf8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lejon Bot">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="app.css?v=2">
+</head>
+<body>
+<div id="toasts" aria-live="polite"></div>
+
+<!-- Startskärm: terminal i "pump-läge" -->
+<section id="launch" class="screen">
+  <div class="launch-in">
+    <img class="app-icon" src="icon-512.png" alt="">
+    <h1>Lejon Bot</h1>
+    <div class="pill mono">terminal · pump-läge</div>
+    <div class="term mono" id="term"></div>
+    <div class="bar"><i id="barfill"></i></div>
+    <div class="pct mono" id="pct">0%</div>
+  </div>
+  <!-- Anslut-kort -->
+  <div id="connect" class="sheet connect">
+    <div class="grab"></div>
+    <div class="pair"><img src="icon-192.png" alt=""><span class="dash">- - -</span><span class="pf"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="2" y="9" width="20" height="8" rx="4" transform="rotate(-40 12 12)" fill="#fff"/><path d="M12 5.2 L18.8 12" stroke="#111" stroke-width="1.4"/></svg></span></div>
+    <h2>Anslut pump.fun</h2>
+    <p class="sub mono">Lejon Bot vill följa pump.fun</p>
+    <dl class="kv mono">
+      <dt>via</dt><dd>PumpGrok · Blixt · Sniper</dd>
+      <dt>routing</dt><dd>bonding curve → PumpSwap</dd>
+      <dt>session</dt><dd id="sess">papper · start 3 SOL</dd>
+    </dl>
+    <ul class="rules mono">
+      <li class="ok">nya lanseringar · på väg att lämna · trendande</li>
+      <li class="ok">dry-run + slippage-koll på varje affär</li>
+      <li class="no">Papperspengar – inga riktiga pengar. Kan inte ta ut något.</li>
+    </ul>
+    <button id="connectBtn" class="cta">Anslut</button>
+  </div>
+</section>
+
+<!-- Huvudskärm -->
+<main id="main" class="hidden">
+  <header class="hdr">
+    <img src="icon-192.png" class="hlogo" alt="">
+    <div class="htitle">Lejon Bot <span class="tag mono">papper</span></div>
+    <button class="live mono" id="liveBtn"><i class="dot"></i><span id="liveTxt">Live</span></button>
+  </header>
+  <div class="ticker mono" id="ticker"><div class="track" id="tickTrack"></div></div>
+  <div class="seg" id="seg">
+    <button data-b="a3" class="on">PumpGrok A-3</button><button data-b="blixt">Blixt</button><button data-b="sniper">Sniper</button><button data-b="alla">Alla</button>
+  </div>
+  <div class="meta mono" id="meta"></div>
+
+  <section class="bal" id="bal">
+    <div class="big" id="big">–</div>
+    <div class="inl mono" id="inline"></div><div class="row2"><span class="mult" id="mult">–</span><span class="mono pnlchip" id="pnlchip"></span></div>
+    <div class="chart" id="chart"></div>
+    <div class="axis mono"><span id="ax0"></span><span id="ax1"></span></div>
+  </section>
+
+  <section class="recent mono" id="recent"></section>
+
+  <section class="counters mono" id="counters"></section>
+
+  <section class="card agents">
+    <div class="ch mono"><span>agenter · jobbar tillsammans</span><span class="run" id="runs"></span></div>
+    <div id="agents"></div>
+  </section>
+
+  <section class="card council">
+    <div class="ch mono"><span>agentrådet → lejon-kärnan</span><span id="cnote"></span></div>
+    <div class="council-in">
+      <div class="orbit" id="orbit"></div>
+      <div class="cons"><div class="mono tiny">agenter live</div><div class="n mono" id="consN">–</div><div class="mono tiny" id="consSub"></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="ch mono"><span>livefeed · riktiga händelser</span><span id="feedn"></span></div>
+    <div class="feed mono" id="feed"></div>
+  </section>
+
+  <section class="card">
+    <div class="tabs mono" id="tabs"><button data-t="open" class="on">Öppna</button><button data-t="closed">Stängda</button></div>
+    <div id="plist"></div>
+  </section>
+
+  <button class="recapbtn" id="recapBtn"><span>🌙</span> Nattsammanfattning</button>
+  <footer class="foot mono">
+    Papperspengar – inga riktiga pengar. Ingen plånbok, inga nycklar, inga köp- eller säljknappar. Endast information, ingen finansiell rådgivning.
+    <div id="fupd"></div>
+  </footer>
+</main>
+
+<!-- Nattsammanfattning -->
+<div id="recap" class="overlay hidden">
+  <div class="sheet recap">
+    <div class="grab"></div>
+    <div class="rhead"><img src="icon-192.png" alt=""><div><div class="rt">Nattsammanfattning</div><div class="mono tiny" id="rsub"></div></div><button id="rclose" class="x">✕</button></div>
+    <div class="rseg mono" id="rseg"><button data-w="24h" class="on">Senaste 24 h</button><button data-w="natt">Natten 22–08</button></div>
+    <div class="mono tiny lab">start</div><div class="rbig" id="rstart"></div>
+    <div class="mono tiny lab">värde nu</div><div class="rbig g" id="rnow"></div><div class="rmult mono" id="rmult"></div>
+    <div class="rgrid mono" id="rgrid"></div>
+    <div class="rbw mono" id="rbw"></div>
+    <button class="cta dark" id="rok">Stäng</button>
+  </div>
+</div>
+
+<script src="app.js?v=4"></script>
+</body>
+</html>
