@@ -60,35 +60,46 @@ async function runToasts() {
 }
 
 /* ---------- start: terminal + anslut ---------- */
-const TERM = [['$ lejon-bot --mode pump --paper', 'start'], ['  laddar PumpGrok A-3', 'bot'], ['  laddar Blixt (momentum)', 'bot'], ['  laddar Sniper (nya lanseringar)', 'bot'], ['  säkerhetsfilter: rug-koll på varje coin', 'filter'], ['  plånbok: ingen · nycklar: inga', 'papper']];
+const TERM = [['PumpGrok · Blixt · Sniper', '3 botar'], ['› PumpGrok A-3', 'paper'], ['› Blixt (momentum)', 'paper'], ['› Sniper (nya lanseringar)', 'paper'], ['› rug-filter (SAFETY)', 'filter']];
 async function launch() {
   const term = $('term'); const fill = $('barfill'), pct = $('pct');
-  const skip = Q.get('s') === 'dash' || Q.get('s') === 'recap' || sessionStorage.getItem('lb_ok');
+  const skip = Q.get('s') === 'dash' || Q.get('s') === 'recap' || Q.get('s') === 'roster' || sessionStorage.getItem('lb_ok');
+  if (Q.get('s') === 'roster') { $('launch').classList.add('hidden'); showRoster(true); return; }
   if (skip) { $('launch').classList.add('hidden'); showMain(); return; }
   const quick = Q.get('s') === 'connect';
   for (let i = 0; i < TERM.length; i++) {
     const ln = document.createElement('div'); ln.className = 'ln'; ln.innerHTML = `<span class="cur"></span><b>${esc(TERM[i][1])}</b>`;
-    term.appendChild(ln); const sp = ln.firstChild; const txt = TERM[i][0];
-    if (quick) sp.textContent = txt; else for (let k = 1; k <= txt.length; k++) { sp.textContent = txt.slice(0, k); await sleep(14); }
-    sp.classList.remove('cur'); fill.style.width = Math.round((i + 1) / TERM.length * 100) + '%'; pct.textContent = Math.round((i + 1) / TERM.length * 100) + '%';
-    if (!quick) await sleep(160);
+    term.appendChild(ln); const sp = ln.firstChild; const txt = TERM[i][0]; if (i === 0) sp.style.color = '#b0b0aa';
+    if (quick) sp.textContent = txt; else for (let k = 1; k <= txt.length; k++) { sp.textContent = txt.slice(0, k); await sleep(16); }
+    sp.classList.remove('cur'); const p = Math.round((i + 1) / TERM.length * 100); fill.style.width = p + '%'; pct.textContent = p + '%';
+    if (!quick) await sleep(190);
   }
-  await sleep(quick ? 50 : 350);
+  await sleep(quick ? 50 : 400);
   document.querySelector('.launch-in').classList.add('dim'); $('connect').classList.add('rise');
   if (Q.get('s') === 'connect') return;
   if (Q.get('auto') === '1') { await sleep(1800); $('connectBtn').click(); }
 }
+async function showRoster(stay) {
+  for (let i = 0; i < 40 && !S.d; i++) await sleep(100);
+  const R = $('roster'); R.classList.remove('hidden'); R.classList.remove('out');
+  const A = (S.d && S.d.agents) || {}; const live = id => { const a = A[id]; return a && ageS(a.heartbeat_utc || a.last_run_utc) < (id === 'a3' ? 780 : 180); };
+  $('rmeta').textContent = '3 botar · 5 agenter · papper';
+  const C = [['PumpGrok A-3', 'bot · paper', 'köper coins som klarar säkerhetskollen (lösa regler)', [['A-3', '#22b3a6', 'a3'], ['SAFETY', '#e2453c', 'sniper']], '#f0a020'],
+    ['Blixt', 'bot · momentum', 'jagar coins som plötsligt rusar', [['JAKT/BLIXT', '#f0a020', 'blixt'], ['DATA', '#3b7be8', 'blixt']], '#f0a020'],
+    ['Sniper', 'bot · sniper', 'köper helt nya coins sekunder efter lansering', [['SNIPER', '#5b4bd6', 'sniper']], '#5b4bd6']];
+  $('rcards').innerHTML = C.map((c, i) => `<div class="rc" style="animation-delay:${i * .35}s"><div class="t1"><span><i style="background:${c[4]}"></i>${esc(c[0])}</span><span>${esc(c[1])}</span></div><div class="t2">${esc(c[2])}</div><div class="pills">${c[3].map(p => `<span class="pl" style="color:${p[1]};border-color:${p[1]}55">${robot(p[1], 12)} ${p[0]} <small>· ${live(p[2]) ? 'aktiv' : 'väntar'}</small></span>`).join('')}</div></div>`).join('');
+  if (stay) return; await sleep(2600); R.classList.add('out'); showMain(); setTimeout(() => R.classList.add('hidden'), 600);
+}
 $('connectBtn').onclick = async () => {
   const b = $('connectBtn'); b.textContent = 'Ansluten ✓'; b.classList.add('done'); sessionStorage.setItem('lb_ok', '1');
-  await sleep(700); $('connect').classList.remove('rise'); $('launch').classList.add('out'); showMain();
-  setTimeout(() => $('launch').classList.add('hidden'), 600);
+  await sleep(700); $('connect').classList.remove('rise'); $('launch').classList.add('out'); setTimeout(() => $('launch').classList.add('hidden'), 600); showRoster(false);
 };
 function showMain() { toastReady = true; if (toastQ.length && !toastBusy) setTimeout(runToasts, 700); $('main').classList.remove('hidden'); requestAnimationFrame(() => $('main').classList.add('show')); }
 
 /* ---------- data ---------- */
 async function getJSON() {
   try {
-    const r = await fetch(API, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status);
+    const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 9000); const r = await fetch(API, { cache: 'no-store', signal: ac.signal }); clearTimeout(to); if (!r.ok) throw new Error(r.status);
     const j = await r.json(); const bin = atob(j.content.replace(/\n/g, '')); const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
     return JSON.parse(new TextDecoder().decode(bytes));
   } catch (e) {
@@ -106,7 +117,7 @@ async function refresh(manual) {
   S.polled = Date.now();
   try {
     const d = await getJSON(); if (!S.usd || Date.now() - (S.usdT || 0) > 120000) { S.usdT = Date.now(); getUSD().then(() => S.d && render(false)); }
-    const prev = S.d; S.d = d; render(!prev); $('liveTxt').textContent = 'Live'; $('liveBtn').firstChild.className = 'dot';
+    const prev = S.d; S.d = d; try { render(!prev); } catch (err) { console.error(err); } $('liveTxt').textContent = 'Live'; $('liveBtn').firstChild.className = 'dot';
   } catch (e) { $('liveTxt').textContent = 'Offline'; $('liveBtn').firstChild.className = 'dot off'; }
 }
 
@@ -142,16 +153,16 @@ function render(first) {
   const d = S.d; if (!d) return; const a = agg(); const tr = trades();
   $('sess').textContent = `papper · start ${fmt(a.start, 0)} SOL`;
   $('meta').textContent = `pump.fun · ${a.open} öppna · ${a.buys} köp · ${S.sel === 'alla' ? '3 botar' : BNAME[S.sel]} · uppd. ${hms(ts(d.generated_utc))}`;
-  // saldo
-  const v = S.usdMode && S.usd ? a.eq * S.usd : a.eq; const s = S.usdMode && S.usd ? fmt(v, 2) : fmt(v, 4); const cut = s.length - 2;
-  $('big').innerHTML = `${S.usdMode && S.usd ? '$' : ''}${esc(s.slice(0, cut))}<span class="f">${esc(s.slice(cut))}</span><span class="u">${S.usdMode && S.usd ? 'USD' : 'SOL'}</span>`;
-  const sub = S.usdMode ? `≈ ${fmt(a.eq, 4)} SOL` : (money(a.eq) ? `≈ ${money(a.eq)}` : '');
-  $('inline').textContent = `${sub} · start ${fmt(a.start, 2)} SOL · ${a.buys} köp`;
+  // saldo – stor siffra som i videon: USD med bleka decimaler (tryck för SOL), annars SOL
+  const useUsd = !!S.usd && !S.solMode; const v = useUsd ? a.eq * S.usd : a.eq; const s = useUsd ? fmt(v, 2) : fmt(v, 4); const cut = s.length - 2;
+  $('big').innerHTML = `${useUsd ? '$' : ''}${esc(s.slice(0, cut))}<span class="f">${esc(s.slice(cut))}</span>${useUsd ? '' : '<span class="u">SOL</span>'}`;
   const m = a.eq / a.start; $('mult').textContent = fmt(m, 2) + '×';
-  const pc = $('pnlchip'); pc.textContent = sgn(a.pnl) + ' SOL' + (S.usd ? ` (${a.pnl < 0 ? '−' : '+'}$${fmt(Math.abs(a.pnl) * S.usd, 2)})` : ''); pc.className = 'mono pnlchip ' + (a.pnl >= 0 ? 'up' : 'dn');
+  $('inline').textContent = `i ${fmt(a.start, 2)} SOL · ${a.buys} affärer`;
+  const pc = $('pnlchip'); pc.textContent = (useUsd ? sgn(a.pnl) + ' SOL' : (S.usd ? (a.pnl < 0 ? '−' : '+') + '$' + fmt(Math.abs(a.pnl) * S.usd, 2) : '')); pc.className = 'gchip mono ' + (a.pnl >= 0 ? 'up' : 'dn');
+  $('row3').textContent = `${useUsd ? '≈ ' + fmt(a.eq, 4) + ' SOL' : (S.usd ? '≈ $' + fmt(a.eq * S.usd, 2) : '')} · ${a.wins}V ${a.losses}F · realiserat ${sgn(a.real)} SOL`;
   drawChart(series(), a.pnl >= 0, first);
   // senaste affärer
-  $('recent').innerHTML = tr.slice(0, 3).map((t, i) => `<div class="r"><span class="t">${hm(t.t)}</span><span class="k ${t.type === 'buy' ? 'b' : t.pnl >= 0 ? 's' : 'l'}">${t.type === 'buy' ? 'KÖP' : 'SÅLD'}</span><span class="n">${av(t.sym)} $${esc(t.sym)}</span><span class="p ${t.type === 'buy' ? '' : t.pnl >= 0 ? 'up' : 'dn'}">${t.type === 'buy' ? fmt(t.cost, 3) + ' SOL' : sgn(t.pnl, 3) + ' SOL'}</span></div>`).join('') || '<div class="r">inga affärer än</div>';
+  $('recent').innerHTML = trades0('alla').slice(0, 3).map((t, i) => `<div class="r"><span class="t">${hm(t.t)}</span><span class="k ${t.type === 'buy' ? 'b' : t.pnl >= 0 ? 's' : 'l'}">${t.type === 'buy' ? 'KÖP' : 'SÅLD'}</span><span class="n">${av(t.sym)} $${esc(t.sym)} <span class="via">${t.type === 'buy' ? 'via pump.fun' : 'via ' + BNAME[t.bot]}</span></span><span class="p ${t.type === 'buy' ? '' : t.pnl >= 0 ? 'up' : 'dn'}">${t.type === 'buy' ? fmt(t.cost, 3) + ' SOL' : sgn(t.pnl, 3) + ' SOL'}</span></div>`).join('') || '<div class="r">inga affärer än</div>';
   $('counters').innerHTML = [['affärer', a.buys], ['vinster', a.wins], ['förluster', a.losses], ['öppna', a.open], ['träff', a.wr == null ? '–' : Math.round(a.wr) + '%']].map(x => `<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
   $('ticker').firstChild.innerHTML = (() => { const it = tr.slice(0, 10).map(t => `<span>${av(t.sym)}$${esc(t.sym)} <b class="${t.type === 'buy' ? '' : t.pnl >= 0 ? 'up' : 'dn'}">${t.type === 'buy' ? 'köp' : sgn(t.pnl, 3)}</b></span>`).join(''); return it + it; })();
   renderAgents(); renderFeed(trades0("alla")); renderPositions(); events(tr, first);
@@ -167,7 +178,7 @@ function drawChart(pts, up, first) {
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".22"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
   <path d="${path}L${last[0]} ${H}L${P[0][0]} ${H}Z" fill="url(#gf)"/><path class="ln ${first ? 'draw' : ''}" pathLength="1" d="${path}" stroke="${c}" vector-effect="non-scaling-stroke"/><circle class="end" cx="${last[0]}" cy="${last[1]}" r="4" fill="#fff" stroke="${c}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
   const dd = t => new Date(t * 1000).toLocaleString('sv-SE', { timeZone: TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  $('ax0').textContent = dd(x0) + ' start'; $('ax1').textContent = 'nu ' + hm(x1 * 1000);
+  $('ax0').textContent = dd(x0); $('axm').textContent = 'saldo över tid'; $('ax1').textContent = 'nu ' + hm(x1 * 1000);
 }
 
 /* ---------- agenter med "skrivna" rader ---------- */
@@ -200,18 +211,18 @@ function topReason(o) { const e = Object.entries(o).sort((a, b) => b[1] - a[1])[
 function trades0(bot) { const sel = S.sel; S.sel = bot; const t = trades(); S.sel = sel; return t; }
 function renderAgents() {
   const L = agentModel(); const box = $('agents');
-  if (!box.children.length) box.innerHTML = L.map(a => `<div class="ag" id="ag_${a.id}">${robot(a.c)}<div class="nm" style="color:${a.c}"><i class="dot"></i><span></span></div><div class="st"></div><div class="ty cur"></div><div class="fx"></div></div>`).join('');
+  if (!box.children.length) box.innerHTML = L.map(a => `<div class="ag" id="ag_${a.id}">${robot(a.c)}<div class="nm" style="color:${a.c}"><i class="dot"></i><span></span></div><div class="ty cur"></div><div class="st"></div><div class="fx"></div></div>`).join('');
   let live = 0;
   L.forEach(a => {
     const el = $('ag_' + a.id); el.querySelector('.nm span').textContent = a.n; const dot = el.querySelector('.dot'); dot.className = 'dot' + (a.live ? '' : ' off'); if (a.live) live++;
-    el.querySelector('.st').textContent = a.tag + (a.hb ? ' · ' + Math.round(ageS(a.hb)) + 's' : ''); el.querySelector('.fx').textContent = a.fx || '';
+    el.querySelector('.st').textContent = a.tag; el.querySelector('.fx').textContent = a.fx || '';
     const T = typers[a.id] || (typers[a.id] = { i: 0, pos: 0, wait: 0 }); T.lines = a.lines; T.el = el.querySelector('.ty');
   });
   $('runs').innerHTML = `<i class="dot ${live ? '' : 'off'}"></i>${live} kör`;
   // rådet
   const ids = ['sniper', 'blixt', 'a3', 'safety', 'data']; const cl = Object.fromEntries(L.map(a => [a.id, a]));
   $('orbit').innerHTML = `<div class="core"></div><img src="icon-192.png" alt="">` + ids.map((id, i) => { const ang = i / 5 * 6.2832 - 1.2; const x = 95 + Math.cos(ang) * 78, y = 65 + Math.sin(ang) * 48; return `<div class="bot ${cl[id].live ? '' : 'off'}" style="left:${x}px;top:${y}px;animation-delay:${i * .5}s">${robot(cl[id].c, 24)}${cl[id].live ? '<div class="ck">✓</div>' : ''}</div>`; }).join('');
-  $('consN').textContent = `${live}/5`; $('consSub').textContent = live === 5 ? 'alla agenter svarar' : 'väntar på resten'; $('cnote').textContent = 'riktiga hjärtslag';
+  $('consN').textContent = `${live}/5`; $('consSub').innerHTML = (live === 5 ? 'alla agenter svarar' : 'väntar på resten') + ((S.d.positions || []).some(p => p.status === 'OPEN' && p.bot === 'sniper') ? '' : ''); $('cnote').textContent = 'riktiga hjärtslag';
 }
 setInterval(() => {
   Object.values(typers).forEach(T => {
@@ -302,7 +313,7 @@ function openRecap() {
 /* ---------- händelser ---------- */
 $('seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.sel = b.dataset.b; [...$('seg').children].forEach(x => x.classList.toggle('on', x === b)); feedKeys = new Set(); render(true); };
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.tab = b.dataset.t; [...$('tabs').children].forEach(x => x.classList.toggle('on', x === b)); renderPositions(); };
-$('big').onclick = () => { S.usdMode = !S.usdMode; render(false); };
+$('big').onclick = () => { S.solMode = !S.solMode; render(false); };
 $('liveBtn').onclick = () => refresh(true);
 $('recapBtn').onclick = openRecap; $('rclose').onclick = $('rok').onclick = () => $('recap').classList.add('hidden');
 $('rseg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.rwin = b.dataset.w; [...$('rseg').children].forEach(x => x.classList.toggle('on', x === b)); openRecap(); };

@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Nunito:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="app.css?v=7">
 </head>
 <body>
 <div id="toasts" aria-live="polite"></div>
@@ -51,6 +51,13 @@
   </div>
 </section>
 
+<!-- Agentlista (som i videon efter Anslut) -->
+<section id="roster" class="screen hidden">
+  <header class="hdr"><img src="icon-192.png" class="hlogo" alt=""><div class="htitle">Lejon Bot <span class="tag mono">papper</span></div><span class="chip mono"><i class="pfi"></i>pump.fun</span></header>
+  <div class="rmeta mono" id="rmeta"></div>
+  <div id="rcards"></div>
+</section>
+
 <!-- Huvudskärm -->
 <main id="main" class="hidden">
   <header class="hdr">
@@ -59,18 +66,17 @@
     <button class="live mono" id="liveBtn"><i class="dot"></i><span id="liveTxt">Live</span></button>
   </header>
   <div class="ticker mono" id="ticker"><div class="track" id="tickTrack"></div></div>
+  <div class="meta mono" id="meta"></div>
+  <section class="bal" id="bal">
+    <div class="bigrow"><div class="big" id="big">–</div><span class="gchip mono" id="pnlchip"></span></div>
+    <div class="row2 mono"><span id="inline"></span><span class="mult" id="mult">–</span></div>
+    <div class="row3 mono" id="row3"></div>
+    <div class="chart" id="chart"></div>
+    <div class="axis mono"><span id="ax0"></span><span id="axm"></span><span id="ax1"></span></div>
+  </section>
   <div class="seg" id="seg">
     <button data-b="a3" class="on">PumpGrok A-3</button><button data-b="blixt">Blixt</button><button data-b="sniper">Sniper</button><button data-b="alla">Alla</button>
   </div>
-  <div class="meta mono" id="meta"></div>
-
-  <section class="bal" id="bal">
-    <div class="big" id="big">–</div>
-    <div class="inl mono" id="inline"></div><div class="row2"><span class="mult" id="mult">–</span><span class="mono pnlchip" id="pnlchip"></span></div>
-    <div class="chart" id="chart"></div>
-    <div class="axis mono"><span id="ax0"></span><span id="ax1"></span></div>
-  </section>
-
   <section class="recent mono" id="recent"></section>
 
   <section class="counters mono" id="counters"></section>
@@ -112,13 +118,13 @@
     <div class="rhead"><img src="icon-192.png" alt=""><div><div class="rt">Nattsammanfattning</div><div class="mono tiny" id="rsub"></div></div><button id="rclose" class="x">✕</button></div>
     <div class="rseg mono" id="rseg"><button data-w="24h" class="on">Senaste 24 h</button><button data-w="natt">Natten 22–08</button></div>
     <div class="mono tiny lab">start</div><div class="rbig" id="rstart"></div>
-    <div class="mono tiny lab">värde nu</div><div class="rbig g" id="rnow"></div><div class="rmult mono" id="rmult"></div>
+    <div class="mono tiny lab">värde nu</div><div class="rbigrow"><div class="rbig g" id="rnow"></div><div class="rmult mono" id="rmult"></div></div>
     <div class="rgrid mono" id="rgrid"></div>
     <div class="rbw mono" id="rbw"></div>
-    <button class="cta dark" id="rok">Stäng</button>
+    <button class="cta dark" id="rok">Stäng · Lejon Bot × pump.fun</button>
   </div>
 </div>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
