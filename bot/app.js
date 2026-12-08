@@ -306,7 +306,7 @@ function openRecap() {
   $('rmult').textContent = fmt(m, 2) + '×';
   $('rgrid').innerHTML = [['köp', buys], ['vinster', wins], ['förluster', losses], ['öppna', a.open]].map(x => `<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
   const wr = (wins + losses) ? Math.round(wins / (wins + losses) * 100) + '%' : '–';
-  $('rbw').innerHTML = `bäst &nbsp; ${best ? `<span class="a">$${esc(best.symbol)} ${sgn(best.pnl_sol, 3)} SOL</span>` : '–'}<br>sämst ${worst ? `<span class="b">$${esc(worst.symbol)} ${sgn(worst.pnl_sol, 3)} SOL</span>` : '–'}<br>realiserat ${sgn(sells.reduce((q, t) => q + t.pnl, 0), 3)} SOL i fönstret (delförsäljningar inräknade)<br>träffsäkerhet ${wr} (stängda affärer) · papperspengar, inga riktiga`;
+  $('rbw').innerHTML = `bäst &nbsp; ${best ? `<span class="${best.pnl_sol >= 0 ? 'a' : 'b'}">$${esc(best.symbol)} ${sgn(best.pnl_sol, 3)} SOL</span>` : '–'}<br>sämst ${worst ? `<span class="b">$${esc(worst.symbol)} ${sgn(worst.pnl_sol, 3)} SOL</span>` : '–'}<br>realiserat ${sgn(sells.reduce((q, t) => q + t.pnl, 0), 3)} SOL i fönstret (delförsäljningar inräknade)<br>träffsäkerhet ${wr} (stängda affärer) · papperspengar, inga riktiga`;
   $('recap').classList.remove('hidden');
 }
 
