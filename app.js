@@ -460,7 +460,7 @@ function render(keepScroll) {
   document.body.classList.toggle('mc-neon', S.view === 'memecoin' || S.view === 'skanna');
   if (!S.data) return;
   const y = window.scrollY;
-  const v = { oversikt: vOversikt, topp: vToppval, nya: vNya, lang: vLang, guide: vGuide, gratis: typeof vGratis === 'function' ? vGratis : vOversikt, memecoin: typeof vMemecoin === 'function' ? vMemecoin : vOversikt, skanna: typeof vSkanna === 'function' ? vSkanna : vOversikt }[S.view] || vOversikt;
+  const v = { oversikt: vOversikt, topp: vToppval, nya: vNya, lang: vLang, guide: vGuide, gratis: typeof vGratis === 'function' ? vGratis : vOversikt, memecoin: typeof vMemecoin === 'function' ? vMemecoin : vOversikt, skanna: typeof vSkanna === 'function' ? vSkanna : vOversikt, aigraf: typeof vAigraf === 'function' ? vAigraf : vOversikt }[S.view] || vOversikt;
   $('#app').innerHTML = v();
   document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
   const tb = $('#tabbar'), onb = tb && tb.querySelector('button.on');
@@ -469,7 +469,7 @@ function render(keepScroll) {
   $('#upd').textContent = S.liveAt ? `Live-kurser ${ago(S.liveAt)}` : `Uppdaterat ${when(S.data.updated, true)}`;
   if (keepScroll) window.scrollTo(0, y);
 }
-const VIEWS = ['oversikt', 'topp', 'nya', 'lang', 'gratis', 'memecoin', 'skanna', 'guide'];
+const VIEWS = ['oversikt', 'topp', 'nya', 'lang', 'gratis', 'memecoin', 'skanna', 'aigraf', 'guide'];
 (function () { try { const v = (location.hash || '').replace(/^#/, '').split('/')[0]; if (VIEWS.includes(v)) S.view = v; } catch (e) { /* ignorera */ } })();
 function syncHash(v) {
   const want = v === 'oversikt' ? '' : '#' + v;

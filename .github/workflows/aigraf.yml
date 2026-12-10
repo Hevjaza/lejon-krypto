@@ -1,0 +1,51 @@
+# Lejon Krypto AI-Graf – Smart Money-analys av guld (PAXG/USDT) var 15:e minut.
+# Gratis: publikt repo = obegränsade Actions-minuter. Inga API-nycklar, ingen betald AI.
+# GitHubs schema (cron) körs inte alltid i tid, så en reservslinga på Grok Bots box startar den även manuellt
+# (workflow_dispatch) var 15:e minut: /workspace/lejon-jobs/aigraf/kick.sh
+# Resultatet (aigraf.json) läggs på grenen "aigraf-data" (bara 1 commit, skrivs över varje gång).
+name: AI-Graf (var 15:e minut)
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aigraf
+  cancel-in-progress: false
+
+jobs:
+  analyse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Analysera guld (5m, 15m, 1h)
+        env:
+          AIGRAF_OUT: aigraf.json
+        run: python aigraf.py
+
+      - name: Kontrollera JSON
+        run: python -c "import json; d=json.load(open('aigraf.json')); assert d.get('app')=='Lejon AI-Graf' and '15m' in d['tf']"
+
+      - name: Hemlighetsskanning (inget pushas om något hittas)
+        run: bash scripts/secret_scan.sh . aigraf.json aigraf.py .github/workflows/aigraf.yml
+
+      - name: Publicera på grenen aigraf-data
+        run: |
+          mkdir -p /tmp/out && cp aigraf.json /tmp/out/aigraf.json
+          cd /tmp/out
+          git init -q -b aigraf-data
+          git config user.name "lejon-aigraf[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add aigraf.json
+          git commit -q -m "AI-Graf $(TZ=Europe/Stockholm date '+%Y-%m-%d %H:%M')"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" aigraf-data
