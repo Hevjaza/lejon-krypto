@@ -80,12 +80,12 @@
     },
     {
       "id": "phantom-referral",
-      "name": "Phantom – bjud in en kompis (extra bra till 13 dec)",
+      "name": "Phantom – bjud in en kompis",
       "chain": "Solana",
       "kind": "van",
       "status": "aktiv",
-      "ends": "2026-12-13",
-      "summary": "Du får 35 % av Phantoms avgift när kompisen handlar (annars 25 %). Kompisen får 15 % av sina avgifter tillbaka (annars 10 %). Gäller 3 månader och betalas i CASH i Phantom.",
+      "ends": null,
+      "summary": "Du får 25 % av Phantoms avgift när kompisen handlar. Kompisen får 10 % av sina avgifter tillbaka. Gäller 3 månader och betalas i CASH i Phantom. (Den högre kampanjen 35 %/15 % tog slut 13 dec 2026.)",
       "steps": [
         "Öppna Phantom och tryck på din profilbild uppe till vänster.",
         "Tryck Earn och sedan Referrals.",
@@ -101,7 +101,7 @@
         "label": "Phantom Help Center",
         "url": "https://help.phantom.com/articles/refer-friends-and-earn-with-phantom-55653835150099"
       },
-      "verified": "2026-12-04"
+      "verified": "2026-12-14"
     },
     {
       "id": "cryptocom-referral",
