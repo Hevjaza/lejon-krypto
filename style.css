@@ -382,3 +382,12 @@ body.mc-slow .nline-fresh{animation-duration:2.8s}
 .ag-st.tp{color:var(--grn)}.ag-st.sl{color:var(--red)}.ag-st.wait,.ag-st.open{color:var(--acc)}
 .ag-why{margin:0;padding-left:18px;font-size:13px;color:var(--txt)}.ag-why li{margin:3px 0}
 .ag-none b{font-size:16px}
+
+/* 🤖 Botar-fliken (pappersbotar, neon) */
+.bt-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 10px;font-size:12.5px;color:var(--sub)}
+.bt-pill{background:#ffd23f;color:#000;font-weight:800;font-size:10.5px;letter-spacing:1px;padding:3px 8px;border-radius:4px}
+.bt-old{color:#ff6b5b}
+.bt-host{display:block;margin:0 -8px}
+body.bt-neon{background:#04060a}
+body.bt-neon .tabbar{background:rgba(4,6,10,.94);border-top:1px solid rgba(29,255,142,.3)}
+body.bt-neon .tabbar button.on{color:#1dff8e;text-shadow:0 0 8px rgba(29,255,142,.5)}
