@@ -16,34 +16,70 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="app.css?v=9">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css?v=11">
 <style>html,body{background:#04060a;color:#e6edf6}</style>
 </head>
 <body>
-<header class="hdr">
-  <img src="icon-192.png" class="hlogo" alt="">
-  <div class="ht"><div class="htitle">Lejon Bot <span class="tag">papper</span></div><div class="hsub" id="hsub">hämtar botarnas data…</div></div>
-  <button class="refresh" id="refresh" aria-label="Uppdatera"><span id="liveDot" class="ldot"></span><span id="liveTxt">…</span></button>
+<div id="toasts" aria-live="polite"></div>
+
+<header class="top">
+  <div class="brand">
+    <div class="orb"><img src="icon-192.png" alt=""></div>
+    <div class="bt">
+      <div class="bn">Lejon Bot Terminal <span class="ver">papper</span></div>
+      <div class="bs mono"><i class="gd" id="runDot"></i><span id="runTxt">startar…</span> · <span id="clock">--:--:--</span></div>
+      <div class="bp">bara papperspengar · inga riktiga pengar</div>
+    </div>
+  </div>
+  <div class="bal">
+    <div class="bv mono" id="balV">–</div>
+    <div class="bl">saldo A-3 v2 + KOL Watch · SOL · papper</div>
+    <div class="bpill mono" id="balPnl">–</div>
+  </div>
+  <div class="kpis">
+    <div class="kp"><b class="mono" id="kTrades">–</b><span>trades</span></div>
+    <div class="kp"><b class="mono g" id="kWins">–</b><span>wins</span></div>
+    <div class="kp"><b class="mono r" id="kLoss">–</b><span>losses</span></div>
+    <button class="kp live" id="refresh" aria-label="Uppdatera"><b class="mono" id="liveTxt">…</b><span id="updTxt">uppdaterar</span></button>
+  </div>
 </header>
 
 <main>
-  <section class="sum" id="sum"></section>
+  <section class="flow">
+    <div class="fh mono"><span>agenter</span><span id="flowN"></span></div>
+    <div class="chips" id="chips"></div>
+    <div class="fstat mono" id="flowStat"></div>
+  </section>
 
-  <div class="sec"><h2>Aktiva botar</h2><span id="nact"></span></div>
-  <div id="active" class="list"><div class="empty">Laddar…</div></div>
+  <section class="panel stage">
+    <div class="sh mono"><span id="stageLbl">skannar</span><span class="dim" id="stageSub"></span></div>
+    <div class="stagein">
+      <div class="node rug" id="nodeRug"></div>
+      <div class="chart" id="chart"></div>
+      <div class="node exe" id="nodeExe"></div>
+    </div>
+    <div class="minis" id="minis"></div>
+  </section>
+
+  <section class="panel focus" id="focus"></section>
+
+  <div class="agents" id="agents"></div>
+
+  <section class="panel logp">
+    <div class="lh mono"><span><i class="gd"></i>LOGG · riktiga händelser</span><span class="dim" id="logN"></span></div>
+    <div class="logb" id="logLines"><div class="lr"><span class="mono dim">läser loggen…</span></div></div>
+    <div class="lf mono"><span id="logUpd">senast uppdaterad –</span><span id="logNext"></span></div>
+  </section>
 
   <div class="sec"><h2>Pausade botar</h2><span>2</span></div>
-  <div id="paused" class="list"></div>
-
-  <div class="sec"><h2>Senaste stängda affärer</h2><span id="ntr"></span></div>
-  <section class="card trades" id="trades"></section>
+  <div class="paused" id="paused"></div>
 
   <footer class="foot">
     Papperspengar – inga riktiga pengar. Ingen plånbok, inga nycklar, inga köp- eller säljknappar. Endast information, ingen finansiell rådgivning.
-    <div id="fupd"></div>
+    <div class="mono" id="fupd"></div>
   </footer>
 </main>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
