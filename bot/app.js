@@ -94,6 +94,7 @@ function render() {
   $('runDot').className = 'gd' + (nOn ? '' : ' off');
   const bal = (a3.eq0 || 0) + (a3.real || 0) + (a3.unreal || 0) + (kol.equity != null ? kol.equity : (kol.eq0 || 0) + (kol.real || 0));
   countUp('balV', bal, 3);
+  { const b0 = (a3.eq0 || 0) + (kol.eq0 || 0); $('balV').classList.toggle('neg', b0 > 0 && bal < b0); }
   const pnl = (a3.real || 0) + (kol.real || 0);
   $('balPnl').innerHTML = '<span class="' + cls(pnl) + '">' + sgn(pnl, 4) + ' SOL</span> realiserat · Predict <span class="' + cls(pp.real) + '">' + sgn(pp.real, 2) + ' USDC</span>';
   const trades = (a3.closed || 0) + (kol.closed || 0) + (pp.closed || 0);
@@ -103,6 +104,7 @@ function render() {
   $('updTxt').textContent = isNaN(genT) ? '' : 'data ' + hms(genT).slice(0, 5);
 
   renderChips(d, sts);
+  try { renderWheel(d, sts); } catch (e) { console.error(e); }
   renderStage(d);
   renderAgents(d, sts, pm);
   renderFocus(d);
@@ -139,7 +141,7 @@ function curveSVG(pts, color) {
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + C.kl + '"/><stop offset=".5" stop-color="' + C.a3 + '"/><stop offset="1" stop-color="' + color + '"/></linearGradient><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C.a3 + '" stop-opacity=".35"/><stop offset="1" stop-color="' + C.a3 + '" stop-opacity="0"/></linearGradient></defs>' +
     '<path d="' + path + ' L' + last[0].toFixed(1) + ' ' + H + ' L' + xy[0][0].toFixed(1) + ' ' + H + ' Z" fill="url(#cf)"/>' +
     '<path class="cl" pathLength="1" d="' + path + '" stroke="url(#cg)"/><circle class="cdot" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="3.5" fill="' + color + '"/></svg>' +
-    '<div class="cax mono"><span>' + esc(pts[0][0]) + '</span><span>' + num(mn, 2) + '–' + num(mx, 2) + ' SOL</span><span>' + esc(pts[pts.length - 1][0]) + '</span></div>';
+    '<div class="wm mono" style="--wc:' + (pts[pts.length - 1][1] >= pts[0][1] ? C.g : C.r) + '">×' + num(pts[0][1] ? pts[pts.length - 1][1] / pts[0][1] : null, 2) + '</div><div class="cax mono"><span>' + esc(pts[0][0]) + '</span><span>' + num(mn, 2) + '–' + num(mx, 2) + ' SOL</span><span>' + esc(pts[pts.length - 1][0]) + '</span></div>';
 }
 function renderStage(d) {
   const B = d.base || {}, a3 = B.a3 || {}, tot = d.a3tot || {}, fw = d.fw || {};
@@ -150,6 +152,7 @@ function renderStage(d) {
   $('nodeExe').innerHTML = '<div class="ring' + (isOn(sf) ? ' live' : '') + '" style="--bc:' + C.fw + '"><span>⚡</span></div><b style="color:' + C.fw + '">FASTWATCH</b><small>bevakar ' + int(len(fw.open) || 0) + ' öppna</small>';
   $('chart').innerHTML = curveSVG(a3.curve, C.teal);
   const kl = B.klan || {}, kol = B.kol || {}, pp = B.pp || {};
+  renderPbars(d);
   const lastRun = (d.runs || [])[(d.runs || []).length - 1];
   const dec = d.dec || []; const cnt = {}; dec.forEach(x => { cnt[x.k] = (cnt[x.k] || 0) + 1; });
   const M = [
@@ -254,6 +257,7 @@ setInterval(() => {
   if (document.hidden || REDUCED) return;
   const chips = document.querySelectorAll('#chips .chip'); if (!chips.length) return;
   chips.forEach(c => c.classList.remove('hot')); chipI = (chipI + 1) % chips.length; chips[chipI].classList.add('hot');
+  document.querySelectorAll('#orbit .nd').forEach(n => n.classList.toggle('hot', +n.dataset.i === chipI));
 }, 1800);
 
 /* popup vid ny stängd affär jämfört med förra hämtningen */
@@ -271,11 +275,12 @@ function showToast(t) {
   el.className = 'toast ' + (t.pnl > 0 ? 'win' : 'loss'); el.style.setProperty('--bc', c);
   el.innerHTML = '<div class="tic">' + robot(c, 24) + '</div><div class="tt"><b>' + esc(t.bot) + ' stängde $' + esc(t.sym) + '</b><span>' + esc(t.exL || '') + (t.why ? ' · ' + esc(t.why) : '') + ' · papper</span></div><div class="tp mono ' + cls(t.pnl) + '">' + sgn(t.pnl, t.unit === 'USDC' ? 2 : 4) + ' ' + esc(t.unit || '') + '</div>';
   box.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
+  if (t.pnl > 0) confetti();
   setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 500); }, 4000);
 }
 
 $('refresh').onclick = () => refresh(true);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (Date.now() - S.at > 30000) refresh(); clockTick(); } });
+document.addEventListener('visibilitychange', () => { document.body.classList.toggle('hid', document.hidden); if (!document.hidden) { if (Date.now() - S.at > 30000) refresh(); clockTick(); } });
 setInterval(() => refresh(), POLL_MS);
 
 /* ---------- v12: pekskärm – loggen går att skrolla och trycka på, kort går att fälla ut ---------- */
@@ -405,6 +410,73 @@ function applyFocus() {
   if (!x) { x = document.createElement('div'); x.className = 'extra'; f.appendChild(x); }
   const tr = ((S.d && S.d.trades) || []).slice().sort((a, b) => Date.parse(b.ex) - Date.parse(a.ex)).slice(0, 12);
   x.innerHTML = '<div class="xh mono">senaste 12 stängda · papper</div>' + tr.map(t => '<div class="xl mono"><span style="color:' + (BOTC[t.bot] || '#c7d2e0') + '">' + esc(t.bot) + '</span><span>$' + esc(t.sym) + ' <span class="dim">' + esc(t.exL || '') + '</span></span><b class="' + cls(t.pnl) + '">' + sgn(t.pnl, t.unit === 'USDC' ? 2 : 4) + ' ' + esc(t.unit || '') + '</b></div>').join('') + '<div class="xtip mono">tryck igen för att fälla ihop</div>';
+}
+
+/* ---------- v13: Astra-stil – hjul med botar, beslut, radar, staplar ---------- */
+const NODES = [
+  { i: 0, ini: 'A3', name: 'A-3 v2', c: C.a3 }, { i: 1, ini: 'FW', name: 'fastwatch', c: C.fw }, { i: 2, ini: 'KO', name: 'KOL Watch', c: C.kol },
+  { i: 3, ini: 'KL', name: 'Klan-bot', c: C.kl }, { i: 4, ini: 'PR', name: 'Predict', c: C.pp },
+  { i: 5, ini: 'BX', name: 'Blixt · pausad', c: '#8a86a0', off: 1 }, { i: 6, ini: 'SN', name: 'Sniper · pausad', c: '#8a86a0', off: 1 },
+];
+let orbitBuilt = false;
+function buildOrbit() {
+  const n = NODES.length;
+  $('orbit').innerHTML = NODES.map((o, k) => '<div class="nd' + (o.off ? ' off' : '') + '" data-i="' + o.i + '" style="--a:' + (k * 360 / n - 90) + 'deg;--r:73px;--bc:' + o.c + '"><div class="oi"><div class="oj"><div class="ob">' + o.ini + '</div><span class="olb">' + esc(o.name) + '</span></div></div></div>').join('');
+  orbitBuilt = true;
+}
+const VERD = { 'KÖP': ['KÖP', 'buy'], NEKAT: ['NEKAT', 'deny'], HOPPA: ['HOPPA', 'skip'], STOPP: ['STOPP', 'stop'], 'GODKÄND': ['OK', 'ok'] };
+function renderWheel(d, sts) {
+  if (!orbitBuilt) buildOrbit();
+  document.querySelectorAll('#orbit .nd').forEach(n => { const i = +n.dataset.i; if (i < 5) n.classList.toggle('live', isOn(sts[i])); });
+  const tot = d.a3tot || {}; const lastRun = (d.runs || [])[(d.runs || []).length - 1];
+  // a3tot saknas ibland i bots.json: då summeras senaste körningarna (riktiga rader) och det står vad som visas
+  const rs = d.runs || []; const fb = !d.a3tot && rs.length; const sm = k => rs.reduce((s, r) => s + (+r[k] || 0), 0);
+  const S4 = fb ? [['kandidater', int(sm(1)), C.kl], ['gallrade', '–', C.pink], ['stoppade', int(sm(4)), C.kol], ['köpsignaler', int(sm(6)), C.lime]]
+    : [['kandidater', int(tot.candidates), C.kl], ['gallrade', int(tot.gated), C.pink], ['stoppade', int(tot.kill), C.kol], ['köpsignaler', int(tot.buys), C.lime]];
+  $('wstats').innerHTML = S4.map(s => '<div class="ws" style="--bc:' + s[2] + '"><b>' + s[1] + '</b><span>' + s[0] + '</span></div>').join('');
+  $('wcSpin').textContent = isOn(sts[0]) ? 'SKANNAR' + (lastRun ? ' · ' + int(lastRun[1]) + ' nu' : '') : 'VILAR';
+  verdictShow();
+  const fw = d.fw || {}; const nOpen = len(fw.open) || 0; const fk = Object.keys(fw.last || {});
+  $('radN').textContent = int(nOpen);
+  $('posTxt').textContent = nOpen + ' öppna';
+  $('posSub').textContent = fk.length ? 'senast stängd ' + num(fw.last[fk[0]], 2) + '×' : 'fastwatch vaktar';
+  const B = d.base || {}; const a3 = B.a3 || {}, kol = B.kol || {}, pp = B.pp || {};
+  const cl = (a3.closed || 0) + (kol.closed || 0) + (pp.closed || 0), wn = (a3.wins || 0) + (kol.wins || 0) + (pp.wins || 0);
+  const sol = (d.trades || []).filter(t => t.unit !== 'USDC' && t.pnl != null);
+  const best = sol.length ? sol.reduce((m, t) => t.pnl > m.pnl ? t : m) : null, worst = sol.length ? sol.reduce((m, t) => t.pnl < m.pnl ? t : m) : null;
+  const mx = Math.max(Math.abs(best ? best.pnl : 0), Math.abs(worst ? worst.pnl : 0)) || 1;
+  const bar = (k, v, w, c) => '<div class="wb" style="--bc:' + c + '"><span>' + k + '</span><div class="bar"><i style="--w:' + (w == null ? 0 : Math.max(2, Math.min(100, w))) + '%"></i></div><b>' + v + '</b></div>';
+  $('wbars').innerHTML = bar('träffar', cl ? num(wn / cl * 100, 0) + ' %' : '–', cl ? wn / cl * 100 : null, C.g) +
+    bar('bästa', best ? sgn(best.pnl, 3) : '–', best ? Math.abs(best.pnl) / mx * 100 : null, C.lime) +
+    bar('sämsta', worst ? sgn(worst.pnl, 3) : '–', worst ? Math.abs(worst.pnl) / mx * 100 : null, C.r) +
+    '<div class="vsym dim" style="font-size:7.5px;font-weight:400;margin:0">träffar = alla botar · bästa/sämsta = SOL, senaste ' + sol.length + ' affärer' + (fb ? ' · vänstra siffrorna = summa av senaste ' + rs.length + ' A-3-körningar' : '') + '</div>';
+}
+let vIdx = 0;
+function verdictShow(flip) {
+  const d = S.d; const dec = ((d && d.dec) || []).slice(-8); const v = $('verdict');
+  if (!dec.length) { v.textContent = '–'; $('vsym').textContent = ''; $('vwhy').textContent = ''; return; }
+  const x = dec[(dec.length - 1 - (vIdx % dec.length))]; const m = VERD[x.k] || [String(x.k).toUpperCase(), 'skip'];
+  v.textContent = m[0]; $('vsym').textContent = '$' + (x.sym || '–'); $('vwhy').textContent = (x.t || '') + (x.why ? ' · ' + x.why : '');
+  [$('wheel'), document.querySelector('.wright')].forEach(el => { el.className = el.className.replace(/\bv-\w+/g, '').trim() + ' v-' + m[1]; });
+  if (flip && !REDUCED) { v.classList.remove('flip'); void v.offsetWidth; v.classList.add('flip'); }
+}
+setInterval(() => { if (document.hidden || !S.d) return; vIdx++; verdictShow(true); }, 3200);
+
+function renderPbars(d) {
+  const tr = (d.trades || []).slice().sort((a, b) => Date.parse(a.ex) - Date.parse(b.ex)).filter(t => t.unit !== 'USDC' && t.pnl != null).slice(-28);
+  if (!tr.length) { $('pbars').innerHTML = ''; return; }
+  const mx = Math.max(...tr.map(t => Math.abs(t.pnl))) || 1;
+  $('pbars').innerHTML = tr.map((t, i) => '<i class="' + (t.pnl >= 0 ? 'w' : 'l') + '" style="--i:' + i + ';height:' + Math.max(8, Math.abs(t.pnl) / mx * 100) + '%" title="' + esc(t.sym) + '"></i>').join('') + '<span class="lb mono">PnL/affär · SOL</span>';
+}
+function confetti() {
+  if (REDUCED || document.hidden) return;
+  const cols = [C.pp, C.fw, C.kol, C.lime, C.teal, C.kl, C.a3];
+  for (let i = 0; i < 26; i++) {
+    const e = document.createElement('i'); e.className = 'cf';
+    const a = Math.random() * Math.PI * 2, s = 90 + Math.random() * 150;
+    e.style.cssText = 'left:' + (innerWidth / 2) + 'px;top:90px;background:' + cols[i % cols.length] + ';--dx:' + Math.cos(a) * s + 'px;--dy:' + (Math.sin(a) * s + 120) + 'px;--rot:' + (Math.random() * 720 - 360) + 'deg';
+    document.body.appendChild(e); setTimeout(() => e.remove(), 1700);
+  }
 }
 
 initTouch();

@@ -17,37 +17,64 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="app.css?v=12">
+<link rel="stylesheet" href="app.css?v=13">
 <style>html,body{background:#04060a;color:#e6edf6}</style>
 </head>
 <body>
 <div id="toasts" aria-live="polite"></div>
 
+<div class="bgfx" aria-hidden="true"><i class="rays"></i><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
 <header class="top">
-  <div class="brand">
-    <div class="orb"><img src="icon-192.png" alt=""></div>
-    <div class="bt">
-      <div class="bn">Lejon Bot Terminal <span class="ver">papper</span></div>
-      <div class="bs mono"><i class="gd" id="runDot"></i><span id="runTxt">startar…</span> · <span id="clock">--:--:--</span></div>
-      <div class="bp">bara papperspengar · inga riktiga pengar</div>
+  <div class="ttl"><span class="t1">Lejon Bot</span><span class="t2">Terminal</span></div>
+  <div class="tsub mono">5 botar · riktiga data · bara papper</div>
+  <section class="hero">
+    <div class="brand">
+      <div class="orb"><img src="icon-192.png" alt=""></div>
+      <div class="bt">
+        <div class="bn">Lejon Bot <span class="ver">papper</span></div>
+        <div class="bs mono"><i class="gd" id="runDot"></i><span id="runTxt">startar…</span></div>
+        <div class="bp mono" id="clock">--:--:--</div>
+      </div>
     </div>
-  </div>
-  <div class="bal">
-    <div class="bv mono" id="balV">–</div>
-    <div class="bl">saldo A-3 v2 + KOL Watch · SOL · papper</div>
-    <div class="bpill mono" id="balPnl">–</div>
-  </div>
-  <div class="kpis">
-    <div class="kp"><b class="mono" id="kTrades">–</b><span>trades</span></div>
-    <div class="kp"><b class="mono g" id="kWins">–</b><span>wins</span></div>
-    <div class="kp"><b class="mono r" id="kLoss">–</b><span>losses</span></div>
-    <button class="kp live" id="refresh" aria-label="Uppdatera"><b class="mono" id="liveTxt">…</b><span id="updTxt">uppdaterar</span></button>
-  </div>
+    <div class="bal">
+      <div class="bv mono" id="balV">–</div>
+      <div class="bl">saldo A-3 v2 + KOL Watch · SOL · papper</div>
+      <div class="bpill mono" id="balPnl">–</div>
+    </div>
+    <div class="kpis">
+      <div class="kp"><b class="mono" id="kTrades">–</b><span>trades</span></div>
+      <div class="kp"><b class="mono g" id="kWins">–</b><span>wins</span></div>
+      <div class="kp"><b class="mono r" id="kLoss">–</b><span>losses</span></div>
+      <button class="kp live" id="refresh" aria-label="Uppdatera"><b class="mono" id="liveTxt">…</b><span id="updTxt">uppdaterar</span></button>
+    </div>
+  </section>
 </header>
 
 <main>
+  <section class="panel wheelcard" id="wheelcard">
+    <div class="wc-top mono"><span><i class="gd"></i>AGENTER</span><span class="spinning" id="wcSpin">SKANNAR</span></div>
+    <div class="wc-main">
+      <div class="wstats mono" id="wstats"></div>
+      <div class="wheel" id="wheel" aria-label="Botarna som kretsar runt Lejon Bot">
+        <i class="wdots"></i><i class="wr1"></i><i class="wr2"></i><i class="wr3"></i>
+        <div class="orbit" id="orbit"></div>
+        <div class="wcore" id="wcore"><img src="icon-192.png" alt=""></div>
+      </div>
+      <div class="wright">
+        <div class="vlbl mono">A-3 BESLUT</div>
+        <div class="verdict" id="verdict">–</div>
+        <div class="vsym mono" id="vsym"></div>
+        <div class="vwhy mono" id="vwhy"></div>
+      </div>
+    </div>
+    <div class="wc-sub">
+      <div class="posbox"><div class="radar"><i></i><b id="radN">–</b></div><div class="pbt mono"><span>BEVAKAR</span><b id="posTxt">–</b><small id="posSub"></small></div></div>
+      <div class="wbars mono" id="wbars"></div>
+    </div>
+  </section>
+
   <section class="flow">
-    <div class="fh mono"><span>agenter</span><span id="flowN"></span></div>
+    <div class="fh mono"><span>botar</span><span id="flowN"></span></div>
     <div class="chips" id="chips"></div>
     <div class="fstat mono" id="flowStat"></div>
   </section>
@@ -59,6 +86,7 @@
       <div class="chart" id="chart"></div>
       <div class="node exe" id="nodeExe"></div>
     </div>
+    <div class="pbars" id="pbars"></div>
     <div class="minis" id="minis"></div>
   </section>
 
@@ -67,7 +95,7 @@
   <div class="agents" id="agents"></div>
 
   <section class="panel logp" id="logPanel">
-    <div class="lh mono" id="logHead" role="button" tabindex="0" aria-label="Visa större logg"><span><i class="gd"></i>LOGG · riktiga händelser</span><span class="lhr"><span class="dim" id="logN"></span><button class="loglive mono" id="logLive" hidden>▶ live</button><span class="lx2" id="logExpand">⤢ större</span></span></div>
+    <div class="lh mono" id="logHead" role="button" tabindex="0" aria-label="Visa större logg"><span><i class="gd"></i>$ tail -f lejon-bot.log</span><span class="lhr"><span class="dim" id="logN"></span><button class="loglive mono" id="logLive" hidden>▶ live</button><span class="lx2" id="logExpand">⤢ större</span></span></div>
     <div class="logb" id="logLines"><div class="lr"><span class="mono dim">läser loggen…</span></div></div>
     <div class="lf mono"><span id="logUpd">senast uppdaterad –</span><span id="logNext"></span></div>
   </section>
@@ -80,6 +108,6 @@
     <div class="mono" id="fupd"></div>
   </footer>
 </main>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
