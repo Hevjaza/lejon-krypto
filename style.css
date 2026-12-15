@@ -391,3 +391,30 @@ body.mc-slow .nline-fresh{animation-duration:2.8s}
 body.bt-neon{background:#04060a}
 body.bt-neon .tabbar{background:rgba(4,6,10,.94);border-top:1px solid rgba(29,255,142,.3)}
 body.bt-neon .tabbar button.on{color:#1dff8e;text-shadow:0 0 8px rgba(29,255,142,.5)}
+
+/* 🌑 Mörkt neonläge för hela appen (samma svarta neon som Botar-panelen) – 2026-12-15 */
+:root{--bg:#04060a;--card:#080c12;--card2:#0c121b;--line:#1a2433;color-scheme:dark}
+html{color-scheme:dark;background:#04060a}
+body{background:#04060a}
+.top{background:rgba(4,6,10,.88)}
+.tabbar{background:rgba(4,6,10,.94)}
+.sheet{background:#070b11}
+.mdex{background:#04060a}
+.ag-host{background:#06090e}
+input,textarea,select{color-scheme:dark}
+input,textarea,select{background-color:var(--card2);color:var(--txt)}
+.card{box-shadow:0 0 0 1px rgba(29,255,142,.03),0 6px 22px rgba(0,0,0,.35)}
+h2{text-shadow:0 0 14px rgba(34,211,238,.18)}
+
+/* 🤖 kort på Översikt + felruta i Botar */
+.bthome{cursor:pointer;border-color:rgba(29,255,142,.35);background:linear-gradient(180deg,#07110c,#060a0f)}
+.bthome h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bth-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bth-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:#060a10;color:var(--txt)}
+.bth-chip i{width:8px;height:8px;border-radius:50%;background:#5d6a7c}
+.bth-chip.on{border-color:rgba(29,255,142,.45);color:#b9ffd9}
+.bth-chip.on i{background:#1dff8e;box-shadow:0 0 8px #1dff8e}
+.bth-chip.off{border-color:rgba(255,59,92,.5);color:#ffb3c0}
+.bth-chip.off i{background:#ff3b5c;box-shadow:0 0 8px #ff3b5c}
+.bt-err{border:1px solid rgba(255,59,92,.55);background:rgba(255,59,92,.1);color:#ffd3da;border-radius:14px;padding:11px 13px;font-size:13.5px;margin-bottom:12px}
+.bt-err b{display:block;color:#ff6b81;margin-bottom:3px}

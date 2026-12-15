@@ -562,7 +562,7 @@ function mMotionSync() {
   document.body.classList.toggle('mc-paused', !on && document.body.classList.contains('mc-neon'));
   try {
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', document.body.classList.contains('mc-neon') ? '#0b0b0b' : '#0b0f18');
+    if (meta) meta.setAttribute('content', document.body.classList.contains('mc-neon') ? '#0b0b0b' : '#04060a');
   } catch (e) { /* ignorera */ }
   document.querySelectorAll('#mc-swarm-svg').forEach(svg => { try { on ? svg.unpauseAnimations() : svg.pauseAnimations(); } catch (e) { /* ignorera */ } });
 }

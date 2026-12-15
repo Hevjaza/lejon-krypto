@@ -113,7 +113,7 @@ function agMount() {
       const el = AG.wrap.querySelector('.ag-chart');
       AG.chart = LW.createChart(el, {
         autoSize: true,
-        layout: { background: { type: 'solid', color: '#0e1420' }, textColor: '#8b96aa', fontSize: 11, fontFamily: 'IBM Plex Mono, ui-monospace, monospace' },
+        layout: { background: { type: 'solid', color: '#06090e' }, textColor: '#8b96aa', fontSize: 11, fontFamily: 'IBM Plex Mono, ui-monospace, monospace' },
         grid: { vertLines: { color: 'rgba(38,48,66,.45)' }, horzLines: { color: 'rgba(38,48,66,.45)' } },
         rightPriceScale: { borderColor: '#263042', scaleMargins: { top: 0.06, bottom: 0.06 } },
         timeScale: { borderColor: '#263042', timeVisible: true, secondsVisible: false, rightOffset: 26, barSpacing: 6 },

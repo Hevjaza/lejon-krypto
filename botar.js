@@ -5,7 +5,7 @@
 'use strict';
 const BT_URLS = ['https://raw.githubusercontent.com/Hevjaza/lejon-krypto/bots-data/bots.json'];
 const BT_CSS = "\n:host{display:block;--bg:#04060a;--pn:#080c12;--hd:#0c121b;--ln:#18212e;--tx:#c7d2e0;--dim:#5d6a7c;--g:#1dff8e;--r:#ff3b5c;--y:#ffd23f;--o:#ff8a1f;--c:#22d3ee;--b:#3b82f6;--p:#a855f7}\n*{box-sizing:border-box;margin:0;padding:0}\n:host{background:var(--bg);color:var(--tx);font:11px/1.35 ui-monospace,\"SF Mono\",SFMono-Regular,Menlo,Consolas,\"Liberation Mono\",monospace;-webkit-text-size-adjust:100%}\n.bt{padding:6px 0}\nsvg{display:block;width:100%;height:auto;overflow:visible}\n.top{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:stretch;border:1px solid var(--ln);background:linear-gradient(180deg,#0b111a,#06090e);padding:6px 8px}\n.brand{display:flex;gap:8px;align-items:center;min-width:0}\n.logo{width:34px;height:34px;flex:none}\n.brand h1{font-size:15px;letter-spacing:2px;color:#fff;white-space:nowrap}\n.brand h1 span{color:var(--dim);font-weight:400}\n.brand small{display:block;color:var(--dim);font-size:9px;letter-spacing:1px}\n.fake{display:inline-block;margin-top:3px;background:var(--y);color:#000;font-weight:700;font-size:9px;padding:1px 5px;letter-spacing:1px}\n.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--ln);border:1px solid var(--ln)}\n.kpi{background:#070b11;padding:4px 6px;min-width:0}\n.kpi b{display:block;font-size:16px;color:#fff;letter-spacing:.5px;white-space:nowrap}\n.kpi i{font-style:normal;color:var(--dim);font-size:9px;letter-spacing:1px}\n.kpi svg{height:16px;margin-top:2px}\n.clock{display:flex;align-items:center;gap:8px;font-size:26px;color:#fff;letter-spacing:2px;padding:0 4px}\n.clock svg{width:30px;height:30px}\n.clock small{display:block;font-size:9px;color:var(--dim);letter-spacing:1px}\n.ticker{overflow:hidden;border:1px solid var(--ln);border-top:0;background:#05080d;height:20px;position:relative}\n.ticker .in{display:flex;gap:6px;white-space:nowrap;position:absolute;left:0;top:2px;animation:tk 40s linear infinite}\n@keyframes tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}\n.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--ln);padding:1px 6px;font-size:9px;letter-spacing:.5px;color:var(--tx);background:#0a0f16}\n.chip.g{border-color:#0f5c36;color:var(--g)}.chip.r{border-color:#6b1a28;color:var(--r)}.chip.y{border-color:#6b5a14;color:var(--y)}.chip.c{border-color:#115566;color:var(--c)}.chip.p{border-color:#4b2a73;color:var(--p)}\n.dot{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor;animation:pl 1.4s ease-in-out infinite}\n@keyframes pl{50%{opacity:.25}}\n.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}\n.col{display:flex;flex-direction:column;gap:6px;min-width:0}\n.pn{border:1px solid var(--ln);background:var(--pn);min-width:0}\n.pn header{display:flex;align-items:center;gap:10px;background:var(--hd);border-bottom:1px solid var(--ln);padding:4px 6px;height:22px;overflow:hidden}\n.pn header b{color:#fff;letter-spacing:1.5px;font-size:10px;white-space:nowrap}\n.pn header b::before{content:\"\";display:inline-block;width:6px;height:6px;background:var(--y);margin-right:6px;vertical-align:1px}\n.tabs{display:flex;gap:10px;flex:1;overflow:hidden;white-space:nowrap}\n.tabs span{color:#3c4757;font-size:9px;letter-spacing:1px}\n.tabs span.on{color:var(--dim)}\n.live{display:inline-flex;align-items:center;gap:4px;background:var(--y);color:#000;font:700 9px/1 inherit;padding:2px 5px;font-style:normal;letter-spacing:1px}\n.live i{width:5px;height:5px;border-radius:50%;background:#000;animation:pl 1s infinite}\n.live.off{background:#2a3240;color:var(--dim)}\n.pb{padding:6px}\n.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}\n.row3{display:grid;grid-template-columns:1.25fr .9fr .6fr;gap:6px;align-items:center}\n.sub{color:var(--dim);font-size:9px;letter-spacing:1px;text-transform:uppercase;margin:2px 0 3px}\ntable{width:100%;border-collapse:collapse;font-size:10px}\nth{color:var(--dim);font-weight:400;text-align:left;font-size:9px;letter-spacing:1px;border-bottom:1px solid var(--ln);padding:2px 3px}\ntd{padding:2px 3px;border-bottom:1px solid #0f1620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}\ntd.n,th.n{text-align:right}\n.gt{color:var(--g)}.rt{color:var(--r)}.yt{color:var(--y)}.dt{color:var(--dim)}.ct{color:var(--c)}.pt{color:var(--p)}.ot{color:var(--o)}\n.badge{display:inline-block;min-width:34px;text-align:center;font-size:9px;font-weight:700;padding:1px 4px;color:#000}\n.st{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;padding:2px 0;border-bottom:1px solid #0f1620}\n.feed{height:252px;overflow:hidden;position:relative;mask-image:linear-gradient(180deg,#000 85%,transparent)}\n.feed .in{animation:fd 50s linear infinite}\n@keyframes fd{from{transform:translateY(0)}to{transform:translateY(-50%)}}\n.ev{display:grid;grid-template-columns:52px 38px 1fr 46px;gap:5px;align-items:center;padding:3px 0;border-bottom:1px solid #0f1620;font-size:10px}\n.ev .tg{font-size:8px;font-weight:700;color:#000;padding:1px 3px;text-align:center;overflow:hidden}\n.ev .mb{height:4px;background:#111a25;position:relative}.ev .mb i{position:absolute;left:0;top:0;bottom:0}\n.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}\n.step{border:1px solid var(--ln);background:#060a10;padding:6px 4px;text-align:center;position:relative}\n.step.on{border-color:var(--y);box-shadow:0 0 12px rgba(255,210,63,.25) inset}\n.step svg{width:30px;height:30px;margin:0 auto 4px}\n.step b{display:block;color:#fff;font-size:10px;letter-spacing:1px}\n.step i{display:block;font-style:normal;color:var(--dim);font-size:9px;margin-top:2px}\n.step em{display:block;font-style:normal;font-size:13px;color:var(--g);margin-top:2px}\n.prog{height:3px;background:linear-gradient(90deg,var(--r),var(--o),var(--y),var(--g),var(--c),var(--b),var(--p));margin-bottom:6px;opacity:.8}\n.big{font-size:34px;color:var(--g);letter-spacing:1px;text-shadow:0 0 14px rgba(29,255,142,.45);line-height:1}\n.na{color:var(--dim);font-style:italic}\n.wheel{filter:drop-shadow(0 0 6px rgba(168,85,247,.5));animation:gl 3s ease-in-out infinite}\n@keyframes gl{50%{filter:drop-shadow(0 0 16px rgba(34,211,238,.7))}}\n.spin{transform-origin:150px 150px;animation:sp 30s linear infinite}\n@keyframes sp{to{transform:rotate(360deg)}}\n.flow{stroke-dasharray:4 6;animation:fl 1.2s linear infinite}\n@keyframes fl{to{stroke-dashoffset:-20}}\n.spark polyline{stroke-dasharray:600;stroke-dashoffset:600;animation:dr 2.2s ease-out forwards}\n@keyframes dr{to{stroke-dashoffset:0}}\n.scan{animation:sc 3s linear infinite}\n@keyframes sc{from{transform:translateX(0)}to{transform:translateX(100%)}}\n.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:9px;color:var(--dim);margin-top:3px}\n.legend span::before{content:\"\";display:inline-block;width:8px;height:8px;background:var(--cl);margin-right:4px;vertical-align:-1px}\nfooter{color:var(--dim);font-size:9px;text-align:center;padding:10px 0 20px;letter-spacing:1px}\n .grid{grid-template-columns:1fr}\n .top{grid-template-columns:1fr auto}\n .kpis{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(3,1fr)}\n .clock{font-size:20px}\n .top{grid-template-columns:1fr}\n .clock{grid-row:2;justify-content:space-between;border-top:1px solid var(--ln);padding-top:4px}\n .kpis{grid-row:3}\n .ring text{font-size:15px}\n .brand h1{font-size:12px;letter-spacing:1px}\n .row3{grid-template-columns:1fr 1fr}\n .row3>:first-child{grid-column:1/-1}\n .row2{grid-template-columns:1fr}\n .steps{grid-template-columns:repeat(3,1fr)}\n .kpi b{font-size:14px}\n td{max-width:90px}\n";
-const BT = { data: null, at: 0, err: null, busy: false, root: null, html: '', htmlKey: '' };
+const BT = { data: null, at: 0, failAt: 0, shownErr: false, err: null, busy: false, root: null, html: '', htmlKey: '' };
 
 function btBuild(D) {
 var B=D.base, T=D.trades;
@@ -224,18 +224,17 @@ async function btGet(u, ms = 15000) {
 }
 async function btLoad(force) {
   if (BT.busy) return;
-  if (!force && BT.data && Date.now() - BT.at < 120000) return;
+  if (!force && (BT.data ? Date.now() - BT.at < 120000 : BT.err && Date.now() - BT.failAt < 30000)) return;
   BT.busy = true; let changed = false;
   try {
     let d = null;
     for (const u of BT_URLS) {
       try { const x = await btGet(u + '?t=' + Math.floor(Date.now() / 60000)); if (x && x.app === 'Lejon Botar' && x.base && Array.isArray(x.trades)) { d = x; break; } } catch (e) { /* nästa */ }
     }
-    if (d) { changed = !BT.data || BT.data.generated_utc !== d.generated_utc || BT.err; BT.data = d; BT.err = null; BT.at = Date.now(); }
-    else if (!BT.data) { BT.err = 'Kunde inte hämta botarnas data just nu – försök igen om en stund.'; changed = true; }
-    else BT.at = Date.now();
+    if (d) { changed = !BT.data || BT.data.generated_utc !== d.generated_utc || !!BT.err; BT.data = d; BT.err = null; BT.shownErr = false; BT.at = Date.now(); }
+    else { BT.err = 'Kunde inte hämta botarnas data (bots.json) just nu. Kontrollera internet och tryck på ↻ uppe till höger för att försöka igen.'; BT.failAt = Date.now(); if (!BT.data) changed = !BT.shownErr; BT.shownErr = true; }
   } finally { BT.busy = false; }
-  if (S.view === 'botar') { if (changed) render(true); else btMeta(); }
+  if (S.view === 'botar' || S.view === 'oversikt') { if (changed) render(true); else btMeta(); }
 }
 function btWhen(iso) {
   const d = new Date(iso); if (isNaN(d)) return '–';
@@ -250,7 +249,7 @@ function btAgo(iso) {
 }
 function btMetaHtml() {
   const d = BT.data;
-  if (!d) return '<span class="bt-pill">LÅTSASPENGAR</span><span>' + (BT.err ? 'Ingen data just nu' : 'Hämtar botarna…') + '</span>';
+  if (!d) return '<span class="bt-pill">LÅTSASPENGAR</span><span>' + (BT.err ? 'Fel: ingen data just nu' : 'Hämtar botarna…') + '</span>';
   const old = Date.now() - new Date(d.generated_utc).getTime() > 12 * 3600e3;
   return '<span class="bt-pill">LÅTSASPENGAR</span><span>Uppdaterad ' + btWhen(d.generated_utc) + ' · ' + btAgo(d.generated_utc) + (old ? ' <b class="bt-old">· gamla siffror</b>' : '') + '</span>';
 }
@@ -259,7 +258,8 @@ function vBotar() {
   setTimeout(() => { btLoad(false); btMount(); }, 0);
   return '<h2>Botar</h2><p class="lead">Mina fyra pappersbotar – A-3 v2, KOL Watch, Klan-bot och Predict. Allt är låtsaspengar, inga riktiga order.</p>' +
     '<div class="bt-meta" id="btMeta">' + btMetaHtml() + '</div>' +
-    '<div id="btHost" class="bt-host">' + (BT.err ? '<div class="card"><div class="muted">' + esc(BT.err) + '</div></div>' : '') + '</div>' +
+    (BT.err ? '<div class="bt-err" role="alert"><b>⚠️ Kunde inte ladda botarna</b><div>' + esc(BT.err) + (BT.data ? ' Visar senast hämtade siffror.' : '') + '</div></div>' : '') +
+    '<div id="btHost" class="bt-host">' + (!BT.data && !BT.err ? '<div class="card"><div class="muted">Hämtar botarnas data…</div></div>' : '') + '</div>' +
     '<div class="info">🧪 <b>Låtsaspengar.</b> Botarna handlar bara på papper för att testa strategierna. Siffrorna är en ögonblicksbild från botarnas egna filer och ändras när ny data publiceras. Ingen finansiell rådgivning.</div>';
 }
 function btMount() {
@@ -287,3 +287,18 @@ document.addEventListener('click', e => { if (S.view === 'botar' && e.target.clo
 setInterval(btTick, 1000);
 setInterval(() => { if (S.view === 'botar' && document.visibilityState === 'visible') { btMeta(); if (Date.now() - BT.at > 300000) btLoad(true); } }, 30000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.view === 'botar') btLoad(false); });
+
+/* ---------- kort på Översikt: aktiva botar (läses från bots.json på grenen bots-data) ---------- */
+function btHomeCard() {
+  setTimeout(() => btLoad(false), 0);
+  const d = BT.data; let body;
+  if (!d) body = '<div class="muted small">' + (BT.err ? '⚠️ Kunde inte hämta botarnas data just nu – tryck för att öppna Botar och försöka igen.' : 'Hämtar botarna…') + '</div>';
+  else {
+    const procs = d.procs || [], run = procs.filter(p => p.run).length;
+    const bots = [['A-3 v2', 'A-3 LOOP'], ['KOL Watch', 'KOL WATCH'], ['Klan-bot', 'KLAN-BOT'], ['Predict', 'PREDICT']];
+    const chips = bots.map(b => { const p = procs.find(x => x.name === b[1]); const on = !!(p && p.run); return '<span class="bth-chip ' + (on ? 'on' : 'off') + '"><i></i>' + b[0] + ' · ' + (p ? (on ? 'igång' : 'stoppad') : 'okänd') + '</span>'; }).join('');
+    const old = Date.now() - new Date(d.generated_utc).getTime() > 12 * 3600e3;
+    body = '<div class="bth-chips">' + chips + '</div><div class="muted small" style="margin-top:8px">' + run + ' av ' + procs.length + ' processer igång · ' + (d.trades || []).length + ' affärer · uppdaterad ' + btWhen(d.generated_utc) + (old ? ' · gamla siffror' : '') + (BT.err ? ' · ⚠️ kunde inte hämta nya siffror' : '') + ' · tryck för hela panelen</div>';
+  }
+  return '<div class="card bthome" data-go="botar" role="button"><div class="row"><h3>🤖 Mina botar <span class="bt-pill">LÅTSASPENGAR</span></h3><span class="muted">›</span></div>' + body + '</div>';
+}

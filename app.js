@@ -285,6 +285,7 @@ function vOversikt() {
   const maj = ['bitcoin', 'ethereum', 'solana'].map(id => coin(id)).filter(Boolean);
   const hot = (d.hot || []).map(h => ({ k: h.kind, c: withLive(h.ref) }));
   return `<h2>Översikt</h2><p class="lead">Marknadsläget just nu, med riktiga live-kurser.</p>
+  ${typeof btHomeCard === 'function' ? btHomeCard() : ''}
   <div class="card hero">
     <div class="row"><h3>Marknadsläge just nu</h3><span class="muted">Fear &amp; Greed</span></div>
     ${f ? `<div class="fng" style="margin-top:8px"><div class="big">${f.value}</div><div><div class="lbl">${esc(f.label)}</div>
@@ -301,7 +302,7 @@ function vOversikt() {
     <div class="chips" style="margin-top:8px">${riskChip(h.c.risk)}<span class="chip">Börsvärde ${big(h.c.mcap)}</span><span class="chip">Volym ${big(h.c.vol)}</span></div>${buyBlock(h.c)}</div>`).join('')
     : '<div class="empty">Inget nytt just nu.</div>'}
   <div class="sec">Snabbval</div>
-  <div class="quick"><button class="qb" data-go="topp"><span>⭐</span>Toppval</button><button class="qb" data-go="nya"><span>🚀</span>Nya coins</button><button class="qb" data-go="lang"><span>📈</span>Långsiktigt</button><button class="qb" data-go="guide"><span>🇸🇪</span>Köpguide Sverige</button></div>
+  <div class="quick"><button class="qb" data-go="botar"><span>🤖</span>Botar</button><button class="qb" data-go="topp"><span>⭐</span>Toppval</button><button class="qb" data-go="nya"><span>🚀</span>Nya coins</button><button class="qb" data-go="lang"><span>📈</span>Långsiktigt</button><button class="qb" data-go="guide"><span>🇸🇪</span>Köpguide Sverige</button></div>
   <div class="sec">Min portfölj</div>${portCard(true)}`;
 }
 
@@ -506,7 +507,20 @@ document.addEventListener('visibilitychange', () => {
 });
 setInterval(() => { if (document.visibilityState === 'visible' && S.data) $('#upd').textContent = S.liveAt ? `Live-kurser ${ago(S.liveAt)}` : `Uppdaterat ${when(S.data.updated, true)}`; }, 30000);
 
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => {
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { // ny version tog över -> ladda om en gång så att nya flikar/utseende syns
+    if (!hadController || reloaded) return; reloaded = true;
+    try { if (sessionStorage.getItem('lk_sw_reload') === '1') return; sessionStorage.setItem('lk_sw_reload', '1'); } catch (e) { /* ignorera */ }
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    const check = () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); };
+    document.addEventListener('visibilitychange', check);
+    setInterval(check, 15 * 60000);
+  }).catch(() => {});
+});
 loadData().then(() => fetchLive(false));
 loadRadar();
 setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - S.radarAt > 300000) loadRadar(); }, 60000);
