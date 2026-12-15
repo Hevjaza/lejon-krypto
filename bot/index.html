@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="app.css?v=11">
+<link rel="stylesheet" href="app.css?v=12">
 <style>html,body{background:#04060a;color:#e6edf6}</style>
 </head>
 <body>
@@ -66,8 +66,8 @@
 
   <div class="agents" id="agents"></div>
 
-  <section class="panel logp">
-    <div class="lh mono"><span><i class="gd"></i>LOGG · riktiga händelser</span><span class="dim" id="logN"></span></div>
+  <section class="panel logp" id="logPanel">
+    <div class="lh mono" id="logHead" role="button" tabindex="0" aria-label="Visa större logg"><span><i class="gd"></i>LOGG · riktiga händelser</span><span class="lhr"><span class="dim" id="logN"></span><button class="loglive mono" id="logLive" hidden>▶ live</button><span class="lx2" id="logExpand">⤢ större</span></span></div>
     <div class="logb" id="logLines"><div class="lr"><span class="mono dim">läser loggen…</span></div></div>
     <div class="lf mono"><span id="logUpd">senast uppdaterad –</span><span id="logNext"></span></div>
   </section>
@@ -80,6 +80,6 @@
     <div class="mono" id="fupd"></div>
   </footer>
 </main>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

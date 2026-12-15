@@ -107,6 +107,7 @@ function render() {
   renderAgents(d, sts, pm);
   renderFocus(d);
   renderPaused();
+  try { applyCards(); applyFocus(); } catch (e) { console.error(e); }
   logUpdate(d);
   $('fupd').textContent = 'Data exporterad ' + (isNaN(genT) ? (d.gen || '') : dm(genT)) + ' · hämtad ' + hms(S.at) + ' (Stockholm)';
 }
@@ -175,7 +176,7 @@ function renderFocus(d) {
     '<div class="fr"><div class="fp mono ' + cls(t.pnl) + '">' + sgn(t.pnl, u) + ' <small>' + esc(t.unit || '') + '</small></div><div class="fs mono ' + (t.pnl > 0 ? 'up' : 'dn') + '">' + (t.pnl > 0 ? 'VINST' : 'FÖRLUST') + ' · papper</div></div>';
   $('focus').classList.remove('swap'); void $('focus').offsetWidth; if (!REDUCED) $('focus').classList.add('swap');
 }
-setInterval(() => { if (!document.hidden && S.d) { S.focus++; renderFocus(S.d); } }, 6000);
+setInterval(() => { if (!document.hidden && S.d && !OPEN.focus) { S.focus++; renderFocus(S.d); } }, 6000);
 
 /* agentkort */
 function renderAgents(d, sts, pm) {
@@ -207,9 +208,9 @@ const LOG = { lines: [], i: 0, timer: null, shown: [], started: false };
 function buildLog(d) {
   const ev = [];
   (d.dec || []).forEach(x => { const t = Date.parse(x.ts); if (isNaN(t)) return; const k = DEC[x.k] || [x.k, String(x.k).toLowerCase(), '#9aa7b8'];
-    ev.push({ t, hm: x.t, time: x.t, tag: k[0], tc: k[2], bot: 'A-3 v2', txt: k[1] + ' $' + x.sym + (x.why ? ' · ' + x.why : ''), right: '' }); });
+    ev.push({ t, hm: x.t, time: x.t, tag: k[0], tc: k[2], bot: 'A-3 v2', txt: k[1] + ' $' + x.sym + (x.why ? ' · ' + x.why : ''), right: '', sym: x.sym, why: x.why, d: x.d }); });
   (d.trades || []).forEach(x => { const t = Date.parse(x.ex); if (isNaN(t)) return; const hm = (x.exL || '').split(' ')[1] || '';
-    ev.push({ t, hm, time: hm, tag: 'STÄNGD', tc: BOTC[x.bot] || C.teal, bot: x.bot, txt: '$' + x.sym + (x.why ? ' · ' + x.why : ''), right: sgn(x.pnl, x.unit === 'USDC' ? 2 : 4) + ' ' + (x.unit || ''), rc: cls(x.pnl) }); });
+    ev.push({ t, hm, time: hm, tag: 'STÄNGD', tc: BOTC[x.bot] || C.teal, bot: x.bot, txt: 'stängde $' + x.sym + (x.why ? ' · ' + x.why : ''), right: sgn(x.pnl, x.unit === 'USDC' ? 2 : 4) + ' ' + (x.unit || ''), rc: cls(x.pnl), sym: x.sym, why: x.why, d: (x.exL || '').split(' ')[0], extra: [['köpt', x.entL], ['såld', x.exL], ['insats', x.stake != null ? num(x.stake, x.unit === 'USDC' ? 2 : 3) + ' ' + (x.unit || '') : ''], ['höll', x.hold_h != null ? (x.hold_h < 1 ? Math.round(x.hold_h * 60) + ' min' : num(x.hold_h, 1) + ' h') : '']] }); });
   ev.sort((a, b) => a.t - b.t);
   const out = ev.slice(-30);
   (d.runs || []).slice(-6).forEach(r => { const line = { time: r[0], tag: 'KÖRNING', tc: C.a3, bot: 'A-3 v2', txt: int(r[1]) + ' kandidater · ' + int(r[3]) + ' godkända · ' + int(r[4]) + ' stoppade · ' + int(r[6]) + ' köp', right: '' };
@@ -222,21 +223,22 @@ function buildLog(d) {
   $('logN').textContent = out.length + ' rader · spelas upp';
   return out;
 }
-function logRender() {
-  $('logLines').innerHTML = LOG.shown.map((l, i) => '<div class="lr' + (i === LOG.shown.length - 1 ? ' cur' : '') + '"><span class="lt mono">' + esc(l.time || '') + '</span><span class="lg mono" style="--tc:' + l.tc + '">' + esc(l.tag) + '</span><span class="lx"><b style="color:' + (BOTC[l.bot] || '#c7d2e0') + '">' + esc(l.bot) + '</b> ' + esc(l.typed != null ? l.typed : l.txt) + '</span><span class="lp mono ' + (l.rc || '') + '">' + esc(l.right || '') + '</span></div>').join('');
-}
 function logStep() {
+  if (PAUSE.on) { LOG.typing = false; LOG.timer = setTimeout(logStep, 800); return; }
   if (document.hidden || !LOG.lines.length) { LOG.timer = setTimeout(logStep, 1500); return; }
   const line = LOG.lines[LOG.i % LOG.lines.length]; LOG.i++;
-  if (REDUCED) { LOG.shown.push(line); if (LOG.shown.length > 8) LOG.shown.shift(); logRender(); LOG.timer = setTimeout(logStep, 4000); return; }
-  const cur = Object.assign({}, line, { typed: '' }); LOG.shown.push(cur); if (LOG.shown.length > 8) LOG.shown.shift();
-  let k = 0;
-  const tick = () => { k++; cur.typed = line.txt.slice(0, k); logRender(); if (k < line.txt.length) LOG.timer = setTimeout(tick, 20); else { cur.typed = null; LOG.timer = setTimeout(logStep, 1600); } };
+  if (REDUCED) { LOG.shown.push(line); if (LOG.shown.length > 60) LOG.shown.shift(); logRender(); LOG.timer = setTimeout(logStep, 4000); return; }
+  const cur = Object.assign({}, line, { typed: '' }); LOG.shown.push(cur); if (LOG.shown.length > 60) LOG.shown.shift();
+  let k = 0; LOG.typing = true;
+  const tick = () => {
+    if (PAUSE.on) { cur.typed = null; LOG.typing = false; logRender(); LOG.timer = setTimeout(logStep, 800); return; }
+    k++; cur.typed = line.txt.slice(0, k); logRender();
+    if (k < line.txt.length) LOG.timer = setTimeout(tick, 20); else { cur.typed = null; LOG.typing = false; LOG.timer = setTimeout(logStep, 1600); } };
   tick();
 }
 function logUpdate(d) {
   LOG.lines = buildLog(d);
-  if (!LOG.started) { LOG.started = true; LOG.i = Math.max(0, LOG.lines.length - 4); if (REDUCED) { LOG.shown = LOG.lines.slice(-8); logRender(); } logStep(); }
+  if (!LOG.started) { LOG.started = true; LOG.i = Math.max(0, LOG.lines.length - 4); LOG.shown = LOG.lines.slice(-12); logRender(); logStep(); }
   const g = Date.parse(d.generated_utc); $('logUpd').textContent = 'senast uppdaterad ' + (isNaN(g) ? '–' : hms(g).slice(0, 5));
 }
 
@@ -275,6 +277,137 @@ function showToast(t) {
 $('refresh').onclick = () => refresh(true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (Date.now() - S.at > 30000) refresh(); clockTick(); } });
 setInterval(() => refresh(), POLL_MS);
+
+/* ---------- v12: pekskärm – loggen går att skrolla och trycka på, kort går att fälla ut ---------- */
+const OPEN = { log: new Set(), cards: new Set(), focus: false };
+const PAUSE = { on: false, timer: null, touching: false };
+const keyOf = l => [l.time, l.tag, l.bot, l.txt, l.right].join('|');
+
+function mintFor(sym) {
+  if (!sym || !S.d || !S.d.klan || !S.d.klan.tokens) return null;
+  const s = String(sym).replace(/^\$/, '').toUpperCase();
+  const hit = Object.entries(S.d.klan.tokens).find(e => String(e[1]).toUpperCase() === s && s !== 'UNKNOWN');
+  return hit ? hit[0] : null;
+}
+function detailHTML(l) {
+  const rows = [];
+  const add = (k, v) => { if (v != null && v !== '') rows.push('<div><span>' + esc(k) + '</span><b>' + v + '</b></div>'); };
+  add('tid', esc((l.d ? l.d + ' ' : '') + (l.time || '')));
+  add('bot', '<span style="color:' + (BOTC[l.bot] || '#c7d2e0') + '">' + esc(l.bot) + '</span>');
+  add('typ', esc(l.tag));
+  if (l.sym) add('token', '$' + esc(l.sym));
+  if (l.why) add('orsak', esc(l.why));
+  if (l.right) add('resultat', '<span class="' + (l.rc || '') + '">' + esc(l.right) + '</span>');
+  if (!l.sym) add('detalj', esc(l.txt));
+  if (l.extra) l.extra.forEach(e => add(e[0], esc(e[1])));
+  const m = mintFor(l.sym);
+  const links = m ? '<div class="dl"><a href="https://dexscreener.com/solana/' + esc(m) + '" target="_blank" rel="noopener">DexScreener ↗</a><a href="https://solscan.io/token/' + esc(m) + '" target="_blank" rel="noopener">Solscan ↗</a></div>' : '';
+  return '<div class="det mono">' + rows.join('') + links + '</div>';
+}
+function logRender() {
+  const box = $('logLines'); if (!box) return;
+  const stick = !PAUSE.on && box.scrollHeight - box.scrollTop - box.clientHeight < 30;
+  const top = box.scrollTop;
+  box.innerHTML = LOG.shown.length ? LOG.shown.map((l, i) => {
+    const k = keyOf(l); const open = OPEN.log.has(k);
+    return '<div class="lr' + (i === LOG.shown.length - 1 && !PAUSE.on ? ' cur' : '') + (open ? ' open' : '') + '" data-k="' + esc(k) + '" data-i="' + i + '"><span class="lt mono">' + esc(l.time || '') + '</span><span class="lg mono" style="--tc:' + l.tc + '">' + esc(l.tag) + '</span><span class="lx"><b style="color:' + (BOTC[l.bot] || '#c7d2e0') + '">' + esc(l.bot) + '</b> ' + esc(l.typed != null ? l.typed : l.txt) + '</span><span class="lp mono ' + (l.rc || '') + '">' + esc(l.right || '') + '</span>' + (open ? detailHTML(l) : '') + '</div>';
+  }).join('') : '<div class="lr"><span class="mono dim">läser loggen…</span></div>';
+  box.scrollTop = stick ? box.scrollHeight : top;
+}
+function pauseLog() {
+  PAUSE.on = true; clearTimeout(PAUSE.timer);
+  const b = $('logLive'); if (b) b.hidden = false;
+  $('logN').textContent = LOG.lines.length + ' rader · pausad';
+}
+function scheduleResume() { clearTimeout(PAUSE.timer); PAUSE.timer = setTimeout(resumeLog, 8000); }
+function resumeLog() {
+  clearTimeout(PAUSE.timer); PAUSE.on = false;
+  const b = $('logLive'); if (b) b.hidden = true;
+  $('logN').textContent = LOG.lines.length + ' rader · spelas upp';
+  const box = $('logLines'); if (box) box.scrollTop = box.scrollHeight;
+  if (!LOG.typing) { clearTimeout(LOG.timer); logStep(); }
+}
+
+function initTouch() {
+  const box = $('logLines');
+  // pausa när fingret rör loggen
+  const start = () => { PAUSE.touching = true; pauseLog(); };
+  const end = () => { PAUSE.touching = false; if (PAUSE.on) scheduleResume(); };
+  box.addEventListener('touchstart', start, { passive: true });
+  box.addEventListener('touchend', end, { passive: true });
+  box.addEventListener('touchcancel', end, { passive: true });
+  box.addEventListener('wheel', () => { pauseLog(); scheduleResume(); }, { passive: true });
+  box.addEventListener('mousedown', start);
+  box.addEventListener('mouseup', end);
+  // tryck = liten rörelse; skilj från skroll
+  let sx = 0, sy = 0, st = 0, moved = false;
+  box.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; st = Date.now(); moved = false; }, { passive: true });
+  box.addEventListener('pointermove', e => { if (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8) moved = true; }, { passive: true });
+  box.addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    const lr = e.target.closest('.lr'); if (!lr || lr.dataset.i == null || moved) return;
+    const l = LOG.shown[+lr.dataset.i]; if (!l) return;
+    const k = keyOf(l); if (OPEN.log.has(k)) OPEN.log.delete(k); else OPEN.log.add(k);
+    pauseLog(); scheduleResume();
+    const top = box.scrollTop; logRender(); box.scrollTop = top;
+  });
+  $('logLive').onclick = e => { e.stopPropagation(); resumeLog(); };
+  // tryck på logg-rubriken: högre / helskärm
+  $('logHead').addEventListener('click', e => {
+    if (e.target.closest('#logLive')) return;
+    const p = $('logPanel'); p.classList.toggle('tall');
+    document.body.classList.toggle('logtall', p.classList.contains('tall'));
+    $('logExpand').textContent = p.classList.contains('tall') ? '✕ stäng stor vy' : '⤢ större';
+    box.scrollTop = box.scrollHeight;
+  });
+  // botkort: tryck för mer detaljer
+  document.addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    const ag = e.target.closest('#agents .ag, #paused .ag');
+    if (ag) { const n = ag.querySelector('.an b').textContent; if (OPEN.cards.has(n)) OPEN.cards.delete(n); else OPEN.cards.add(n); applyCards(); return; }
+    const f = e.target.closest('#focus');
+    if (f) { OPEN.focus = !OPEN.focus; applyFocus(); }
+  });
+}
+function botExtra(name) {
+  const d = S.d; if (!d) return '';
+  const B = d.base || {}; const li = [];
+  const lastList = (arr, u) => (arr || []).slice(0, 6).map(l => '<div class="xl mono"><span>' + esc(l[0]) + '</span><span class="dim">' + esc(l[2]) + (l[3] != null && u !== 'pp' ? ' · ' + esc(l[3]) : '') + '</span><b class="' + cls(l[4]) + '">' + sgn(l[4], u === 'pp' ? 2 : 4) + ' ' + (u === 'pp' ? 'USDC' : 'SOL') + '</b></div>').join('');
+  if (name === 'A-3 v2') { const a = B.a3 || {}, t = d.a3tot || {};
+    li.push('start ' + esc(a.start || '–') + ' · insats ' + num(a.size, 2) + ' SOL · max ' + int(a.maxopen) + ' öppna');
+    if (d.a3tot) li.push('totalt: ' + int(t.runs) + ' körningar · ' + int(t.candidates) + ' kandidater · ' + int(t.kill) + ' stoppade · ' + int(t.skip) + ' hoppade · ' + int(t.buys) + ' köpsignaler');
+    return li.map(x => '<div class="xd mono">' + x + '</div>').join('') + '<div class="xh mono">senast stängda</div>' + lastList(a.last); }
+  if (name === 'KOL Watch') { const a = B.kol || {}; li.push('start ' + esc(a.start || '–') + ' · insats ' + num(a.size, 2) + ' SOL per köp');
+    return li.map(x => '<div class="xd mono">' + x + '</div>').join('') + '<div class="xh mono">senast stängda</div>' + lastList(a.last); }
+  if (name === 'Predict') { const a = B.pp || {}; li.push('start ' + esc(a.start || '–') + ' · ' + int(a.cycles) + ' varv · startkapital ' + num(a.eq0, 0) + ' USDC');
+    return li.map(x => '<div class="xd mono">' + x + '</div>').join('') + '<div class="xh mono">senast stängda</div>' + lastList(a.last, 'pp'); }
+  if (name === 'Klan-bot') { const a = B.klan || {}; li.push('första signal ' + esc(a.first_signal || '–') + ' · ' + int(a.wallets) + ' plånböcker följs');
+    (a.near || []).slice(0, 4).forEach(n => li.push('nära: ' + esc(n[0]) + ' · ' + int(n[1]) + ' plånböcker · ' + esc(/mcap/.test(n[3] || '') ? 'marknadsvärde utanför gräns' : /entry prices/.test(n[3] || '') ? 'inga kända inköpspriser' : (n[3] || ''))));
+    return li.map(x => '<div class="xd mono">' + x + '</div>').join(''); }
+  if (name === 'fastwatch') { const f = d.fw || {}; li.push('snabb stop-loss/vinst-vakt för A-3:s öppna pappersaffärer · bevakar ' + int(len(f.open) || 0) + ' öppna');
+    return li.map(x => '<div class="xd mono">' + x + '</div>').join(''); }
+  return '<div class="xd mono">pausad – handlar inte just nu</div>';
+}
+function applyCards() {
+  document.querySelectorAll('#agents .ag, #paused .ag').forEach(ag => {
+    const n = ag.querySelector('.an b').textContent; const open = OPEN.cards.has(n);
+    ag.classList.toggle('exp', open);
+    let x = ag.querySelector('.extra');
+    if (open && !x) { x = document.createElement('div'); x.className = 'extra'; ag.appendChild(x); }
+    if (open) x.innerHTML = botExtra(n) + '<div class="xtip mono">tryck igen för att fälla ihop</div>';
+    if (!open && x) x.remove();
+  });
+}
+function applyFocus() {
+  const f = $('focus'); let x = f.querySelector('.extra');
+  f.classList.toggle('exp', OPEN.focus);
+  if (!OPEN.focus) { if (x) x.remove(); return; }
+  if (!x) { x = document.createElement('div'); x.className = 'extra'; f.appendChild(x); }
+  const tr = ((S.d && S.d.trades) || []).slice().sort((a, b) => Date.parse(b.ex) - Date.parse(a.ex)).slice(0, 12);
+  x.innerHTML = '<div class="xh mono">senaste 12 stängda · papper</div>' + tr.map(t => '<div class="xl mono"><span style="color:' + (BOTC[t.bot] || '#c7d2e0') + '">' + esc(t.bot) + '</span><span>$' + esc(t.sym) + ' <span class="dim">' + esc(t.exL || '') + '</span></span><b class="' + cls(t.pnl) + '">' + sgn(t.pnl, t.unit === 'USDC' ? 2 : 4) + ' ' + esc(t.unit || '') + '</b></div>').join('') + '<div class="xtip mono">tryck igen för att fälla ihop</div>';
+}
+
+initTouch();
 try { const c = JSON.parse(localStorage.getItem('lb2_cache')); if (c && c.d) { S.d = c.d; S.at = c.at; } } catch (e) {}
 clockTick();
 render();
