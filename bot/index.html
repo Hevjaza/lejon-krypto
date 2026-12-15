@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="app.css?v=13">
+<link rel="stylesheet" href="app.css?v=14">
 <style>html,body{background:#04060a;color:#e6edf6}</style>
 </head>
 <body>
@@ -26,25 +26,27 @@
 <div class="bgfx" aria-hidden="true"><i class="rays"></i><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
 <header class="top">
   <div class="ttl"><span class="t1">Lejon Bot</span><span class="t2">Terminal</span></div>
-  <div class="tsub mono">5 botar · riktiga data · bara papper</div>
+  <div class="tsub mono"><span>5 botar · riktiga data · bara papper</span><span class="pxpill" id="solPx" title="SOL-pris i dollar">SOL $ –</span></div>
   <section class="hero">
     <div class="brand">
       <div class="orb"><img src="icon-192.png" alt=""></div>
       <div class="bt">
-        <div class="bn">Lejon Bot <span class="ver">papper</span></div>
+        <div class="bn"><span class="bnn">Lejon Bot</span> <span class="ver">papper</span></div>
         <div class="bs mono"><i class="gd" id="runDot"></i><span id="runTxt">startar…</span></div>
         <div class="bp mono" id="clock">--:--:--</div>
       </div>
     </div>
     <div class="bal">
-      <div class="bv mono" id="balV">–</div>
-      <div class="bl">saldo A-3 v2 + KOL Watch · SOL · papper</div>
+      <div class="bcap mono">SALDO · papper</div>
+      <div class="bv mono"><span id="balV">–</span> <small>SOL</small></div>
+      <div class="busd mono" id="balUsd">≈ $ –</div>
+      <div class="bl">A-3 v2 + KOL Watch</div>
       <div class="bpill mono" id="balPnl">–</div>
     </div>
     <div class="kpis">
-      <div class="kp"><b class="mono" id="kTrades">–</b><span>trades</span></div>
-      <div class="kp"><b class="mono g" id="kWins">–</b><span>wins</span></div>
-      <div class="kp"><b class="mono r" id="kLoss">–</b><span>losses</span></div>
+      <div class="kp"><b class="mono" id="kTrades">–</b><span>affärer</span></div>
+      <div class="kp"><b class="mono g" id="kWins">–</b><span>vinster</span></div>
+      <div class="kp"><b class="mono r" id="kLoss">–</b><span>förluster</span></div>
       <button class="kp live" id="refresh" aria-label="Uppdatera"><b class="mono" id="liveTxt">…</b><span id="updTxt">uppdaterar</span></button>
     </div>
   </section>
@@ -108,6 +110,6 @@
     <div class="mono" id="fupd"></div>
   </footer>
 </main>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

@@ -14,6 +14,41 @@ const POLL_MS = 60000;
 const num = (x, n) => (x == null || isNaN(x)) ? '–' : Number(x).toLocaleString('sv-SE', { minimumFractionDigits: n, maximumFractionDigits: n });
 const sgn = (x, n) => (x == null || isNaN(x)) ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + num(Math.abs(x), n);
 const cls = x => x > 0 ? 'up' : x < 0 ? 'dn' : '';
+/* ---------- v14: SOL-pris i dollar (publika API:er utan nyckel), uppdateras var 60 s ---------- */
+const PX = { usd: null, at: 0, src: '' };
+try { const c = JSON.parse(localStorage.getItem('lb_solpx')); if (c && c.usd > 0 && Date.now() - c.at < 30 * 60000) { PX.usd = c.usd; PX.at = c.at; PX.src = c.src; } } catch (e) {}
+const PX_SRC = [
+  ['CoinGecko', 'https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd', j => j && j.solana && j.solana.usd],
+  ['Coinbase', 'https://api.coinbase.com/v2/prices/SOL-USD/spot', j => j && j.data && +j.data.amount],
+  ['Binance', 'https://api.binance.com/api/v3/ticker/price?symbol=SOLUSDT', j => j && +j.price],
+];
+async function fetchPx() {
+  if (document.hidden) return;
+  for (const [name, url, pick] of PX_SRC) {
+    try {
+      const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 8000);
+      const r = await fetch(url, { cache: 'no-store', signal: ac.signal }); clearTimeout(to);
+      if (!r.ok) continue; const v = +pick(await r.json());
+      if (v > 0 && isFinite(v)) { PX.usd = v; PX.at = Date.now(); PX.src = name; try { localStorage.setItem('lb_solpx', JSON.stringify({ usd: v, at: PX.at, src: name })); } catch (e) {} break; }
+    } catch (e) {}
+  }
+  if (PX.usd && Date.now() - PX.at > 30 * 60000) PX.usd = null;
+  pxPill(); logRender(); render();
+}
+function pxPill() {
+  const el = $('solPx'); if (!el) return;
+  el.textContent = PX.usd ? 'SOL $' + num(PX.usd, 2) : 'SOL $ –';
+  el.classList.toggle('off', !PX.usd);
+}
+/* dollar-text: SOL × pris; USDC visas som $ direkt. Saknas pris: "$ –" */
+const usdTxt = (x, unit, signed) => {
+  if (x == null || isNaN(x)) return '$ –';
+  const u = unit === 'USDC' ? x : (PX.usd ? x * PX.usd : null);
+  if (u == null) return '$ –';
+  const s = '$' + num(Math.abs(u), 2);
+  return signed ? (u > 0 ? '+' : u < 0 ? '−' : '') + s : s;
+};
+const usdSpan = (x, unit, signed, pre) => '<span class="usd">' + (pre != null ? pre : (unit === 'USDC' ? '' : '≈ ')) + usdTxt(x, unit, signed) + '</span>';
 const int = x => (x == null || isNaN(x)) ? '–' : Number(x).toLocaleString('sv-SE');
 const len = a => Array.isArray(a) ? a.length : (typeof a === 'number' ? a : null);
 const dm = t => new Date(t).toLocaleString('sv-SE', { timeZone: TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -94,9 +129,10 @@ function render() {
   $('runDot').className = 'gd' + (nOn ? '' : ' off');
   const bal = (a3.eq0 || 0) + (a3.real || 0) + (a3.unreal || 0) + (kol.equity != null ? kol.equity : (kol.eq0 || 0) + (kol.real || 0));
   countUp('balV', bal, 3);
+  $('balUsd').textContent = '≈ ' + usdTxt(bal, 'SOL', false);
   { const b0 = (a3.eq0 || 0) + (kol.eq0 || 0); $('balV').classList.toggle('neg', b0 > 0 && bal < b0); }
   const pnl = (a3.real || 0) + (kol.real || 0);
-  $('balPnl').innerHTML = '<span class="' + cls(pnl) + '">' + sgn(pnl, 4) + ' SOL</span> realiserat · Predict <span class="' + cls(pp.real) + '">' + sgn(pp.real, 2) + ' USDC</span>';
+  $('balPnl').innerHTML = '<div class="pr"><span class="pk">Realiserat</span><span><span class="' + cls(pnl) + '">' + sgn(pnl, 4) + ' SOL</span> ' + usdSpan(pnl, 'SOL', true) + '</span></div><div class="pr"><span class="pk">Predict</span><span><span class="' + cls(pp.real) + '">' + sgn(pp.real, 2) + ' USDC</span> ' + usdSpan(pp.real, 'USDC', true) + '</span></div>';
   const trades = (a3.closed || 0) + (kol.closed || 0) + (pp.closed || 0);
   const wins = (a3.wins || 0) + (kol.wins || 0) + (pp.wins || 0);
   countUp('kTrades', trades, 0); countUp('kWins', wins, 0); countUp('kLoss', trades - wins, 0);
@@ -147,8 +183,8 @@ function renderStage(d) {
   const B = d.base || {}, a3 = B.a3 || {}, tot = d.a3tot || {}, fw = d.fw || {};
   const pm = pmap(d); const s3 = statusOf(pm['A-3 LOOP']), sf = statusOf(pm['FASTWATCH']);
   $('stageLbl').textContent = 'A-3 v2 saldo-kurva · papper';
-  $('stageSub').textContent = a3.curve && a3.curve.length ? num(a3.curve[a3.curve.length - 1][1], 3) + ' SOL' : '';
-  $('nodeRug').innerHTML = '<div class="ring' + (isOn(s3) ? ' live' : '') + '" style="--bc:' + C.pink + '"><span>🛡</span></div><b style="color:' + C.pink + '">A-3 CHECK</b><small>' + int(tot.kill) + ' stoppade totalt</small>';
+  $('stageSub').textContent = a3.curve && a3.curve.length ? num(a3.curve[a3.curve.length - 1][1], 3) + ' SOL · ' + usdTxt(a3.curve[a3.curve.length - 1][1], 'SOL') : '';
+  $('nodeRug').innerHTML = '<div class="ring' + (isOn(s3) ? ' live' : '') + '" style="--bc:' + C.pink + '"><span>🛡</span></div><b style="color:' + C.pink + '">A-3 CHECK</b><small>' + (tot.kill != null ? int(tot.kill) + ' stoppade totalt' : 'stoppar osäkra coins') + '</small>';
   $('nodeExe').innerHTML = '<div class="ring' + (isOn(sf) ? ' live' : '') + '" style="--bc:' + C.fw + '"><span>⚡</span></div><b style="color:' + C.fw + '">FASTWATCH</b><small>bevakar ' + int(len(fw.open) || 0) + ' öppna</small>';
   $('chart').innerHTML = curveSVG(a3.curve, C.teal);
   const kl = B.klan || {}, kol = B.kol || {}, pp = B.pp || {};
@@ -159,9 +195,9 @@ function renderStage(d) {
     ['▲', 'FILTRERAD', C.pink, int(tot.gated), 'A-3 gallrade totalt'],
     ['◆', 'KÖP', C.lime, int(tot.buys), 'A-3 köpsignaler totalt'],
     ['●', 'SENASTE KÖRNING', C.a3, lastRun ? int(lastRun[1]) : '–', lastRun ? 'kandidater ' + lastRun[0] : 'kandidater'],
-    ['◉', 'KOL WATCH', C.kol, sgn(kol.real, 3), 'realiserat SOL'],
+    ['◉', 'KOL WATCH', C.kol, sgn(kol.real, 3), 'realiserat SOL ' + usdSpan(kol.real, 'SOL', true)],
     ['⬢', 'KLAN-BOT', C.kl, int(kl.signals), 'signaler · ' + int(kl.accepted) + ' köp'],
-    ['✦', 'PREDICT', C.pp, sgn(pp.real, 2), 'realiserat USDC'],
+    ['✦', 'PREDICT', C.pp, sgn(pp.real, 2), 'realiserat USDC ' + usdSpan(pp.real, 'USDC', true)],
   ];
   $('minis').innerHTML = M.map(m => '<div class="mini" style="--bc:' + m[2] + '"><div class="mh"><span class="mi">' + m[0] + '</span>' + m[1] + '</div><b class="mono ' + (/realiserat/.test(m[4]) ? cls(parseFloat(String(m[3]).replace('−', '-').replace(',', '.'))) : '') + '">' + m[3] + '</b><small>' + m[4] + '</small></div>').join('');
 }
@@ -175,8 +211,8 @@ function renderFocus(d) {
   $('focus').style.setProperty('--bc', c);
   $('focus').innerHTML = '<div class="fl"><div class="fh2 mono"><span>SENASTE STÄNGDA · ' + ((S.focus % Math.min(tr.length, 12)) + 1) + '/' + Math.min(tr.length, 12) + '</span><span class="dim">' + esc(t.bot) + '</span></div>' +
     '<div class="fsym"><b>$' + esc(t.sym) + '</b><span class="ftag mono" style="--tc:' + c + '">' + esc(t.bot) + '</span><span class="ftag mono">' + esc(t.why || '') + '</span></div>' +
-    '<div class="fgrid mono"><div><span>köpt</span><b>' + esc(t.entL || '') + '</b></div><div><span>såld</span><b>' + esc(t.exL || '') + '</b></div><div><span>insats</span><b>' + num(t.stake, u === 2 ? 2 : 3) + ' ' + esc(t.unit || '') + '</b></div><div><span>höll</span><b>' + (t.hold_h != null ? (t.hold_h < 1 ? Math.round(t.hold_h * 60) + ' min' : num(t.hold_h, 1) + ' h') : '–') + '</b></div></div></div>' +
-    '<div class="fr"><div class="fp mono ' + cls(t.pnl) + '">' + sgn(t.pnl, u) + ' <small>' + esc(t.unit || '') + '</small></div><div class="fs mono ' + (t.pnl > 0 ? 'up' : 'dn') + '">' + (t.pnl > 0 ? 'VINST' : 'FÖRLUST') + ' · papper</div></div>';
+    '<div class="fgrid mono"><div><span>köpt</span><b>' + esc(t.entL || '') + '</b></div><div><span>såld</span><b>' + esc(t.exL || '') + '</b></div><div><span>insats</span><b>' + num(t.stake, u === 2 ? 2 : 3) + ' ' + esc(t.unit || '') + ' ' + usdSpan(t.stake, t.unit, false) + '</b></div><div><span>höll</span><b>' + (t.hold_h != null ? (t.hold_h < 1 ? Math.round(t.hold_h * 60) + ' min' : num(t.hold_h, 1) + ' h') : '–') + '</b></div></div></div>' +
+    '<div class="fr"><div class="fp mono ' + cls(t.pnl) + '">' + sgn(t.pnl, u) + ' <small>' + esc(t.unit || '') + '</small></div><div class="fusd mono ' + cls(t.pnl) + '">' + usdSpan(t.pnl, t.unit, true) + '</div><div class="fs mono ' + (t.pnl > 0 ? 'up' : 'dn') + '">' + (t.pnl > 0 ? 'VINST' : 'FÖRLUST') + ' · papper</div></div>';
   $('focus').classList.remove('swap'); void $('focus').offsetWidth; if (!REDUCED) $('focus').classList.add('swap');
 }
 setInterval(() => { if (!document.hidden && S.d && !OPEN.focus) { S.focus++; renderFocus(S.d); } }, 6000);
@@ -187,15 +223,15 @@ function renderAgents(d, sts, pm) {
   const row = (k, v, c) => '<div><span>' + k + '</span><b class="mono ' + (c || '') + '">' + v + '</b></div>';
   const html = BOTS.map((b, i) => {
     const st = sts[i]; let rows = '', note = '';
-    if (b.id === 'a3') { const a = B.a3 || {}; rows = row('stängda', int(a.closed)) + row('vinster', int(a.wins) + ' av ' + int(a.closed)) + row('realiserat', sgn(a.real, 4) + ' SOL', cls(a.real)) + row('öppna', int(len(a.open)));
-      const l = (a.last || [])[0]; note = l ? 'senast stängd: <b>' + esc(l[0]) + '</b> ' + esc(l[2]) + ' · ' + esc(l[3]) + ' · <span class="' + cls(l[4]) + '">' + sgn(l[4], 4) + ' SOL</span>' : ''; }
-    if (b.id === 'fw') { const f = d.fw || {}; const k = Object.keys(f.last || {}); rows = row('bevakar öppna', int(len(f.open) || 0)) + row('puls vid export', pm['FASTWATCH'] && pm['FASTWATCH'].age != null ? ageTxt(pm['FASTWATCH'].age) : '–') + (k.length ? row('senast ' + esc(k[0]), num(f.last[k[0]], 4) + '×') : ''); }
-    if (b.id === 'kol') { const a = B.kol || {}; rows = row('stängda', int(a.closed)) + row('vinster', int(a.wins) + ' av ' + int(a.closed)) + row('realiserat', sgn(a.real, 4) + ' SOL', cls(a.real)) + row('saldo', num(a.equity, 3) + ' SOL');
-      const l = (a.last || [])[0]; note = l ? 'senast stängd: <b>' + esc(l[0]) + '</b> ' + esc(l[2]) + ' · ' + esc(l[3]) + ' · <span class="' + cls(l[4]) + '">' + sgn(l[4], 4) + ' SOL</span>' : ''; }
+    if (b.id === 'a3') { const a = B.a3 || {}; rows = row('stängda', int(a.closed)) + row('vinster', int(a.wins) + ' av ' + int(a.closed)) + row('realiserat', sgn(a.real, 4) + ' SOL ' + usdSpan(a.real, 'SOL', true), cls(a.real)) + row('saldo', num((a.eq0 || 0) + (a.real || 0) + (a.unreal || 0), 3) + ' SOL ' + usdSpan((a.eq0 || 0) + (a.real || 0) + (a.unreal || 0), 'SOL', false)) + row('öppna', int(len(a.open)));
+      const l = (a.last || [])[0]; note = l ? 'senast stängd: <b>' + esc(l[0]) + '</b> ' + esc(l[2]) + ' · ' + esc(l[3]) + ' · <span class="' + cls(l[4]) + '">' + sgn(l[4], 4) + ' SOL ' + usdSpan(l[4], 'SOL', true) + '</span>' : ''; }
+    if (b.id === 'fw') { const f = d.fw || {}; const k = Object.keys(f.last || {}); rows = row('bevakar öppna', int(len(f.open) || 0)) + row('puls vid export', pm['FASTWATCH'] && pm['FASTWATCH'].age != null ? ageTxt(pm['FASTWATCH'].age) : '–') + (k.length ? row('senaste', num(f.last[k[0]], 4) + '×') : ''); }
+    if (b.id === 'kol') { const a = B.kol || {}; rows = row('stängda', int(a.closed)) + row('vinster', int(a.wins) + ' av ' + int(a.closed)) + row('realiserat', sgn(a.real, 4) + ' SOL ' + usdSpan(a.real, 'SOL', true), cls(a.real)) + row('saldo', num(a.equity, 3) + ' SOL ' + usdSpan(a.equity, 'SOL', false));
+      const l = (a.last || [])[0]; note = l ? 'senast stängd: <b>' + esc(l[0]) + '</b> ' + esc(l[2]) + ' · ' + esc(l[3]) + ' · <span class="' + cls(l[4]) + '">' + sgn(l[4], 4) + ' SOL ' + usdSpan(l[4], 'SOL', true) + '</span>' : ''; }
     if (b.id === 'kl') { const a = B.klan || {}; rows = row('signaler', int(a.signals)) + row('godkända köp', int(a.accepted)) + row('cykel', int(a.cycle)) + row('plånböcker', int(a.wallets));
       note = a.hb ? 'senaste hjärtslag ' + esc(dm(Date.parse(a.hb))) : ''; }
-    if (b.id === 'pp') { const a = B.pp || {}; rows = row('stängda', int(a.closed)) + row('vinster', int(a.wins) + ' av ' + int(a.closed)) + row('realiserat', sgn(a.real, 2) + ' USDC', cls(a.real)) + row('kassa', num(a.cash, 2) + ' USDC');
-      const l = (a.last || [])[0]; note = l ? 'senast stängd: <b>' + esc(l[0]) + '</b> ' + esc(l[2]) + ' · <span class="' + cls(l[4]) + '">' + sgn(l[4], 2) + ' USDC</span>' : ''; }
+    if (b.id === 'pp') { const a = B.pp || {}; rows = row('stängda', int(a.closed)) + row('vinster', int(a.wins) + ' av ' + int(a.closed)) + row('realiserat', sgn(a.real, 2) + ' USDC ' + usdSpan(a.real, 'USDC', true), cls(a.real)) + row('kassa', num(a.cash, 2) + ' USDC ' + usdSpan(a.cash, 'USDC', false));
+      const l = (a.last || [])[0]; note = l ? 'senast stängd: <b>' + esc(l[0]) + '</b> ' + esc(l[2]) + ' · <span class="' + cls(l[4]) + '">' + sgn(l[4], 2) + ' USDC ' + usdSpan(l[4], 'USDC', true) + '</span>' : ''; }
     return '<article class="ag' + (isOn(st) ? ' live' : '') + '" style="--bc:' + b.c + '"><div class="ah"><span class="ai">' + robot(b.c, 20) + '</span><div class="an"><b>' + esc(b.name) + '</b><small>' + esc(b.desc) + '</small></div><span class="pill ' + st[0] + '"><i></i>' + esc(st[1]) + '</span></div><div class="ar">' + rows + '</div>' + (note ? '<div class="ano mono">' + note + '</div>' : '') + '</article>';
   }).join('');
   $('agents').innerHTML = (S.err ? '<div class="err">Kunde inte hämta ny data just nu – visar senast hämtade siffror.</div>' : '') + html;
@@ -213,7 +249,7 @@ function buildLog(d) {
   (d.dec || []).forEach(x => { const t = Date.parse(x.ts); if (isNaN(t)) return; const k = DEC[x.k] || [x.k, String(x.k).toLowerCase(), '#9aa7b8'];
     ev.push({ t, hm: x.t, time: x.t, tag: k[0], tc: k[2], bot: 'A-3 v2', txt: k[1] + ' $' + x.sym + (x.why ? ' · ' + x.why : ''), right: '', sym: x.sym, why: x.why, d: x.d }); });
   (d.trades || []).forEach(x => { const t = Date.parse(x.ex); if (isNaN(t)) return; const hm = (x.exL || '').split(' ')[1] || '';
-    ev.push({ t, hm, time: hm, tag: 'STÄNGD', tc: BOTC[x.bot] || C.teal, bot: x.bot, txt: 'stängde $' + x.sym + (x.why ? ' · ' + x.why : ''), right: sgn(x.pnl, x.unit === 'USDC' ? 2 : 4) + ' ' + (x.unit || ''), rc: cls(x.pnl), sym: x.sym, why: x.why, d: (x.exL || '').split(' ')[0], extra: [['köpt', x.entL], ['såld', x.exL], ['insats', x.stake != null ? num(x.stake, x.unit === 'USDC' ? 2 : 3) + ' ' + (x.unit || '') : ''], ['höll', x.hold_h != null ? (x.hold_h < 1 ? Math.round(x.hold_h * 60) + ' min' : num(x.hold_h, 1) + ' h') : '']] }); });
+    ev.push({ t, hm, time: hm, tag: 'STÄNGD', tc: BOTC[x.bot] || C.teal, bot: x.bot, txt: 'stängde $' + x.sym + (x.why ? ' · ' + x.why : ''), right: sgn(x.pnl, x.unit === 'USDC' ? 2 : 4) + ' ' + (x.unit || ''), rightUsd: x.pnl, unit: x.unit, rc: cls(x.pnl), sym: x.sym, why: x.why, d: (x.exL || '').split(' ')[0], extra: [['köpt', x.entL], ['såld', x.exL], ['insats', x.stake != null ? num(x.stake, x.unit === 'USDC' ? 2 : 3) + ' ' + (x.unit || '') : ''], ['höll', x.hold_h != null ? (x.hold_h < 1 ? Math.round(x.hold_h * 60) + ' min' : num(x.hold_h, 1) + ' h') : '']] }); });
   ev.sort((a, b) => a.t - b.t);
   const out = ev.slice(-30);
   (d.runs || []).slice(-6).forEach(r => { const line = { time: r[0], tag: 'KÖRNING', tc: C.a3, bot: 'A-3 v2', txt: int(r[1]) + ' kandidater · ' + int(r[3]) + ' godkända · ' + int(r[4]) + ' stoppade · ' + int(r[6]) + ' köp', right: '' };
@@ -273,14 +309,14 @@ function tradeToasts(d) {
 function showToast(t) {
   const box = $('toasts'); const el = document.createElement('div'); const c = BOTC[t.bot] || '#7d8a9c';
   el.className = 'toast ' + (t.pnl > 0 ? 'win' : 'loss'); el.style.setProperty('--bc', c);
-  el.innerHTML = '<div class="tic">' + robot(c, 24) + '</div><div class="tt"><b>' + esc(t.bot) + ' stängde $' + esc(t.sym) + '</b><span>' + esc(t.exL || '') + (t.why ? ' · ' + esc(t.why) : '') + ' · papper</span></div><div class="tp mono ' + cls(t.pnl) + '">' + sgn(t.pnl, t.unit === 'USDC' ? 2 : 4) + ' ' + esc(t.unit || '') + '</div>';
+  el.innerHTML = '<div class="tic">' + robot(c, 24) + '</div><div class="tt"><b>' + esc(t.bot) + ' stängde $' + esc(t.sym) + '</b><span>' + esc(t.exL || '') + (t.why ? ' · ' + esc(t.why) : '') + ' · papper</span></div><div class="tp mono ' + cls(t.pnl) + '">' + sgn(t.pnl, t.unit === 'USDC' ? 2 : 4) + ' ' + esc(t.unit || '') + '<small class="usd">' + usdSpan(t.pnl, t.unit, true) + '</small></div>';
   box.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
   if (t.pnl > 0) confetti();
   setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 500); }, 4000);
 }
 
 $('refresh').onclick = () => refresh(true);
-document.addEventListener('visibilitychange', () => { document.body.classList.toggle('hid', document.hidden); if (!document.hidden) { if (Date.now() - S.at > 30000) refresh(); clockTick(); } });
+document.addEventListener('visibilitychange', () => { document.body.classList.toggle('hid', document.hidden); if (!document.hidden) { if (Date.now() - S.at > 30000) refresh(); if (Date.now() - PX.at > 60000) fetchPx(); clockTick(); } });
 setInterval(() => refresh(), POLL_MS);
 
 /* ---------- v12: pekskärm – loggen går att skrolla och trycka på, kort går att fälla ut ---------- */
@@ -315,7 +351,7 @@ function logRender() {
   const top = box.scrollTop;
   box.innerHTML = LOG.shown.length ? LOG.shown.map((l, i) => {
     const k = keyOf(l); const open = OPEN.log.has(k);
-    return '<div class="lr' + (i === LOG.shown.length - 1 && !PAUSE.on ? ' cur' : '') + (open ? ' open' : '') + '" data-k="' + esc(k) + '" data-i="' + i + '"><span class="lt mono">' + esc(l.time || '') + '</span><span class="lg mono" style="--tc:' + l.tc + '">' + esc(l.tag) + '</span><span class="lx"><b style="color:' + (BOTC[l.bot] || '#c7d2e0') + '">' + esc(l.bot) + '</b> ' + esc(l.typed != null ? l.typed : l.txt) + '</span><span class="lp mono ' + (l.rc || '') + '">' + esc(l.right || '') + '</span>' + (open ? detailHTML(l) : '') + '</div>';
+    return '<div class="lr' + (i === LOG.shown.length - 1 && !PAUSE.on ? ' cur' : '') + (open ? ' open' : '') + '" data-k="' + esc(k) + '" data-i="' + i + '"><span class="lt mono">' + esc(l.time || '') + '</span><span class="lg mono" style="--tc:' + l.tc + '">' + esc(l.tag) + '</span><span class="lx"><b style="color:' + (BOTC[l.bot] || '#c7d2e0') + '">' + esc(l.bot) + '</b> ' + esc(l.typed != null ? l.typed : l.txt) + '</span><span class="lp mono ' + (l.rc || '') + '">' + esc(l.right || '') + (l.rightUsd != null ? '<small class="usd">' + usdSpan(l.rightUsd, l.unit, true) + '</small>' : '') + '</span>' + (open ? detailHTML(l) : '') + '</div>';
   }).join('') : '<div class="lr"><span class="mono dim">läser loggen…</span></div>';
   box.scrollTop = stick ? box.scrollHeight : top;
 }
@@ -377,14 +413,14 @@ function initTouch() {
 function botExtra(name) {
   const d = S.d; if (!d) return '';
   const B = d.base || {}; const li = [];
-  const lastList = (arr, u) => (arr || []).slice(0, 6).map(l => '<div class="xl mono"><span>' + esc(l[0]) + '</span><span class="dim">' + esc(l[2]) + (l[3] != null && u !== 'pp' ? ' · ' + esc(l[3]) : '') + '</span><b class="' + cls(l[4]) + '">' + sgn(l[4], u === 'pp' ? 2 : 4) + ' ' + (u === 'pp' ? 'USDC' : 'SOL') + '</b></div>').join('');
+  const lastList = (arr, u) => (arr || []).slice(0, 6).map(l => '<div class="xl mono"><span>' + esc(l[0]) + '</span><span class="dim">' + esc(l[2]) + (l[3] != null && u !== 'pp' ? ' · ' + esc(l[3]) : '') + '</span><b class="' + cls(l[4]) + '">' + sgn(l[4], u === 'pp' ? 2 : 4) + ' ' + (u === 'pp' ? 'USDC' : 'SOL') + ' ' + usdSpan(l[4], u === 'pp' ? 'USDC' : 'SOL', true) + '</b></div>').join('');
   if (name === 'A-3 v2') { const a = B.a3 || {}, t = d.a3tot || {};
-    li.push('start ' + esc(a.start || '–') + ' · insats ' + num(a.size, 2) + ' SOL · max ' + int(a.maxopen) + ' öppna');
+    li.push('start ' + esc(a.start || '–') + ' · insats ' + num(a.size, 2) + ' SOL ' + usdSpan(a.size, 'SOL', false) + ' · max ' + int(a.maxopen) + ' öppna');
     if (d.a3tot) li.push('totalt: ' + int(t.runs) + ' körningar · ' + int(t.candidates) + ' kandidater · ' + int(t.kill) + ' stoppade · ' + int(t.skip) + ' hoppade · ' + int(t.buys) + ' köpsignaler');
     return li.map(x => '<div class="xd mono">' + x + '</div>').join('') + '<div class="xh mono">senast stängda</div>' + lastList(a.last); }
-  if (name === 'KOL Watch') { const a = B.kol || {}; li.push('start ' + esc(a.start || '–') + ' · insats ' + num(a.size, 2) + ' SOL per köp');
+  if (name === 'KOL Watch') { const a = B.kol || {}; li.push('start ' + esc(a.start || '–') + ' · insats ' + num(a.size, 2) + ' SOL ' + usdSpan(a.size, 'SOL', false) + ' per köp');
     return li.map(x => '<div class="xd mono">' + x + '</div>').join('') + '<div class="xh mono">senast stängda</div>' + lastList(a.last); }
-  if (name === 'Predict') { const a = B.pp || {}; li.push('start ' + esc(a.start || '–') + ' · ' + int(a.cycles) + ' varv · startkapital ' + num(a.eq0, 0) + ' USDC');
+  if (name === 'Predict') { const a = B.pp || {}; li.push('start ' + esc(a.start || '–') + ' · ' + int(a.cycles) + ' varv · startkapital ' + num(a.eq0, 0) + ' USDC ' + usdSpan(a.eq0, 'USDC', false));
     return li.map(x => '<div class="xd mono">' + x + '</div>').join('') + '<div class="xh mono">senast stängda</div>' + lastList(a.last, 'pp'); }
   if (name === 'Klan-bot') { const a = B.klan || {}; li.push('första signal ' + esc(a.first_signal || '–') + ' · ' + int(a.wallets) + ' plånböcker följs');
     (a.near || []).slice(0, 4).forEach(n => li.push('nära: ' + esc(n[0]) + ' · ' + int(n[1]) + ' plånböcker · ' + esc(/mcap/.test(n[3] || '') ? 'marknadsvärde utanför gräns' : /entry prices/.test(n[3] || '') ? 'inga kända inköpspriser' : (n[3] || ''))));
@@ -409,7 +445,7 @@ function applyFocus() {
   if (!OPEN.focus) { if (x) x.remove(); return; }
   if (!x) { x = document.createElement('div'); x.className = 'extra'; f.appendChild(x); }
   const tr = ((S.d && S.d.trades) || []).slice().sort((a, b) => Date.parse(b.ex) - Date.parse(a.ex)).slice(0, 12);
-  x.innerHTML = '<div class="xh mono">senaste 12 stängda · papper</div>' + tr.map(t => '<div class="xl mono"><span style="color:' + (BOTC[t.bot] || '#c7d2e0') + '">' + esc(t.bot) + '</span><span>$' + esc(t.sym) + ' <span class="dim">' + esc(t.exL || '') + '</span></span><b class="' + cls(t.pnl) + '">' + sgn(t.pnl, t.unit === 'USDC' ? 2 : 4) + ' ' + esc(t.unit || '') + '</b></div>').join('') + '<div class="xtip mono">tryck igen för att fälla ihop</div>';
+  x.innerHTML = '<div class="xh mono">senaste 12 stängda · papper</div>' + tr.map(t => '<div class="xl mono"><span style="color:' + (BOTC[t.bot] || '#c7d2e0') + '">' + esc(t.bot) + '</span><span>$' + esc(t.sym) + ' <span class="dim">' + esc(t.exL || '') + '</span></span><b class="' + cls(t.pnl) + '">' + sgn(t.pnl, t.unit === 'USDC' ? 2 : 4) + ' ' + esc(t.unit || '') + ' ' + usdSpan(t.pnl, t.unit, true) + '</b></div>').join('') + '<div class="xtip mono">tryck igen för att fälla ihop</div>';
 }
 
 /* ---------- v13: Astra-stil – hjul med botar, beslut, radar, staplar ---------- */
@@ -439,7 +475,7 @@ function renderWheel(d, sts) {
   const fw = d.fw || {}; const nOpen = len(fw.open) || 0; const fk = Object.keys(fw.last || {});
   $('radN').textContent = int(nOpen);
   $('posTxt').textContent = nOpen + ' öppna';
-  $('posSub').textContent = fk.length ? 'senast stängd ' + num(fw.last[fk[0]], 2) + '×' : 'fastwatch vaktar';
+  $('posSub').textContent = fk.length ? 'senast ' + num(fw.last[fk[0]], 2) + '×' : 'fastwatch vaktar';
   const B = d.base || {}; const a3 = B.a3 || {}, kol = B.kol || {}, pp = B.pp || {};
   const cl = (a3.closed || 0) + (kol.closed || 0) + (pp.closed || 0), wn = (a3.wins || 0) + (kol.wins || 0) + (pp.wins || 0);
   const sol = (d.trades || []).filter(t => t.unit !== 'USDC' && t.pnl != null);
@@ -466,7 +502,7 @@ function renderPbars(d) {
   const tr = (d.trades || []).slice().sort((a, b) => Date.parse(a.ex) - Date.parse(b.ex)).filter(t => t.unit !== 'USDC' && t.pnl != null).slice(-28);
   if (!tr.length) { $('pbars').innerHTML = ''; return; }
   const mx = Math.max(...tr.map(t => Math.abs(t.pnl))) || 1;
-  $('pbars').innerHTML = tr.map((t, i) => '<i class="' + (t.pnl >= 0 ? 'w' : 'l') + '" style="--i:' + i + ';height:' + Math.max(8, Math.abs(t.pnl) / mx * 100) + '%" title="' + esc(t.sym) + '"></i>').join('') + '<span class="lb mono">PnL/affär · SOL</span>';
+  $('pbars').innerHTML = tr.map((t, i) => '<i class="' + (t.pnl >= 0 ? 'w' : 'l') + '" style="--i:' + i + ';height:' + Math.max(8, Math.abs(t.pnl) / mx * 100) + '%" title="' + esc(t.sym) + '"></i>').join('') + '<span class="lb mono">resultat/affär · SOL' + (PX.usd ? ' · ' + usdTxt(mx, 'SOL') + ' ≈ högst' : '') + '</span>';
 }
 function confetti() {
   if (REDUCED || document.hidden) return;
@@ -482,7 +518,10 @@ function confetti() {
 initTouch();
 try { const c = JSON.parse(localStorage.getItem('lb2_cache')); if (c && c.d) { S.d = c.d; S.at = c.at; } } catch (e) {}
 clockTick();
+pxPill();
 render();
+fetchPx();
+setInterval(fetchPx, 60000);
 refresh(true);
 
 /* service worker: ny version tar över direkt och sidan laddas om en gång */

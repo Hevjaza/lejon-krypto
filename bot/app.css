@@ -320,3 +320,45 @@ body.hid *,body.hid *::before,body.hid *::after{animation-play-state:paused!impo
 .wc-sub{grid-template-columns:112px 1fr}
 .radar{width:34px;height:34px}
 .posbox{gap:6px;padding:6px}
+
+/* ===== v14: saldo + dollar ===== */
+.tsub{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+.pxpill{font-size:9.5px;letter-spacing:.04em;color:#ffe14d;border:1px solid rgba(255,225,77,.45);background:rgba(255,225,77,.08);border-radius:99px;padding:2px 8px;white-space:nowrap;text-transform:none}
+.pxpill.off{color:#8d86a8;border-color:rgba(141,134,168,.4);background:transparent}
+.hero .bal{display:flex;flex-direction:column;align-items:flex-end;gap:1px;min-width:0}
+.hero .bcap{font-size:8px;letter-spacing:.14em;color:#b9a8d8}
+.hero .bv{grid-column:auto;grid-row:auto;display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+.hero .bv small{font-size:12px;letter-spacing:.04em;color:#9fe9d4;-webkit-text-fill-color:#9fe9d4;text-shadow:none}
+.hero .bv.neg small{color:#ffb3c2;-webkit-text-fill-color:#ffb3c2}
+.hero .busd{font-size:14px;font-weight:700;color:#ffe14d;text-shadow:0 0 12px rgba(255,225,77,.45);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hero .bl{grid-column:auto;grid-row:auto;margin:2px 0 0;width:auto;text-align:right;font-size:9px}
+.hero .bpill{grid-column:1/-1;text-align:right;line-height:1.5;margin-top:2px}
+.usd{font-size:.86em;font-weight:600;color:#ffe14d;opacity:.92;white-space:nowrap}
+.up .usd,.usd.up{}
+.fusd{font-size:11px;text-align:right;margin-top:1px;white-space:nowrap}
+.lp .usd{display:block;font-size:8.5px;text-align:right;margin-top:1px}
+.tp .usd{display:block;font-size:9.5px;text-align:right}
+.mini small{white-space:normal;line-height:1.25}
+.ar b{text-align:right}
+.ano{line-height:1.45}
+.cax{gap:6px}
+.cax span{white-space:nowrap}
+.cax span:nth-child(2){flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.wb b{white-space:nowrap}
+.wb b .usd{display:block;font-size:7px}
+.xl b{text-align:right}
+/* hero: namn bryts inte, realiserat på egna rader */
+.hero{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+.hero .brand{align-items:center}
+.hero .orb{width:42px;height:42px}
+.hero .bn{flex-wrap:wrap;row-gap:3px}
+.hero .bnn{white-space:nowrap}
+.hero .bs{line-height:1.35}
+.hero .bal{padding-top:2px}
+.hero .bpill{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.07);display:grid;gap:3px}
+.hero .pr{display:flex;justify-content:space-between;gap:10px;font-size:11px}
+.hero .pk{color:#9c94bb}
+.hero .kpis{margin-top:9px}
+.pbt small{white-space:normal;line-height:1.25}
+
+.hero .bs{font-size:9.5px}
