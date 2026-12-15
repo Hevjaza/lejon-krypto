@@ -33,7 +33,7 @@ async function fetchPx() {
     } catch (e) {}
   }
   if (PX.usd && Date.now() - PX.at > 30 * 60000) PX.usd = null;
-  pxPill(); logRender(); render();
+  pxPill(); logRender(); render(); tagUsd(); tickerUsd();
 }
 function pxPill() {
   const el = $('solPx'); if (!el) return;
@@ -128,6 +128,7 @@ function render() {
   $('runTxt').textContent = nOn + ' av ' + BOTS.length + ' botar kör · papper';
   $('runDot').className = 'gd' + (nOn ? '' : ' off');
   const bal = (a3.eq0 || 0) + (a3.real || 0) + (a3.unreal || 0) + (kol.equity != null ? kol.equity : (kol.eq0 || 0) + (kol.real || 0));
+  if (shown.balPrev != null && Math.abs(shown.balPrev - bal) > 1e-9) glitch($('balV')); shown.balPrev = bal;
   countUp('balV', bal, 3);
   $('balUsd').textContent = '≈ ' + usdTxt(bal, 'SOL', false);
   { const b0 = (a3.eq0 || 0) + (kol.eq0 || 0); $('balV').classList.toggle('neg', b0 > 0 && bal < b0); }
@@ -140,6 +141,7 @@ function render() {
   $('updTxt').textContent = isNaN(genT) ? '' : 'data ' + hms(genT).slice(0, 5);
 
   renderChips(d, sts);
+  try { renderChart(); renderTicker(d); renderWticks(d); } catch (e) { console.error(e); }
   try { renderWheel(d, sts); } catch (e) { console.error(e); }
   renderStage(d);
   renderAgents(d, sts, pm);
@@ -161,7 +163,7 @@ function renderChips(d, sts) {
     kl: 'cykel ' + int(kl.cycle) + ' · ' + int(kl.accepted) + ' köp',
     pp: 'senast: ' + (((d.base.pp || {}).last || [])[0] ? esc(d.base.pp.last[0][0]) : '–'),
   };
-  $('chips').innerHTML = BOTS.map((b, i) => '<div class="chip' + (isOn(sts[i]) ? ' live' : '') + '" data-i="' + i + '" style="--bc:' + b.c + '"><div class="cn">' + esc(b.name) + '<i></i></div><div class="cs">' + sub[b.id] + '</div></div>').join('');
+  $('chips').innerHTML = BOTS.map((b, i) => '<div class="chip' + (isOn(sts[i]) ? ' live' : '') + '" data-i="' + i + '" style="--bc:' + b.c + '"><div class="cn">' + esc(b.name) + (isOn(sts[i]) ? '<span class="eq"><b></b><b></b><b></b></span>' : '') + '<i></i></div><div class="cs">' + sub[b.id] + '</div></div>').join('');
   $('flowN').textContent = BOTS.filter((b, i) => isOn(sts[i])).length + ' aktiva · 2 pausade';
   const ld = dec.length ? dec[dec.length - 1] : null;
   $('flowStat').innerHTML = ld ? 'senast i A-3-loggen: <b>' + esc(ld.t) + '</b> · ' + esc(ld.k) + ' <b>$' + esc(ld.sym) + '</b>' + (ld.why ? ' · ' + esc(ld.why) : '') : '';
@@ -232,7 +234,7 @@ function renderAgents(d, sts, pm) {
       note = a.hb ? 'senaste hjärtslag ' + esc(dm(Date.parse(a.hb))) : ''; }
     if (b.id === 'pp') { const a = B.pp || {}; rows = row('stängda', int(a.closed)) + row('vinster', int(a.wins) + ' av ' + int(a.closed)) + row('realiserat', sgn(a.real, 2) + ' USDC ' + usdSpan(a.real, 'USDC', true), cls(a.real)) + row('kassa', num(a.cash, 2) + ' USDC ' + usdSpan(a.cash, 'USDC', false));
       const l = (a.last || [])[0]; note = l ? 'senast stängd: <b>' + esc(l[0]) + '</b> ' + esc(l[2]) + ' · <span class="' + cls(l[4]) + '">' + sgn(l[4], 2) + ' USDC ' + usdSpan(l[4], 'USDC', true) + '</span>' : ''; }
-    return '<article class="ag' + (isOn(st) ? ' live' : '') + '" style="--bc:' + b.c + '"><div class="ah"><span class="ai">' + robot(b.c, 20) + '</span><div class="an"><b>' + esc(b.name) + '</b><small>' + esc(b.desc) + '</small></div><span class="pill ' + st[0] + '"><i></i>' + esc(st[1]) + '</span></div><div class="ar">' + rows + '</div>' + (note ? '<div class="ano mono">' + note + '</div>' : '') + '</article>';
+    return '<article class="ag' + (isOn(st) ? ' live' : '') + '" style="--bc:' + b.c + '"><div class="ah"><span class="ai">' + robot(b.c, 20) + '</span><div class="an"><b>' + esc(b.name) + '</b><small>' + esc(b.desc) + '</small></div><span class="pill ' + st[0] + '"><i></i>' + esc(st[1]) + '</span></div>' + sparkHTML(b.id, b.c) + '<div class="ar">' + rows + '</div>' + (note ? '<div class="ano mono">' + note + '</div>' : '') + '</article>';
   }).join('');
   $('agents').innerHTML = (S.err ? '<div class="err">Kunde inte hämta ny data just nu – visar senast hämtade siffror.</div>' : '') + html;
 }
@@ -515,6 +517,151 @@ function confetti() {
   }
 }
 
+/* ---------- v15: levande graf (som panelen i videon): saldo-kurva byggd av riktiga affärer, markörer, glöd, live-pris ---------- */
+const CH = { sel: 'tot', key: '', geo: null, tipT: null };
+const SERS = [
+  { id: 'tot', name: 'Totalt', lbl: 'SALDO · TOTALT', c: C.teal, unit: 'SOL' },
+  { id: 'a3', name: 'A-3 v2', lbl: 'SALDO · A-3 v2', bot: 'A-3 v2', c: C.a3, unit: 'SOL' },
+  { id: 'kol', name: 'KOL Watch', lbl: 'SALDO · KOL WATCH', bot: 'KOL Watch', c: C.kol, unit: 'SOL' },
+  { id: 'pp', name: 'Predict', lbl: 'SALDO · PREDICT', bot: 'Predict', c: C.pp, unit: 'USDC' },
+];
+function seriesOf(d, s) {
+  const B = d.base || {};
+  const eq0 = { a3: (B.a3 || {}).eq0, kol: (B.kol || {}).eq0, pp: (B.pp || {}).eq0 };
+  const start = s.id === 'tot' ? ((eq0.a3 || 0) + (eq0.kol || 0)) : eq0[s.id];
+  if (!(start > 0)) return null;
+  const tr = (d.trades || []).filter(t => t.pnl != null && (s.id === 'tot' ? t.unit !== 'USDC' : t.bot === s.bot)).slice().sort((a, b) => Date.parse(a.ex) - Date.parse(b.ex));
+  let v = start; const pts = [{ v: start }];
+  tr.forEach(t => { v += t.pnl; pts.push({ v, t }); });
+  return { s, start, pts, tr };
+}
+function ema(vals, p) { const k = 2 / (p + 1); const o = []; vals.forEach((x, i) => o.push(i ? o[i - 1] + k * (x - o[i - 1]) : x)); return o; }
+const dec = s => s.unit === 'USDC' ? 2 : 3;
+function chartTabs() {
+  $('lcTabs').innerHTML = SERS.map(s => '<button class="lct' + (s.id === CH.sel ? ' on' : '') + '" data-id="' + s.id + '" style="--bc:' + s.c + '">' + esc(s.name) + '</button>').join('');
+}
+function renderChart() {
+  const d = S.d; if (!d) return;
+  const s = SERS.find(x => x.id === CH.sel) || SERS[0];
+  const ser = seriesOf(d, s); const box = $('lcSvg');
+  $('lcLbl').textContent = s.lbl; $('lcUnit').textContent = s.unit;
+  if (!ser || ser.pts.length < 2) {
+    CH.key = ''; CH.geo = null; box.innerHTML = '<div class="empty" style="padding:50px 0">ingen kurva än – väntar på första stängda affären</div>';
+    $('lcVal').textContent = '–'; $('lcUsd').textContent = '≈ $ –'; $('lcChg').textContent = '–'; $('lcChg2').textContent = ''; $('lcWl').textContent = ''; return;
+  }
+  const n = ser.pts.length, last = ser.pts[n - 1].v, dd = dec(s), up = last >= ser.start;
+  const wins = ser.tr.filter(t => t.pnl > 0).length, loss = ser.tr.length - wins;
+  countUp('lcVal', last, dd);
+  $('lcUsd').textContent = s.unit === 'USDC' ? '= ' + usdTxt(last, 'USDC') : '≈ ' + usdTxt(last, 'SOL');
+  const diff = last - ser.start, pct = diff / ser.start * 100;
+  $('lcChg').textContent = sgn(pct, 2) + ' %'; $('lcChg').className = 'lc-chg mono ' + cls(diff);
+  $('lcChg2').innerHTML = '<span class="' + cls(diff) + '">' + sgn(diff, dd + 1) + ' ' + s.unit + '</span> ' + usdSpan(diff, s.unit, true) + ' sedan start';
+  $('lcWl').innerHTML = '<span class="g">' + wins + ' vinst</span> · <span class="r">' + loss + ' förlust</span> · träff ' + (ser.tr.length ? num(wins / ser.tr.length * 100, 0) + ' %' : '–');
+  const lt = ser.tr[ser.tr.length - 1];
+  $('lcFoot').textContent = 'tryck eller dra på grafen för detaljer · ' + ser.tr.length + ' affärer' + (lt ? ' · senast ' + (lt.exL || '') : '') + ' · realiserat';
+  tagUsd();
+  const Wd = Math.max(280, Math.round(box.clientWidth || 346)), H = 200;
+  const key = s.id + '|' + n + '|' + last.toFixed(5) + '|' + Wd;
+  if (key === CH.key) return; CH.key = key;
+  const pL = 6, pR = 56, pT = 16, pB = 140, vT = 150, vB = 176, pW = Wd - pL - pR;
+  const vals = ser.pts.map(p => p.v); const lo = Math.min(...vals, ser.start), hi = Math.max(...vals, ser.start); const pad = (hi - lo) * 0.14 || 0.01 * ser.start;
+  const a = lo - pad, b = hi + pad;
+  const X = i => pL + i / (n - 1) * pW, Y = v => pT + (1 - (v - a) / (b - a)) * (pB - pT);
+  const xs = vals.map((v, i) => X(i)), ys = vals.map(Y);
+  const line = ys.map((y, i) => (i ? 'L' : 'M') + xs[i].toFixed(1) + ' ' + y.toFixed(1)).join(' ');
+  const mkEma = (p, col, op) => { const e = ema(vals, p); return '<path class="lc-ema" d="' + e.map((v, i) => (i ? 'L' : 'M') + xs[i].toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ') + '" stroke="' + col + '" opacity="' + op + '" pathLength="1"/>'; };
+  let g = '<svg viewBox="0 0 ' + Wd + ' ' + H + '" width="' + Wd + '" height="' + H + '" role="img" aria-label="Saldo-kurva">';
+  g += '<defs><linearGradient id="lcg" gradientUnits="userSpaceOnUse" x1="' + pL + '" y1="0" x2="' + (Wd - pR) + '" y2="0"><stop offset="0" stop-color="' + C.a3 + '"/><stop offset=".5" stop-color="' + C.kl + '"/><stop offset="1" stop-color="' + (up ? C.lime : C.pink) + '"/></linearGradient>' +
+    '<linearGradient id="lcf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (up ? C.teal : C.pink) + '" stop-opacity=".34"/><stop offset="1" stop-color="' + C.a3 + '" stop-opacity="0"/></linearGradient>' +
+    '<filter id="lcb" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>';
+  for (let k = 0; k < 5; k++) { const y = pT + k / 4 * (pB - pT), v = b - k / 4 * (b - a); g += '<line class="lc-grid" x1="' + pL + '" x2="' + (Wd - pR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/><text class="lc-ax" x="' + (Wd - pR + 5) + '" y="' + (y + 3).toFixed(1) + '">' + num(v, s.unit === 'USDC' ? 1 : 2) + '</text>'; }
+  g += '<path class="lc-area" d="' + line + ' L' + xs[n - 1].toFixed(1) + ' ' + pB + ' L' + xs[0].toFixed(1) + ' ' + pB + ' Z" fill="url(#lcf)"/>';
+  const mxv = Math.max(...ser.tr.map(t => Math.abs(t.pnl)), 1e-9);
+  ser.tr.forEach((t, i) => { const h = Math.max(2, Math.abs(t.pnl) / mxv * (vB - vT)), bw = Math.max(2, Math.min(9, pW / n * 0.6)); g += '<rect class="lc-vol" style="--i:' + i + '" x="' + (xs[i + 1] - bw / 2).toFixed(1) + '" y="' + (vB - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1" fill="' + (t.pnl > 0 ? C.g : C.r) + '"/>'; });
+  g += '<text class="lc-ax" x="' + pL + '" y="' + (vT - 3) + '" fill="#6f6890">resultat per affär</text>';
+  const ys0 = Y(ser.start); g += '<line class="lc-start" x1="' + pL + '" x2="' + (Wd - pR) + '" y1="' + ys0.toFixed(1) + '" y2="' + ys0.toFixed(1) + '"/><rect x="' + pL + '" y="' + (ys0 - 12).toFixed(1) + '" width="62" height="10" rx="3" fill="#04060a" opacity=".8"/><text class="lc-ax" x="' + (pL + 3) + '" y="' + (ys0 - 4).toFixed(1) + '" fill="' + C.kol + '">START ' + num(ser.start, s.unit === 'USDC' ? 0 : 2) + '</text>';
+  g += mkEma(8, C.kl, .75) + mkEma(3, C.kol, .85);
+  g += '<path class="lc-glow" d="' + line + '" stroke="' + (up ? C.teal : C.pink) + '" filter="url(#lcb)"/><path class="lc-line" id="lcLine" d="' + line + '" stroke="url(#lcg)" pathLength="1"/>';
+  // markörer
+  const tagIdx = new Set(); tagIdx.add(n - 1);
+  let bi = 0, wi = 0; ser.tr.forEach((t, i) => { if (t.pnl > ser.tr[bi].pnl) bi = i; if (t.pnl < ser.tr[wi].pnl) wi = i; }); if (ser.tr.length) { tagIdx.add(bi + 1); tagIdx.add(wi + 1); }
+  ser.tr.forEach((t, i) => { const x = xs[i + 1], y = ys[i + 1], w = t.pnl > 0, c = w ? C.g : C.r;
+    const big = tagIdx.has(i + 1); g += '<g class="lc-mk" style="--i:' + i + '">' + (big ? '<path d="' + (w ? 'M' + (x - 3.5) + ' ' + (y + 9) + ' L' + x + ' ' + (y + 4) + ' L' + (x + 3.5) + ' ' + (y + 9) + ' Z' : 'M' + (x - 3.5) + ' ' + (y - 9) + ' L' + x + ' ' + (y - 4) + ' L' + (x + 3.5) + ' ' + (y - 9) + ' Z') + '" fill="' + c + '"/>' : '') + '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (big ? 3 : 1.7) + '" fill="' + c + '" stroke="#04060a" stroke-width="' + (big ? 1.2 : .6) + '"/></g>'; });
+  const placed = [];
+  [...tagIdx].sort((p, q) => q - p).forEach(k => { const t = ser.pts[k].t; if (!t) return; const w = t.pnl > 0, txt = (w ? 'Sälj ' : 'Stopp ') + sgn(t.pnl, s.unit === 'USDC' ? 2 : 3), tw = txt.length * 5.1 + 10;
+    const tx = Math.max(pL, Math.min(Wd - pR - tw - 6, xs[k] - tw / 2)), ty = w ? Math.max(pT - 6, ys[k] - 22) : Math.min(pB - 12, ys[k] + 11);
+    if (placed.some(q => tx < q[0] + q[2] + 3 && tx + tw + 3 > q[0] && ty < q[1] + 15 && ty + 15 > q[1])) return; placed.push([tx, ty, tw]);
+    g += '<g class="lc-tag" style="--i:' + k + '"><rect x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" width="' + tw.toFixed(1) + '" height="13" rx="4" fill="' + (w ? '#07381f' : '#3a0a16') + '" stroke="' + (w ? C.g : C.r) + '" stroke-width=".8"/><text x="' + (tx + tw / 2).toFixed(1) + '" y="' + (ty + 9.4).toFixed(1) + '" text-anchor="middle" fill="' + (w ? C.g : '#ff6b86') + '">' + esc(txt) + '</text></g>'; });
+  // x-axel
+  [0, Math.round((n - 1) / 3), Math.round(2 * (n - 1) / 3), n - 1].filter((v, i, arr) => arr.indexOf(v) === i).forEach((k, j, arr) => { const t = ser.pts[k].t; const lb = k === 0 ? 'start' : ((t && t.exL) || '').split(' ')[0]; g += '<text class="lc-ax" x="' + xs[k].toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + (k === 0 ? 'start' : k === n - 1 ? 'end' : 'middle') + '">' + esc(lb) + '</text>'; });
+  // nuvarande värde
+  const ly = ys[n - 1], tc = up ? C.g : C.r, ty2 = Math.max(pT + 2, Math.min(pB - 30, ly - 8));
+  g += '<line class="lc-now" x1="' + xs[n - 1].toFixed(1) + '" x2="' + (Wd - pR + 2) + '" y1="' + ly.toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="' + tc + '"/>';
+  g += '<g class="lc-ptag"><rect x="' + (Wd - pR + 6) + '" y="' + ty2.toFixed(1) + '" width="' + (pR - 8) + '" height="16" rx="4" fill="' + tc + '"/><text x="' + (Wd - pR / 2 + 2).toFixed(1) + '" y="' + (ty2 + 11.2).toFixed(1) + '" text-anchor="middle" fill="#04060a" font-weight="700">' + num(last, dd) + '</text>' +
+    '<rect x="' + (Wd - pR + 6) + '" y="' + (ty2 + 18).toFixed(1) + '" width="' + (pR - 8) + '" height="14" rx="4" fill="#2a2306" stroke="' + C.kol + '" stroke-width=".8"/><text id="lcTagUsd" x="' + (Wd - pR / 2 + 2).toFixed(1) + '" y="' + (ty2 + 28).toFixed(1) + '" text-anchor="middle" fill="' + C.kol + '"></text></g>';
+  g += '<circle class="lc-ping" cx="' + xs[n - 1].toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="4" stroke="' + tc + '"/><circle class="lc-dot" cx="' + xs[n - 1].toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="3.6" fill="' + tc + '" stroke="#fff" stroke-width="1.2"/>';
+  g += '<line id="lcCross" class="lc-cross" y1="' + pT + '" y2="' + vB + '" x1="0" x2="0" hidden/><circle id="lcCdot" r="4.5" fill="none" stroke="#fff" stroke-width="1.5" hidden/>';
+  g += '</svg>';
+  box.innerHTML = g;
+  CH.geo = { xs, ys, pL, pR, pW, Wd, ser, s, pT, vB };
+  tagUsd();
+}
+function tagUsd() { const t = $('lcTagUsd'); if (!t || !CH.geo) return; const ser = CH.geo.ser; t.textContent = CH.geo.s.unit === 'USDC' ? '$' + num(ser.pts[ser.pts.length - 1].v, 0) : (PX.usd ? '$' + num(ser.pts[ser.pts.length - 1].v * PX.usd, 0) : '$ –'); }
+function chartHover(clientX, show) {
+  const G = CH.geo, tip = $('lcTip'); if (!G) return;
+  const r = $('lcSvg').getBoundingClientRect(); const px = clientX - r.left;
+  const cross = $('lcCross'), cd = $('lcCdot'); if (!cross) return;
+  if (!show) { cross.setAttribute('hidden', ''); cd.setAttribute('hidden', ''); tip.hidden = true; return; }
+  let i = Math.round((px - G.pL) / G.pW * (G.xs.length - 1)); i = Math.max(0, Math.min(G.xs.length - 1, i));
+  const x = G.xs[i], y = G.ys[i], p = G.ser.pts[i], t = p.t, u = G.s.unit, dd = dec(G.s);
+  cross.removeAttribute('hidden'); cd.removeAttribute('hidden'); cross.setAttribute('x1', x); cross.setAttribute('x2', x); cd.setAttribute('cx', x); cd.setAttribute('cy', y);
+  tip.innerHTML = i === 0 ? '<b>START</b><br>saldo ' + num(p.v, dd) + ' ' + u + (u === 'SOL' ? ' ' + usdSpan(p.v, 'SOL', false) : '')
+    : '<b style="color:' + (BOTC[t.bot] || '#fff') + '">' + esc(t.bot) + '</b> $' + esc(t.sym) + ' <span class="dim">' + esc(t.exL || '') + (t.why ? ' · ' + esc(t.why) : '') + '</span><br><span class="' + cls(t.pnl) + '">' + sgn(t.pnl, dd + 1) + ' ' + u + '</span> ' + usdSpan(t.pnl, u, true) + ' · saldo ' + num(p.v, dd) + ' ' + usdSpan(p.v, u, false);
+  tip.hidden = false; const tw = tip.offsetWidth; tip.style.left = Math.max(2, Math.min(r.width - tw - 2, x - tw / 2)) + 'px';
+  clearTimeout(CH.tipT); if (!show.hold) CH.tipT = setTimeout(() => chartHover(0, false), 5000);
+}
+function initChart() {
+  chartTabs();
+  $('lcTabs').addEventListener('click', e => { const b = e.target.closest('.lct'); if (!b) return; CH.sel = b.dataset.id; CH.key = ''; chartTabs(); renderChart(); });
+  const box = $('lcSvg'); let drag = false;
+  box.addEventListener('pointerdown', e => { drag = true; chartHover(e.clientX, { hold: true }); }, { passive: true });
+  box.addEventListener('pointermove', e => { if (drag || e.pointerType === 'mouse') chartHover(e.clientX, { hold: drag }); }, { passive: true });
+  const end = () => { if (drag) { drag = false; clearTimeout(CH.tipT); CH.tipT = setTimeout(() => chartHover(0, false), 4000); } };
+  box.addEventListener('pointerup', end, { passive: true }); box.addEventListener('pointercancel', () => { drag = false; chartHover(0, false); }, { passive: true });
+  box.addEventListener('mouseleave', () => chartHover(0, false));
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { CH.key = ''; renderChart(); }, 200); });
+}
+
+/* ticker med senaste stängda affärer (riktiga) */
+let tkKey = '';
+function renderTicker(d) {
+  const tr = (d.trades || []).slice().sort((a, b) => Date.parse(b.ex) - Date.parse(a.ex)).slice(0, 14);
+  const key = tr.map(tkey).join(','); if (key === tkKey) { tickerUsd(); return; } tkKey = key;
+  const one = tr.map(t => '<span class="tki"><b style="color:' + (BOTC[t.bot] || '#c7d2e0') + '">' + esc(t.bot) + '</b> $' + esc(t.sym) + ' <em class="' + cls(t.pnl) + '">' + sgn(t.pnl, t.unit === 'USDC' ? 2 : 4) + ' ' + esc(t.unit || '') + '</em> <span class="usd tku" data-p="' + t.pnl + '" data-u="' + esc(t.unit || '') + '"></span></span>').join('<i class="tks">◆</i>');
+  $('ticker').innerHTML = one ? '<span class="tkr">' + one + '<i class="tks">◆</i></span><span class="tkr" aria-hidden="true">' + one + '<i class="tks">◆</i></span>' : '';
+  tickerUsd();
+}
+function tickerUsd() { document.querySelectorAll('#ticker .tku').forEach(el => { el.textContent = (el.dataset.u === 'USDC' ? '' : '≈ ') + usdTxt(+el.dataset.p, el.dataset.u, true); }); }
+
+/* små kurvor och puls i botkorten */
+function sparkHTML(id, c) {
+  const d = S.d; const sid = { a3: 'a3', kol: 'kol', pp: 'pp' }[id];
+  const ser = sid ? seriesOf(d, SERS.find(x => x.id === sid)) : null;
+  if (!ser || ser.pts.length < 2) return '<div class="spk ecg" style="--bc:' + c + '"><svg viewBox="0 0 300 30" preserveAspectRatio="none"><path class="ecgb" d="M0 15 H70 l5 -3 l5 3 H110 l6 -13 l8 26 l6 -18 l5 5 H190 l5 -3 l5 3 H300" pathLength="1"/><path class="ecgl" d="M0 15 H70 l5 -3 l5 3 H110 l6 -13 l8 26 l6 -18 l5 5 H190 l5 -3 l5 3 H300" pathLength="1"/></svg><span class="spl mono">puls · lever</span></div>';
+  const vals = ser.pts.map(p => p.v), lo = Math.min(...vals), hi = Math.max(...vals), rg = (hi - lo) || 1, n = vals.length;
+  const xy = vals.map((v, i) => [i / (n - 1) * 300, 4 + (1 - (v - lo) / rg) * 22]);
+  const path = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const l = xy[n - 1], up = vals[n - 1] >= vals[0];
+  return '<div class="spk" style="--bc:' + c + '"><svg viewBox="0 0 300 30" preserveAspectRatio="none"><path class="spa" d="' + path + ' L300 30 L0 30 Z" fill="' + c + '"/><path class="spg" d="' + path + '" pathLength="1" stroke="' + c + '"/></svg><i class="spd" style="top:' + (l[1] / 30 * 100).toFixed(1) + '%;background:' + (up ? C.g : C.r) + '"></i><span class="spl mono">' + (n - 1) + ' affärer · ' + (up ? '▲' : '▼') + ' ' + num(vals[n - 1], ser.s.unit === 'USDC' ? 2 : 3) + '</span></div>';
+}
+function glitch(el) { if (REDUCED || !el) return; el.classList.remove('gl'); void el.offsetWidth; el.classList.add('gl'); }
+function renderWticks(d) {
+  const tr = (d.trades || []).slice().sort((a, b) => Date.parse(a.ex) - Date.parse(b.ex)).filter(t => t.pnl != null).slice(-36);
+  const mxS = Math.max(...tr.filter(t => t.unit !== 'USDC').map(t => Math.abs(t.pnl)), 1e-9), mxU = Math.max(...tr.filter(t => t.unit === 'USDC').map(t => Math.abs(t.pnl)), 1e-9);
+  $('wticks').innerHTML = tr.map((t, i) => { const k = Math.abs(t.pnl) / (t.unit === 'USDC' ? mxU : mxS); return '<i style="--a:' + (i * 360 / tr.length).toFixed(1) + 'deg;--h:' + (5 + 8 * k).toFixed(1) + 'px;--c:' + (t.pnl > 0 ? C.g : C.r) + '"></i>'; }).join('');
+}
+
+initChart();
 initTouch();
 try { const c = JSON.parse(localStorage.getItem('lb2_cache')); if (c && c.d) { S.d = c.d; S.at = c.at; } } catch (e) {}
 clockTick();

@@ -64,7 +64,7 @@ main{padding:12px 12px calc(26px + env(safe-area-inset-bottom))}
 .node small{display:block;font-size:9px;color:var(--dim);margin-top:1px}
 .chart{position:relative;min-width:0}
 .chart svg{width:100%;height:110px;display:block}
-.chart .cl{fill:none;stroke-width:2.2;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:0;animation:draw 2.4s ease-out}
+.chart .cl{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;animation:draw 2.4s ease-out}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .chart .cdot{animation:pulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .cax{display:flex;justify-content:space-between;font-size:8.5px;color:var(--dim);margin-top:2px}
@@ -362,3 +362,95 @@ body.hid *,body.hid *::before,body.hid *::after{animation-play-state:paused!impo
 .pbt small{white-space:normal;line-height:1.25}
 
 .hero .bs{font-size:9.5px}
+
+
+/* ===== v15: levande graf, ticker, botar med puls ===== */
+.ticker{overflow:hidden;white-space:nowrap;border:1px solid rgba(178,107,255,.25);border-radius:99px;background:rgba(10,7,20,.7);margin:2px 0 0;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.tk{display:inline-flex;animation:tkr 70s linear infinite;padding:5px 0;font-family:var(--mono);font-size:10.5px;color:#cfc8e6}
+.tkr{display:inline-flex;align-items:center;gap:0;flex:none}
+.tki{padding:0 8px;white-space:nowrap}.tki b{font-weight:700}.tki em{font-style:normal;font-weight:700}
+.tks{font-style:normal;color:#4b3f72;font-size:8px;padding:0 4px}
+@keyframes tkr{to{transform:translateX(-50%)}}
+.livechart{margin-top:10px;padding:11px 10px 9px;border-color:rgba(45,255,200,.38);box-shadow:0 0 34px -14px rgba(45,255,200,.55),0 8px 30px -18px #000;background:linear-gradient(170deg,rgba(14,22,34,.82),rgba(6,6,14,.96) 60%)}
+.lc-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.lc-lbl{font-size:8.5px;letter-spacing:.12em;color:#9c94bb}
+.lc-val{display:flex;align-items:baseline;gap:5px;margin-top:3px}
+.lc-val b{font-size:30px;font-weight:700;letter-spacing:-1px;color:#2dffc8;text-shadow:0 0 16px rgba(45,255,200,.7);font-variant-numeric:tabular-nums}
+.lc-val small{font-size:11px;color:#9fe9d4}
+.lc-usd{font-size:13px;font-weight:700;color:#ffe14d;text-shadow:0 0 10px rgba(255,225,77,.4);margin-top:1px}
+.lc-r{text-align:right;min-width:0}
+.livepill{display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:700;letter-spacing:.1em;color:#1dff8e;border:1px solid rgba(29,255,142,.4);background:rgba(29,255,142,.08);border-radius:99px;padding:2px 8px}
+.lc-chg{font-size:20px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.lc-chg2{font-size:9.5px;color:#b9b2d4;margin-top:1px;white-space:nowrap}
+.lc-wl{font-size:9.5px;color:#9c94bb;margin-top:3px;white-space:nowrap}
+.lc-tabs{display:flex;gap:6px;margin:8px 0 4px;overflow-x:auto;scrollbar-width:none}
+.lc-tabs::-webkit-scrollbar{display:none}
+.lct{flex:none;font-family:var(--mono);font-size:10.5px;font-weight:600;padding:5px 11px;border-radius:99px;color:color-mix(in srgb,var(--bc) 80%,#fff);border:1px solid color-mix(in srgb,var(--bc) 40%,transparent);background:color-mix(in srgb,var(--bc) 8%,#080710);transition:all .25s}
+.lct.on{color:#04060a;background:var(--bc);border-color:var(--bc);box-shadow:0 0 14px -2px var(--bc)}
+.lc-box{position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#05080f,#04050b);border:1px solid #121a2a;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.lc-svg{min-height:200px}
+.lc-svg svg{display:block;width:100%;height:auto}
+.lc-glint{position:absolute;top:0;bottom:0;width:22%;left:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);animation:sweep 5.5s linear infinite;pointer-events:none}
+.lc-grid{stroke:rgba(255,255,255,.06);stroke-width:1;shape-rendering:crispEdges}
+.lc-ax{font:8.5px var(--mono);fill:#7d7892}
+.lc-start{stroke:#ffe14d;stroke-opacity:.55;stroke-width:1;stroke-dasharray:4 4}
+.lc-line,.lc-glow,.lc-ema{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.lc-line{stroke-width:2.4;stroke-dasharray:1;stroke-dashoffset:1;animation:lcdraw 1.8s cubic-bezier(.3,.6,.2,1) forwards}
+.lc-glow{stroke-width:6;opacity:.5;stroke-dasharray:1;stroke-dashoffset:1;animation:lcdraw 1.8s cubic-bezier(.3,.6,.2,1) forwards}
+.lc-glow{pathLength:1}
+.lc-ema{stroke-width:1.1;stroke-dasharray:1;stroke-dashoffset:1;animation:lcdraw 2.2s .2s ease-out forwards}
+@keyframes lcdraw{to{stroke-dashoffset:0}}
+.lc-area{animation:fadein 1.6s .4s ease-out both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.lc-vol{opacity:.75;transform-box:fill-box;transform-origin:bottom;animation:grow .7s ease-out both;animation-delay:calc(var(--i) * 25ms + .3s)}
+.lc-mk,.lc-tag{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * 40ms + .5s);transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+.lc-tag text{font:700 8.5px var(--mono)}
+.lc-now{stroke-width:1;stroke-dasharray:3 3;opacity:.7}
+.lc-ptag{animation:fadein .6s 1.4s both}
+.lc-ptag text{font:700 9.5px var(--mono)}
+.lc-ptag rect:first-child{filter:drop-shadow(0 0 5px currentColor);animation:tagglow 2s ease-in-out infinite}
+@keyframes tagglow{50%{opacity:.78}}
+.lc-dot{animation:pulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.lc-ping{fill:none;stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:ping 1.8s ease-out infinite}
+@keyframes ping{from{transform:scale(.8);opacity:.9}to{transform:scale(4.2);opacity:0}}
+.lc-cross{stroke:#fff;stroke-opacity:.6;stroke-width:1;stroke-dasharray:3 3}
+.lc-tip{position:absolute;top:4px;left:0;z-index:3;max-width:80%;font-size:10px;line-height:1.45;color:#e6edf6;background:rgba(8,6,18,.94);border:1px solid rgba(178,107,255,.5);border-radius:9px;padding:5px 8px;box-shadow:0 4px 18px -4px #000;pointer-events:none}
+.lc-tip[hidden]{display:none}
+.lc-foot{font-size:8.5px;color:#6f6890;margin-top:6px;text-align:center;letter-spacing:.02em}
+.pbars{display:none}
+/* hjul: ring av vinst/förlust-streck (längd = storlek på affären) */
+.wticks{position:absolute;inset:0;animation:spinrev 90s linear infinite}
+.wticks i{position:absolute;left:50%;top:50%;width:3px;height:var(--h);margin:calc(var(--h) / -2) 0 0 -1.5px;border-radius:2px;background:var(--c);box-shadow:0 0 6px var(--c);transform:rotate(var(--a)) translateY(-92px)}
+/* balans-glitch när saldot ändras */
+.gl{animation:glitch .7s steps(2,end)}
+@keyframes glitch{0%{text-shadow:2px 0 #ff3b5c,-2px 0 #22e0ff;transform:translateX(-2px)}25%{text-shadow:-2px 0 #ff3b5c,2px 0 #22e0ff;transform:translateX(2px)}50%{text-shadow:1px 0 #ff3b5c,-1px 0 #22e0ff;transform:none}100%{transform:none}}
+/* botkort: puls/kurva + equalizer */
+.spk{position:relative;height:32px;margin:8px 0 2px;border-radius:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--bc) 10%,transparent),transparent);overflow:hidden}
+.spk svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.spa{opacity:.14}
+.spg,.ecgb,.ecgl{fill:none;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 0 3px var(--bc))}
+.spg{stroke-dasharray:1;stroke-dashoffset:1;animation:lcdraw 1.6s ease-out forwards}
+.ecgb{stroke:var(--bc);opacity:.28}
+.ecgl{stroke:var(--bc);stroke-dasharray:.14 .86;animation:ecg 2.6s linear infinite}
+@keyframes ecg{from{stroke-dashoffset:.14}to{stroke-dashoffset:-.86}}
+.spd{position:absolute;right:2px;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;box-shadow:0 0 8px currentColor;animation:pulse 1.4s ease-in-out infinite}
+.spl{position:absolute;left:8px;bottom:2px;font-size:8.5px;color:#cfc8e6;text-shadow:0 1px 3px #000}
+.eq{display:inline-flex;align-items:flex-end;gap:1.5px;height:9px;margin-left:6px;vertical-align:middle}
+.eq b{display:block;width:2px;background:var(--bc);border-radius:1px;animation:eq 1s ease-in-out infinite}
+.eq b:nth-child(2){animation-delay:-.35s}.eq b:nth-child(3){animation-delay:-.7s}
+@keyframes eq{0%,100%{height:3px}50%{height:9px}}
+.chip .cn{justify-content:flex-start}.chip .cn i{margin-left:auto}
+@media (prefers-reduced-motion:reduce){.tk{animation:none}.ticker{overflow-x:auto}.lc-line,.lc-glow,.lc-ema,.spg{stroke-dashoffset:0!important}.lc-mk,.lc-tag,.lc-ptag,.lc-vol,.lc-area{opacity:1!important;transform:none!important}}
+
+.lc-l{min-width:0;flex:1 1 auto}
+.lc-r{flex:0 1 auto;max-width:56%}
+.lc-chg2,.lc-wl{white-space:normal;line-height:1.35}
+.lc-val b{font-size:28px}
+.lc-chg{font-size:19px}
+.lc-cross[hidden],#lcCdot[hidden]{display:none}
+.hero .bnn{padding-right:3px}
+.lc-wl{font-size:9px}
+.hero .bn{display:block;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;-webkit-text-fill-color:#fff}
+.hero .bnn{display:inline-block;background:linear-gradient(90deg,#fff,#ffb3e6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-right:4px}
+.hero .bn .ver{display:inline-block;margin-top:3px}

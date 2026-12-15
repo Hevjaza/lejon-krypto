@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="app.css?v=14">
+<link rel="stylesheet" href="app.css?v=15">
 <style>html,body{background:#04060a;color:#e6edf6}</style>
 </head>
 <body>
@@ -53,12 +53,33 @@
 </header>
 
 <main>
+  <div class="ticker" id="tickerW" aria-label="Senaste stängda affärer"><div class="tk" id="ticker"></div></div>
+
+  <section class="panel livechart" id="livechart">
+    <div class="lc-head">
+      <div class="lc-l">
+        <div class="lc-lbl mono" id="lcLbl">SALDO · TOTALT</div>
+        <div class="lc-val mono"><b id="lcVal">–</b><small id="lcUnit">SOL</small></div>
+        <div class="lc-usd mono" id="lcUsd">≈ $ –</div>
+      </div>
+      <div class="lc-r">
+        <span class="livepill mono"><i class="gd"></i>LIVE</span>
+        <div class="lc-chg mono" id="lcChg">–</div>
+        <div class="lc-chg2 mono" id="lcChg2"></div>
+        <div class="lc-wl mono" id="lcWl"></div>
+      </div>
+    </div>
+    <div class="lc-tabs" id="lcTabs"></div>
+    <div class="lc-box" id="lcBox"><div class="lc-svg" id="lcSvg"></div><div class="lc-tip mono" id="lcTip" hidden></div><i class="lc-glint"></i></div>
+    <div class="lc-foot mono" id="lcFoot"></div>
+  </section>
+
   <section class="panel wheelcard" id="wheelcard">
     <div class="wc-top mono"><span><i class="gd"></i>AGENTER</span><span class="spinning" id="wcSpin">SKANNAR</span></div>
     <div class="wc-main">
       <div class="wstats mono" id="wstats"></div>
       <div class="wheel" id="wheel" aria-label="Botarna som kretsar runt Lejon Bot">
-        <i class="wdots"></i><i class="wr1"></i><i class="wr2"></i><i class="wr3"></i>
+        <i class="wdots"></i><div class="wticks" id="wticks"></div><i class="wr1"></i><i class="wr2"></i><i class="wr3"></i>
         <div class="orbit" id="orbit"></div>
         <div class="wcore" id="wcore"><img src="icon-192.png" alt=""></div>
       </div>
@@ -110,6 +131,6 @@
     <div class="mono" id="fupd"></div>
   </footer>
 </main>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
