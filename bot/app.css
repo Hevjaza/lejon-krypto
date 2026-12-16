@@ -784,3 +784,10 @@ html.v10lock,html.v10lock body{overscroll-behavior:none}
 .v9core img{animation-duration:4.8s}
 .v9tok .v9tb,.v9tok.v9lk .v9tb{transition:none}
 @media (prefers-reduced-motion:reduce){.v11spin,.v9core img{animation:none!important}}
+
+/* v12 Inställningar */
+.v12set{border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;margin:8px 0;background:rgba(255,255,255,.03)}
+.v12hd small{color:#8a93a6}
+.v12st{margin:8px 0 2px;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#c7d2e0}
+.v12ul{margin:0;padding-left:18px;font-size:13px;line-height:1.45;color:#dfe6f0}
+.v12ev{font-size:12px;color:#9aa3b5}

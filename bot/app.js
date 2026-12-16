@@ -1177,7 +1177,21 @@ function v10Bot(i) {
     curve = '<p class="v10p">Ingen saldokurva – fastwatch har inget eget saldo.</p>';
   }
   const tl = tradesOf(b.name); list = v10h('Senaste 5 affärerna') + (tl.length ? tl.slice(0, 5).map(x => v10trRow(x[0], x[1])).join('') : '<p class="v10p">Inga stängda affärer i datan.</p>');
-  return h + v10kv(rows) + v10h('Kurva') + curve + list + extra + v10note(d);
+  return h + v10kv(rows) + v10h('Kurva') + curve + list + extra + v10Set(b.name, d) + v10note(d);
+}
+// v12: "Inställningar" per bot (köp/behåll/sälj/aktivitet) från bots.json settings (trading-desk/settings/*.json)
+const V12SET = { 'A-3 v2': ['a3-v2', 'a3-v3'], 'fastwatch': ['fastwatch'], 'KOL Watch': ['kol-v1', 'kol-v2'], 'Klan-bot': ['klan-v1', 'klan-v2'] };
+const V12NEW = { 'a3-v3': 'A-3 v3', 'kol-v2': 'KOL v2', 'klan-v2': 'Klan v2' };
+function v10Set(name, d) {
+  const S2 = d.settings || {}, keys = (V12SET[name] || []).filter(k => S2[k]); if (!keys.length) return '';
+  const ul = (t, a) => Array.isArray(a) && a.length ? '<div class="v12st">' + t + '</div><ul class="v12ul">' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
+  return v10h('Inställningar') + keys.map(k => {
+    const o = S2[k], nb = V12NEW[k], tr = nb ? (d.trades || []).filter(x => x.bot === nb) : null;
+    const res = tr ? (tr.length ? tr.length + ' affärer · ' + tr.filter(x => x.pnl > 0).length + ' vinster · ' + (tr.reduce((a, x) => a + x.pnl, 0) >= 0 ? '+' : '') + tr.reduce((a, x) => a + x.pnl, 0).toFixed(4) + ' SOL' : 'inga stängda affärer än') : '';
+    return '<div class="v12set"><div class="v12hd"><b>' + esc(o.bot || k) + '</b> <small>' + esc(o.version || '') + ' · ' + esc(o.status || '') + '</small></div>' +
+      (res ? '<p class="v10p">Resultat: ' + esc(res) + '</p>' : '') +
+      ul('Köp', o.kop) + ul('Behåll', o.behall) + ul('Sälj', o.salj) + ul('Aktivitet', o.aktivitet) + (o.evidens ? '<p class="v10p v12ev">' + esc(o.evidens) + '</p>' : '') + '</div>';
+  }).join('') + '<p class="v10p v12ev">Allt är papper (låtsaspengar). Riktiga pengar först efter plus på papper och ditt ja.</p>';
 }
 const v10DecL = () => (S.d.dec || []).slice().reverse();
 function v10Dec(j) {

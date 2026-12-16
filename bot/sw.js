@@ -1,6 +1,6 @@
 // Lejon Bot: nätverk först (alltid färsk), cache bara som reserv offline. Data hämtas aldrig via cachen.
-const CACHE = 'lejon-bot-v11';
-const SHELL = ['./', './index.html', './app.css?v=19', './app.js?v=19', './manifest.json', './icon-192.png', './apple-touch-icon.png'];
+const CACHE = 'lejon-bot-v12';
+const SHELL = ['./', './index.html', './app.css?v=20', './app.js?v=20', './manifest.json', './icon-192.png', './apple-touch-icon.png'];
 const DATA = 'lejon-bot-data'; // senaste bots.json – bara reserv om nätet saknas
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE && x !== DATA).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
