@@ -11,6 +11,39 @@ const S = { d: null, at: 0, busy: false, err: null, fresh: false, nextAt: Date.n
 const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const POLL_MS = 60000;
 
+/* v18: EN schemaläggare för allt som rör sig: ett requestAnimationFrame-loop (max ~30 fps) för tweens och en enda timer för periodiska jobb.
+   Vilar helt när fliken är dold, och jobb kopplade till ett element körs bara när elementet syns (IntersectionObserver / display:none). */
+const V10T = { jobs: [], anims: new Set(), raf: 0, tm: 0, last: 0 };
+const V10F = { done: 0 };
+const V10VIS = new WeakMap();
+function v10seen(el) {
+  if (typeof el === 'string') el = document.getElementById(el);
+  if (!el || el.offsetParent === null) return false;
+  for (let e = el; e; e = e.parentElement) { const v = V10VIS.get(e); if (v === false) return false; if (v === true) break; }
+  return true;
+}
+function v10every(ms, fn, el) { V10T.jobs.push({ ms, fn, el, next: performance.now() + ms }); v10kick(); }
+function v10anim(fn) { V10T.anims.add(fn); v10kick(); }
+function v10kick() {
+  if (V10T.raf || document.hidden) return;
+  if (V10T.anims.size) { clearTimeout(V10T.tm); V10T.tm = 0; V10T.raf = requestAnimationFrame(v10frame); return; }
+  let nx = Infinity; V10T.jobs.forEach(j => { if (j.next < nx) nx = j.next; });
+  clearTimeout(V10T.tm); V10T.tm = nx < Infinity ? setTimeout(() => { V10T.tm = 0; v10frame(performance.now(), true); }, Math.max(16, nx - performance.now())) : 0;
+}
+function v10frame(now, timer) {
+  V10T.raf = 0; if (document.hidden) return;
+  if (!timer && now - V10T.last < 31) { V10T.raf = requestAnimationFrame(v10frame); return; }
+  V10T.last = now;
+  V10T.anims.forEach(f => { let k = false; try { k = f(now); } catch (e) { console.error(e); } if (!k) V10T.anims.delete(f); });
+  V10T.jobs.forEach(j => { if (now >= j.next - 4) { j.next = now + j.ms; if (!j.el || v10seen(j.el)) { try { j.fn(now); } catch (e) { console.error(e); } } } });
+  v10kick();
+}
+document.addEventListener('visibilitychange', () => {
+  document.documentElement.classList.toggle('v10hid', document.hidden);
+  if (!document.hidden) { const n = performance.now(); V10T.jobs.forEach(j => { if (j.next < n) j.next = n + 30; }); }
+  v10kick();
+});
+
 const num = (x, n) => (x == null || isNaN(x)) ? '–' : Number(x).toLocaleString('sv-SE', { minimumFractionDigits: n, maximumFractionDigits: n });
 const sgn = (x, n) => (x == null || isNaN(x)) ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + num(Math.abs(x), n);
 const cls = x => x > 0 ? 'up' : x < 0 ? 'dn' : '';
@@ -105,10 +138,9 @@ function countUp(id, val, dec, pre) {
   const from = shown[id] == null ? (REDUCED ? val : 0) : shown[id];
   shown[id] = val;
   const fmt = v => (pre === 'sgn' ? sgn(v, dec) : num(v, dec));
-  if (REDUCED || from === val) { el.textContent = fmt(val); return; }
+  if (REDUCED || from === val || !v10seen(el)) { el.textContent = fmt(val); return; }
   const t0 = performance.now(), dur = 900;
-  const step = now => { const k = Math.min(1, (now - t0) / dur); const e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (val - from) * e); if (k < 1) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
+  v10anim(now => { const k = Math.min(1, (now - t0) / dur); const e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (val - from) * e); return k < 1; });
 }
 
 /* ---------- rendering ---------- */
@@ -140,17 +172,20 @@ function render() {
   $('liveTxt').textContent = S.err ? 'Offline' : stale ? 'Gammal' : 'Live';
   $('updTxt').textContent = isNaN(genT) ? '' : 'data ' + hms(genT).slice(0, 5);
 
+  try { renderV9(d); } catch (e) { console.error(e); }
+  const v10rest = () => {
   renderChips(d, sts);
   try { renderChart(); renderTicker(d); renderWticks(d); } catch (e) { console.error(e); }
   try { renderWheel(d, sts); } catch (e) { console.error(e); }
   try { renderV8(d); } catch (e) { console.error(e); }
-  try { renderV9(d); } catch (e) { console.error(e); }
   renderStage(d);
   renderAgents(d, sts, pm);
   renderFocus(d);
   renderPaused();
   try { applyCards(); applyFocus(); } catch (e) { console.error(e); }
   logUpdate(d);
+  };
+  if (!V10F.done) { V10F.done = 1; requestAnimationFrame(() => setTimeout(v10rest, 0)); } else v10rest();
   $('fupd').textContent = 'Data exporterad ' + (isNaN(genT) ? (d.gen || '') : dm(genT)) + ' · hämtad ' + hms(S.at) + ' (Stockholm)';
 }
 
@@ -219,7 +254,7 @@ function renderFocus(d) {
     '<div class="fr"><div class="fp mono ' + cls(t.pnl) + '">' + sgn(t.pnl, u) + ' <small>' + esc(t.unit || '') + '</small></div><div class="fusd mono ' + cls(t.pnl) + '">' + usdSpan(t.pnl, t.unit, true) + '</div><div class="fs mono ' + (t.pnl > 0 ? 'up' : 'dn') + '">' + (t.pnl > 0 ? 'VINST' : 'FÖRLUST') + ' · papper</div></div>';
   $('focus').classList.remove('swap'); void $('focus').offsetWidth; if (!REDUCED) $('focus').classList.add('swap');
 }
-setInterval(() => { if (!document.hidden && S.d && !OPEN.focus) { S.focus++; renderFocus(S.d); } }, 6000);
+v10every(6000, () => { if (S.d && !OPEN.focus) { S.focus++; renderFocus(S.d); } }, 'focus');
 
 /* agentkort */
 function renderAgents(d, sts, pm) {
@@ -270,7 +305,7 @@ function logStep() {
   if (PAUSE.on) { LOG.typing = false; LOG.timer = setTimeout(logStep, 800); return; }
   if (document.hidden || !LOG.lines.length) { LOG.timer = setTimeout(logStep, 1500); return; }
   const line = LOG.lines[LOG.i % LOG.lines.length]; LOG.i++;
-  if (REDUCED) { LOG.shown.push(line); if (LOG.shown.length > 60) LOG.shown.shift(); logRender(); LOG.timer = setTimeout(logStep, 4000); return; }
+  { LOG.shown.push(line); if (LOG.shown.length > 60) LOG.shown.shift(); if (v10seen('logLines')) logRender(); LOG.timer = setTimeout(logStep, REDUCED ? 4000 : 2400); return; }
   const cur = Object.assign({}, line, { typed: '' }); LOG.shown.push(cur); if (LOG.shown.length > 60) LOG.shown.shift();
   let k = 0; LOG.typing = true;
   const tick = () => {
@@ -292,13 +327,13 @@ function clockTick() {
   const left = Math.max(0, Math.ceil((S.nextAt - Date.now()) / 1000));
   $('logNext').textContent = 'nästa kontroll om ' + left + ' s';
 }
-setInterval(() => { if (document.hidden) return; clockTick(); }, 1000);
-setInterval(() => {
-  if (document.hidden || REDUCED) return;
+v10every(1000, () => { clockTick(); v9Clock(); });
+v10every(1800, () => {
+  if (REDUCED) return;
   const chips = document.querySelectorAll('#chips .chip'); if (!chips.length) return;
   chips.forEach(c => c.classList.remove('hot')); chipI = (chipI + 1) % chips.length; chips[chipI].classList.add('hot');
   document.querySelectorAll('#orbit .nd').forEach(n => n.classList.toggle('hot', +n.dataset.i === chipI));
-}, 1800);
+}, 'chips');
 
 /* popup vid ny stängd affär jämfört med förra hämtningen */
 const tkey = t => [t.bot, t.sym, t.ent, t.ex, t.pnl].join('|');
@@ -321,7 +356,7 @@ function showToast(t) {
 
 $('refresh').onclick = () => refresh(true);
 document.addEventListener('visibilitychange', () => { document.body.classList.toggle('hid', document.hidden); if (!document.hidden) { if (Date.now() - S.at > 30000) refresh(); if (Date.now() - PX.at > 60000) fetchPx(); clockTick(); } });
-setInterval(() => refresh(), POLL_MS);
+v10every(POLL_MS, () => refresh());
 
 /* ---------- v12: pekskärm – loggen går att skrolla och trycka på, kort går att fälla ut ---------- */
 const OPEN = { log: new Set(), cards: new Set(), focus: false };
@@ -500,7 +535,7 @@ function verdictShow(flip) {
   [$('wheel'), document.querySelector('.wright')].forEach(el => { el.className = el.className.replace(/\bv-\w+/g, '').trim() + ' v-' + m[1]; });
   if (flip && !REDUCED) { v.classList.remove('flip'); void v.offsetWidth; v.classList.add('flip'); }
 }
-setInterval(() => { if (document.hidden || REDUCED || !S.d) return; const v = $('verdict'); if (!v) return; v.classList.remove('flip'); void v.offsetWidth; v.classList.add('flip'); }, 4500);
+v10every(4500, () => { if (REDUCED || !S.d) return; const v = $('verdict'); if (!v) return; v.classList.remove('flip'); void v.offsetWidth; v.classList.add('flip'); }, 'verdict');
 
 function renderPbars(d) {
   const tr = (d.trades || []).slice().sort((a, b) => Date.parse(a.ex) - Date.parse(b.ex)).filter(t => t.unit !== 'USDC' && t.pnl != null).slice(-28);
@@ -733,9 +768,8 @@ function v8Aim() {
     '<circle cx="' + tx.toFixed(1) + '" cy="' + ty.toFixed(1) + '" r="' + (t.width / 2 + 9).toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="1.2"/>';
 }
 let v8raf = 0, v8aimUntil = 0;
-function v8AimLoop(ms) { v8aimUntil = Math.max(v8aimUntil, performance.now() + ms); if (v8raf) return;
-  const f = () => { v8Aim(); if (performance.now() < v8aimUntil && !document.hidden) v8raf = requestAnimationFrame(f); else { v8raf = 0; v8Aim(); } };
-  v8raf = requestAnimationFrame(f); }
+function v8AimLoop(ms) { if (!v10seen('wheelcard')) return; v8aimUntil = Math.max(v8aimUntil, performance.now() + ms); if (v8raf) return; v8raf = 1;
+  v10anim(now => { v8Aim(); if (now < v8aimUntil) return true; v8raf = 0; return false; }); }
 
 /* positionskort: A-3 v2:s öppna pappersaffärer med senaste multipel */
 function renderV8Pos(d) {
@@ -804,10 +838,10 @@ function renderV8(d) {
     : 'siktar på <b>$' + esc(lo ? lo.term : '–') + '</b> – högst poäng bland X-trenderna' + (ld ? ' · senaste A-3-beslut: $' + esc(ld.sym) : '') + ' · bågen = X-poäng 0–100';
   v8AimLoop(1300);
 }
-setInterval(() => {
-  if (document.hidden || REDUCED || !S.d) return;
+v10every(4500, () => {
+  if (REDUCED || !S.d) return;
   V8.step++; v8Spin(); v8AimLoop(1300);
-}, 4500);
+}, 'wheelcard');
 window.addEventListener('resize', () => v8AimLoop(300));
 
 
@@ -844,11 +878,11 @@ function v9Events(d) {
   const ev = [];
   (d.trades || []).forEach(t => {
     const u = t.unit || 'SOL', te = Date.parse(t.ent), tx = Date.parse(t.ex);
-    if (!isNaN(te)) ev.push({ t: te, k: 'KÖP', bot: t.bot, sym: t.sym, why: 'papper · insats ' + num(t.stake, u === 'USDC' ? 2 : 3) + ' ' + u, size: t.stake, unit: u });
-    if (!isNaN(tx)) { const stop = t.pnl <= 0 && /SL|STOP/i.test(t.why || ''); ev.push({ t: tx, k: stop ? 'STOPP' : 'SÄLJ', bot: t.bot, sym: t.sym, why: (t.why || 'stängd') + (t.hold_h != null ? ' · höll ' + (t.hold_h < 1 ? Math.round(t.hold_h * 60) + ' min' : num(t.hold_h, 1) + ' h') : ''), pnl: t.pnl, unit: u }); }
+    if (!isNaN(te)) ev.push({ t: te, k: 'KÖP', bot: t.bot, sym: t.sym, why: 'papper · insats ' + num(t.stake, u === 'USDC' ? 2 : 3) + ' ' + u, size: t.stake, unit: u, tr: t });
+    if (!isNaN(tx)) { const stop = t.pnl <= 0 && /SL|STOP/i.test(t.why || ''); ev.push({ t: tx, k: stop ? 'STOPP' : 'SÄLJ', bot: t.bot, sym: t.sym, why: (t.why || 'stängd') + (t.hold_h != null ? ' · höll ' + (t.hold_h < 1 ? Math.round(t.hold_h * 60) + ' min' : num(t.hold_h, 1) + ' h') : ''), pnl: t.pnl, unit: u, tr: t }); }
   });
-  (((d.base || {}).a3 || {}).open || []).forEach(o => { const t = v9LocalT(o[1], d); if (!isNaN(t)) ev.push({ t, k: 'KÖP', bot: 'A-3 v2', sym: o[0], why: 'papper · öppen · nu ' + num(o[2], 2) + '×', size: o[4], unit: 'SOL', open: 1 }); });
-  (d.dec || []).forEach(x => { const t = Date.parse(x.ts); if (isNaN(t)) return; const k = x.k === 'GODKÄND' ? 'OK' : x.k; ev.push({ t, k, bot: 'A-3 v2', sym: x.sym, why: x.why || '', skip: k !== 'KÖP' && k !== 'OK' }); });
+  (((d.base || {}).a3 || {}).open || []).forEach(o => { const t = v9LocalT(o[1], d); if (!isNaN(t)) ev.push({ t, k: 'KÖP', bot: 'A-3 v2', sym: o[0], why: 'papper · öppen · nu ' + num(o[2], 2) + '×', size: o[4], unit: 'SOL', open: 1, op: o }); });
+  (d.dec || []).forEach(x => { const t = Date.parse(x.ts); if (isNaN(t)) return; const k = x.k === 'GODKÄND' ? 'OK' : x.k; ev.push({ t, k, bot: 'A-3 v2', sym: x.sym, why: x.why || '', skip: k !== 'KÖP' && k !== 'OK', dec: x }); });
   ev.sort((a, b) => b.t - a.t);
   return ev;
 }
@@ -870,7 +904,6 @@ function v9Header(d) {
   $('v9sub2').textContent = '7 agenter · ' + nt + ' trender · bara papper';
 }
 function v9Clock() { const el = $('v9clock'); if (el) el.textContent = new Date().toLocaleTimeString('sv-SE', { timeZone: TZ }); }
-setInterval(() => { if (!document.hidden) v9Clock(); }, 1000);
 
 /* ---- hjulet ---- */
 const v9Terms = d => (Array.isArray(d.terms) ? d.terms : []).filter(t => t && t.term).slice(0, 8);
@@ -889,12 +922,12 @@ function v9Build(d) {
   tr.forEach((t, i) => { const a0 = -90 + i * slot + 1.5, len = 3 + 10 * Math.abs(t.pnl) / mx; o += '<path class="v9seg" d="' + v9arc(V9RR, a0, a0 + len) + '" stroke="' + (t.pnl > 0 ? '#22d3a0' : '#ff2d55') + '"/>'; });
   for (let i = 0; i < 24; i += 6) { const p = v9pt(V9RR - 7, -90 + i * slot + 13.5), q = v9pt(V9RR + 7, -90 + i * slot + 13.5); o += '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="#ffd60a" stroke-width="2.4" stroke-linecap="round"/>'; }
   o += '<line id="v9aim" class="v9aim" x1="170" y1="170" x2="170" y2="170"/><circle id="v9lockc" class="v9lockc" cx="-50" cy="-50" r="22"/></svg>';
-  o += ts.map((t, k) => { const a = -90 + k * 360 / n, p = v9pt(V9RR, a); return '<div class="v9tok" data-k="' + k + '" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px;--cc:' + v9col(t.term) + '"><div class="v9cu"><b class="v9tb">' + esc(v9ini(t.term)) + '</b><span class="v9tl"><b>$' + esc(String(t.term).toUpperCase()) + '</b><small>poäng ' + int(t.score) + '</small></span></div></div>'; }).join('');
+  o += ts.map((t, k) => { const a = -90 + k * 360 / n, p = v9pt(V9RR, a); return '<div class="v9tok" data-k="' + k + '" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px;--cc:' + v9col(t.term) + '"><button type="button" class="v9cu v10b" data-v10="term" data-k="' + k + '" aria-label="X-trend $' + esc(String(t.term).toUpperCase()) + ', poäng ' + int(t.score) + '"><b class="v9tb">' + esc(v9ini(t.term)) + '</b><span class="v9tl"><b>$' + esc(String(t.term).toUpperCase()) + '</b><small>poäng ' + int(t.score) + '</small></span></button></div>'; }).join('');
   $('v9outer').innerHTML = o;
   // inre ring: botarna som neon-ikoner
   let s = '<svg class="v9svg" viewBox="0 0 340 340">';
   V9BOTS.forEach((b, i) => { const a = -90 + i * 360 / V9BOTS.length + 25, p = v9pt(46, a), q = v9pt(V9RI - 17, a); s += '<line class="v9spk" id="v9spk' + i + '" x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" style="--bc:' + b.c + '"/>'; });
-  s += '</svg>' + V9BOTS.map((b, i) => { const a = -90 + i * 360 / V9BOTS.length + 25, p = v9pt(V9RI, a); return '<div class="v9ag' + (b.off ? ' v9off' : '') + '" data-i="' + i + '" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px;--bc:' + b.c + '"><div class="v9au"><svg viewBox="0 0 24 24">' + b.ico + '</svg><span class="v9an">' + esc(b.name) + (b.off ? ' · pausad' : '') + '</span></div></div>'; }).join('');
+  s += '</svg>' + V9BOTS.map((b, i) => { const a = -90 + i * 360 / V9BOTS.length + 25, p = v9pt(V9RI, a); return '<div class="v9ag' + (b.off ? ' v9off' : '') + '" data-i="' + i + '" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px;--bc:' + b.c + '"><button type="button" class="v9au v10b" data-v10="bot" data-i="' + i + '" aria-label="' + esc(b.name) + (b.off ? ' (pausad)' : '') + '"><svg viewBox="0 0 24 24"><g class="v10glow">' + b.ico + '</g>' + b.ico + '</svg><span class="v9an">' + esc(b.name) + (b.off ? ' · pausad' : '') + '</span></button></div>'; }).join('');
   $('v9inner').innerHTML = s;
   V9.lock = -1; V9.hot = -1;
 }
@@ -918,7 +951,7 @@ function v9Stats(d) {
   const B = d.base || {}, a3 = B.a3 || {}, kol = B.kol || {}, tot = d.a3tot || {};
   const tr = (a3.closed || 0) + (kol.closed || 0), w = (a3.wins || 0) + (kol.wins || 0);
   const S5 = [['AFFÄRER', int(tr), ''], ['SIGNALER', int((B.klan || {}).signals), ''], ['VINSTER', int(w), 'v9g'], ['FÖRLUSTER', int(tr - w), 'v9r'], ['TRÄFF', tr ? num(w / tr * 100, 0) + '%' : '–', 'v9y']];
-  $('v9stats').innerHTML = S5.map(s => '<div class="v9st"><span>' + s[0] + '</span><b class="' + s[2] + '">' + s[1] + '</b></div>').join('');
+  $('v9stats').innerHTML = S5.map(s => '<div class="v9st v10b" role="button" tabindex="0" data-v10="stat" data-s="' + s[0] + '" aria-label="' + s[0] + ' ' + s[1] + ' – detaljer"><span>' + s[0] + '</span><b class="' + s[2] + '">' + s[1] + '</b></div>').join('');
   // höger: vinstrate, bästa affär, tillväxt
   const sol = v9solTr(d); const best = sol.length ? sol.reduce((m, t) => t.pnl > m.pnl ? t : m) : null;
   const st = (a3.eq0 || 0) + (kol.eq0 || 0), bal = (a3.eq0 || 0) + (a3.real || 0) + (a3.unreal || 0) + (kol.equity != null ? kol.equity : (kol.eq0 || 0) + (kol.real || 0));
@@ -933,8 +966,8 @@ function v9Stats(d) {
   else bx.innerHTML = '<div class="v9l">SENASTE EXIT</div><b>–</b>';
   // position
   const op = Array.isArray(a3.open) ? a3.open : []; const pb = $('v9pos');
-  if (!op.length) { pb.className = 'v9pos v9flat'; pb.innerHTML = '<div class="v9l">POSITION · PAPPER</div><div class="v9fl">flat</div><div class="v9fs">väntar på nästa</div>'; }
-  else { const p = op[0], m = p[2]; pb.className = 'v9pos';
+  if (!op.length) { pb.className = 'v9pos v9flat v10b'; pb.innerHTML = '<div class="v9l">POSITION · PAPPER</div><div class="v9fl">flat</div><div class="v9fs">väntar på nästa</div>'; }
+  else { const p = op[0], m = p[2]; pb.className = 'v9pos v10b';
     pb.innerHTML = '<div class="v9l">POSITION · PAPPER</div><div class="v9ps">' + v9coin(p[0]) + '<b>$' + esc(p[0]) + '</b></div>' +
       '<div class="v9pr"><span>köpt</span><b>' + esc(String(p[1] || '').split(' ')[1] || '') + '</b></div><div class="v9pr"><span>insats</span><b>' + num(p[4], 3) + ' SOL</b></div>' +
       '<div class="v9pr"><span>nu</span><b class="' + (m >= 1 ? 'v9g' : 'v9r') + '">' + num(m, 2) + '× · ' + sgn(p[3], 4) + '</b></div>' +
@@ -944,14 +977,14 @@ function v9Verdict() {
   const d = S.d; if (!d) return; const ev = V9.ev.slice(0, 8); const b = $('v9btn');
   if (!ev.length) { b.textContent = '–'; return; }
   const e = ev[V9.vi % ev.length]; const k = V9K[e.k] || 'block';
-  b.textContent = e.k; b.className = 'v9btn v9k-' + k;
+  b.textContent = e.k; b.className = 'v9btn v10b v9k-' + k;
   if (!REDUCED) { b.classList.remove('v9flip'); void b.offsetWidth; b.classList.add('v9flip'); }
   $('v9vt').textContent = hms(e.t).slice(0, 5) + ' · ' + ((V9.vi % ev.length) + 1) + '/' + ev.length;
   $('v9vs').innerHTML = v9coin(e.sym) + '<b>$' + esc(e.sym) + '</b>';
   $('v9vw').textContent = e.bot + (e.why ? ' · ' + e.why : '');
   v9Hot(e.bot); v9Aim(d, e);
 }
-setInterval(() => { if (document.hidden || !S.d) return; V9.vi++; v9Verdict(); }, 4000);
+v10every(4000, () => { if (!S.d || V10S.open) return; V9.vi++; v9Verdict(); }, 'v9btn');
 
 /* ---- logg som i videon ---- */
 function v9Log() {
@@ -962,7 +995,7 @@ function v9Log() {
     if (e.pnl != null) { r = e.unit === 'USDC' ? sgn(e.pnl, 2).replace(/^([+−]?)/, '$1$') : (v9usd(e.pnl, 'SOL', true) || sgn(e.pnl, 4) + ' SOL'); rc = e.pnl > 0 ? 'v9g' : 'v9r'; }
     else if (e.size != null) { r = 'insats ' + num(e.size, e.unit === 'USDC' ? 2 : 3) + (e.unit === 'USDC' ? ' $' : ' SOL'); rc = 'v9p'; }
     else { r = 'skip'; rc = 'v9d'; }
-    return '<div class="v9lr v9lk-' + k + (i === 0 ? ' v9top1' : '') + (i === 0 && fresh ? ' v9new' : '') + (first && !REDUCED ? ' v9in' : '') + '" style="--i:' + i + '"><span class="v9lt">' + esc(hms(e.t).slice(0, 5)) + '</span><span class="v9bd">' + esc(e.k) + '</span>' + v9coin(e.sym, 13) + '<b class="v9ls">$' + esc(e.sym) + '</b><span class="v9lp ' + rc + '">' + esc(r) + '</span>' +
+    return '<div class="v9lr v9lk-' + k + (i === 0 ? ' v9top1' : '') + (i === 0 && fresh ? ' v9new' : '') + (first && !REDUCED ? ' v9in' : '') + ' v10b" role="button" tabindex="0" data-v10="ev" data-i="' + i + '" style="--i:' + i + '"><span class="v9lt">' + esc(hms(e.t).slice(0, 5)) + '</span><span class="v9bd">' + esc(e.k) + '</span>' + v9coin(e.sym, 13) + '<b class="v9ls">$' + esc(e.sym) + '</b><span class="v9lp ' + rc + '">' + esc(r) + '</span>' +
       '<span class="v9lw">↳ ' + esc(e.bot) + (e.why ? ' · ' + esc(e.why) : '') + (i === 0 ? '<i class="v9cur"></i>' : '') + '</span></div>'; }).join('') || '<div class="v9lw">inga händelser än</div>';
 }
 
@@ -980,10 +1013,10 @@ async function v9Candles(iv, force) {
   let ok = null;
   for (const s of srcs) { try { const c = await s[3](); if (c.length > 5 && c.every(x => isFinite(x.o) && isFinite(x.c) && x.h >= x.l)) { ok = { c, src: s[0], pair: s[1], lbl: s[2], at: Date.now() }; break; } } catch (e) {} }
   V9.busy[iv] = false;
-  if (ok) V9.cd[iv] = ok; else if (!c0) V9.cd[iv] = { err: 1, at: Date.now() };
+  if (ok) { V9.cd[iv] = ok; try { localStorage.setItem('lb_v10cd_' + iv, JSON.stringify(ok)); } catch (e) {} } else if (!c0) V9.cd[iv] = { err: 1, at: Date.now() };
   if (iv === V9.iv) v9Chart();
 }
-setInterval(() => { if (!document.hidden) v9Candles(V9.iv); }, 60000);
+v10every(60000, () => v9Candles(V9.iv));
 function v9Tabs() {
   $('v9ctabs').innerHTML = ['15m', '1h', '4h'].map(k => '<button class="v9tab' + (k === V9.iv ? ' v9sel' : '') + '" data-iv="' + k + '">' + k + '</button>').join('') + '<span class="v9tabn">SOL-kurs · riktig marknad</span>';
 }
@@ -1008,24 +1041,24 @@ function v9Chart() {
     g += '<g class="v9cdl" style="--i:' + i + '"><line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + Y(c.h).toFixed(1) + '" y2="' + Y(c.l).toFixed(1) + '" stroke="' + col + '" stroke-width="1"/><rect x="' + (x - cw * .34).toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + Math.max(1.2, cw * .68).toFixed(1) + '" height="' + Math.max(1, y2 - y1).toFixed(1) + '" fill="' + col + '"/></g>'; });
   // bottarnas affärer som markörer (memecoins – placerade vid SOL-kursen vid samma tid)
   const t0 = cs[0].t, ms = n > 1 ? cs[1].t - cs[0].t : V9IV[V9.iv].ms, idx = t => { const i = Math.floor((t - t0) / ms); return i >= 0 && i < n + 0 && t <= last.t + ms ? Math.min(n - 1, i) : -1; };
-  const d = S.d || {}; const trs = v9solTr(d).map(t => ({ sym: t.sym, te: Date.parse(t.ent), tx: Date.parse(t.ex), pnl: t.pnl }));
-  (((d.base || {}).a3 || {}).open || []).forEach(o => trs.push({ sym: o[0], te: v9LocalT(o[1], d), tx: NaN, pnl: null, open: 1 }));
+  const d = S.d || {}; const trs = v9solTr(d).map(t => ({ sym: t.sym, te: Date.parse(t.ent), tx: Date.parse(t.ex), pnl: t.pnl, ref: t }));
+  (((d.base || {}).a3 || {}).open || []).forEach(o => trs.push({ sym: o[0], te: v9LocalT(o[1], d), tx: NaN, pnl: null, open: 1, op: o }));
   trs.sort((a, b) => (isNaN(b.tx) ? b.te : b.tx) - (isNaN(a.tx) ? a.te : a.tx));
   const placed = [], fits = (x, y, w, h) => !placed.some(q => x < q[0] + q[2] + 2 && x + w + 2 > q[0] && y < q[1] + q[3] + 1 && y + h + 1 > q[1]);
   const box2 = (x, y, w, h, fill, txt, tc) => '<g class="v9mk"><rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="2.5" fill="' + fill + '"/><text x="' + (x + w / 2).toFixed(1) + '" y="' + (y + h - 3.2).toFixed(1) + '" text-anchor="middle" fill="' + tc + '" class="v9mt">' + esc(txt) + '</text></g>';
   const place = (cx, y, w, h, dir) => { let x = Math.max(pL, Math.min(W - pR - w - 2, cx - w / 2)); for (let s = 0; s < 4; s++) { const yy = Math.max(pT - 8, Math.min(pB - h, y + dir * s * (h + 2))); if (fits(x, yy, w, h)) { placed.push([x, yy, w, h]); return [x, yy]; } } return null; };
-  let shown = 0, dots = '', labels = '';
+  let shown = 0, dots = '', labels = ''; V9.mk = [];
   trs.forEach(t => { const ie = isNaN(t.te) ? -1 : idx(t.te), ix = isNaN(t.tx) ? -1 : idx(t.tx); if (ie < 0 && ix < 0) return;
     const lab = shown < 6; if (lab) shown++;
     if (ix >= 0) { const c = cs[ix], win = t.pnl > 0, usd = t.pnl * c.c, txt = '$' + String(t.sym).slice(0, 7) + ' ' + (usd >= 0 ? '+' : '−') + '$' + num(Math.abs(usd), 2);
-      dots += '<circle cx="' + X(ix).toFixed(1) + '" cy="' + (Y(c.h) - 3).toFixed(1) + '" r="2.2" fill="' + (win ? '#1fb985' : '#ff2d55') + '" stroke="#07070b" stroke-width=".8"/>';
+      V9.mk.push([X(ix), Y(c.h) - 3, t]); dots += '<circle cx="' + X(ix).toFixed(1) + '" cy="' + (Y(c.h) - 3).toFixed(1) + '" r="2.2" fill="' + (win ? '#1fb985' : '#ff2d55') + '" stroke="#07070b" stroke-width=".8"/>';
       if (lab) { const w1 = 24, w2 = txt.length * 5.3 + 8;
         for (let st = 0; st < 4; st++) { const y1 = Math.max(pT + 8, Y(c.h) - 17 - st * 30), y2 = y1 - 15;
           const x1 = Math.max(pL, Math.min(W - pR - w1 - 2, X(ix) - w1 / 2)), x2 = Math.max(pL, Math.min(W - pR - w2 - 2, X(ix) - w2 / 2));
-          if (fits(x1, y1, w1, 11) && fits(x2, y2, w2, 13)) { placed.push([x1, y1, w1, 11], [x2, y2, w2, 13]);
+          if (fits(x1, y1, w1, 11) && fits(x2, y2, w2, 13)) { placed.push([x1, y1, w1, 11], [x2, y2, w2, 13]); V9.mk.push([x1 + w1 / 2, y1 + 5.5, t], [x2 + w2 / 2, y2 + 6.5, t]);
             labels += '<line x1="' + X(ix).toFixed(1) + '" x2="' + X(ix).toFixed(1) + '" y1="' + (y1 + 11).toFixed(1) + '" y2="' + (Y(c.h) - 4).toFixed(1) + '" stroke="#4b3df0" stroke-width=".8" opacity=".7"/>' + box2(x1, y1, w1, 11, '#4b3df0', 'Sälj', '#fff') + box2(x2, y2, w2, 13, win ? '#18b37e' : '#e0123f', txt, '#fff'); break; } } } }
-    if (ie >= 0) { const c = cs[ie]; dots += '<circle cx="' + X(ie).toFixed(1) + '" cy="' + (Y(c.l) + 3).toFixed(1) + '" r="2.2" fill="#22d3a0" stroke="#07070b" stroke-width=".8"/>';
-      if (lab) { const txt = t.open ? 'Köp $' + String(t.sym).slice(0, 6) : 'Köp', w = txt.length * 5.3 + 8, p = place(X(ie), Y(c.l) + 7, w, 11, 1); if (p) labels += box2(p[0], p[1], w, 11, '#18b37e', txt, '#04130d'); } } });
+    if (ie >= 0) { const c = cs[ie]; V9.mk.push([X(ie), Y(c.l) + 3, t]); dots += '<circle cx="' + X(ie).toFixed(1) + '" cy="' + (Y(c.l) + 3).toFixed(1) + '" r="2.2" fill="#22d3a0" stroke="#07070b" stroke-width=".8"/>';
+      if (lab) { const txt = t.open ? 'Köp $' + String(t.sym).slice(0, 6) : 'Köp', w = txt.length * 5.3 + 8, p = place(X(ie), Y(c.l) + 7, w, 11, 1); if (p) { V9.mk.push([p[0] + w / 2, p[1] + 5.5, t]); labels += box2(p[0], p[1], w, 11, '#18b37e', txt, '#04130d'); } } } });
   g += dots + labels;
   // senaste pris
   const ly = Y(last.c), pc = dn ? '#e5294f' : '#1fb985';
@@ -1034,7 +1067,8 @@ function v9Chart() {
   g += '<rect x="' + (W - pR + 2) + '" y="' + (ly - 8).toFixed(1) + '" width="' + (pR - 3) + '" height="16" rx="2" fill="' + pc + '"/><text x="' + (W - pR / 2 + .5).toFixed(1) + '" y="' + (ly + 3.6).toFixed(1) + '" text-anchor="middle" class="v9pt">' + num(last.c, pd) + '</text>';
   [0, Math.round(n / 3), Math.round(2 * n / 3), n - 1].forEach((i, j) => { const t = cs[i].t; const lb = V9.iv === '4h' ? new Date(t).toLocaleDateString('sv-SE', { timeZone: TZ, day: 'numeric', month: 'numeric' }) : hms(t).slice(0, 5); g += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="' + (j === 0 ? 'start' : j === 3 ? 'end' : 'middle') + '" class="v9ax">' + lb + '</text>'; });
   g += '</svg>';
-  box.innerHTML = g;
+  V9.geo = { cs, n, cw, pL, pR, pT, pB, W, H, lo, hi, pd, pair: D.pair };
+  box.innerHTML = g + '<i class="v10xv"></i><i class="v10xh"></i><i class="v10xp"></i><div class="v10tip"></div>';
   $('v9cf').textContent = 'Källa: ' + D.src + ' (offentlig, ' + D.pair + ', ' + D.lbl + ') · hämtad ' + hms(D.at).slice(0, 5) + ' · markörerna = A-3 v2/KOL Watch pappersaffärer i memecoins, placerade på SOL-kursen vid samma tid · $ = SOL-resultat × SOL-kursen då';
 }
 
@@ -1051,18 +1085,259 @@ function initV9() {
   $('v9ctabs').addEventListener('click', e => { const b = e.target.closest('.v9tab'); if (!b) return; V9.iv = b.dataset.iv; v9Tabs(); v9Chart(); v9Candles(V9.iv); });
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(v9Chart, 200); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) v9Candles(V9.iv); });
+  try { const c = JSON.parse(localStorage.getItem('lb_v10cd_' + V9.iv)); if (c && Array.isArray(c.c) && c.c.length > 5) V9.cd[V9.iv] = c; } catch (e) {}
   v9Candles(V9.iv, true);
+}
+
+
+/* ---------- v18 (v10): allt i terminalen är tryckbart – bottenark med riktiga detaljer från bots.json ---------- */
+const V10S = { open: false, stack: [], cur: null, xt: 0, last: null };
+const v10pnl = (x, u) => u === 'USDC' ? sgn(x, 2) + ' USDC' : sgn(x, 4) + ' SOL';
+const v10usd = (x, u, signed) => u === 'USDC' ? null : v9usd(x, 'SOL', signed);
+const V10WHY = { 'SL': 'stop-loss – förlustgränsen nåddes', 'STOP-LOSS': 'stop-loss – förlustgränsen nåddes', 'STOP-LOSS-GAP': 'stop-loss – priset gapade förbi gränsen', 'TP': 'take profit – vinstmålet nåddes', 'TP-GAP': 'take profit – priset gapade förbi målet', 'VINST': 'stängd med vinst', 'TOP10-SELL': 'sålde när en topp-10-plånbok sålde' };
+const v10why = w => { if (!w) return '–'; const x = V10WHY[String(w).toUpperCase()]; return esc(w) + (x ? ' <small style="color:#8a8899;font-weight:400">(' + x + ')</small>' : ''); };
+const v10hold = h => h == null ? null : h < 1 ? Math.round(h * 60) + ' min' : num(h, 1) + ' h';
+const v10kv = rows => '<div class="v10kv">' + rows.filter(r => r && r[1] != null && r[1] !== '').map(r => '<span>' + r[0] + '</span><b' + (r[2] ? ' class="' + r[2] + '"' : '') + '>' + r[1] + '</b>').join('') + '</div>';
+const v10hd = (coin, title, sub) => '<div class="v10hd">' + (coin || '') + '<div style="min-width:0"><div class="v10ti">' + title + '</div>' + (sub ? '<div class="v10st">' + sub + '</div>' : '') + '</div></div>';
+const v10h = t => '<div class="v10h">' + t + '</div>';
+const v10note = d => '<div class="v10note">Bara papper – inga riktiga pengar. Källa: bots.json (genererad ' + esc(d.gen || '–') + ')' + (PX.usd ? ' · $ = SOL × ' + num(PX.usd, 2) + ' $ (' + esc(PX.src || 'SOL-kurs') + ', nu)' : ' · SOL-kursen saknas just nu, därför inga $') + '.</div>';
+const v10norm = s => String(s || '').replace(/^\$/, '').toUpperCase();
+function v10bal(d) { const B = d.base || {}, a3 = B.a3 || {}, kol = B.kol || {}; const ba = (a3.eq0 || 0) + (a3.real || 0) + (a3.unreal || 0), bk = kol.equity != null ? kol.equity : (kol.eq0 || 0) + (kol.real || 0); return { a3: ba, kol: bk, tot: ba + bk, st: (a3.eq0 || 0) + (kol.eq0 || 0) }; }
+const v10trs = (d, f) => (d.trades || []).map((t, i) => [t, i]).filter(x => f(x[0])).sort((a, b) => Date.parse(b[0].ex) - Date.parse(a[0].ex));
+function v10trRow(t, i) { const u = t.unit || 'SOL';
+  return '<button type="button" class="v10tr v10b" data-v10="tr" data-t="' + i + '">' + v9coin(t.sym, 22) + '<b class="v10el">$' + esc(t.sym) + '</b><span class="' + (t.pnl > 0 ? 'v9g' : 'v9r') + '">' + esc(v10pnl(t.pnl, u)) + '</span><small>' + esc(t.bot) + ' · ' + esc(t.exL || '') + ' · ' + esc(t.why || '') + ' ›</small></button>'; }
+const V10DC = { 'STOPP': '#e0123f', 'NEKAT': '#5a2a36', 'HOPPA': '#3a3946', 'KÖP': '#3b2cf0', 'GODKÄND': '#5d8a1c', 'OK': '#5d8a1c' };
+function v10decRow(x) { const j = (S.d.dec || []).indexOf(x);
+  return '<button type="button" class="v10tr v10b" data-v10="decat" data-j="' + j + '"><span class="v10badge v10sm" style="background:' + (V10DC[x.k] || '#3a3946') + '">' + esc(x.k) + '</span><b class="v10el">$' + esc(x.sym) + '</b><span class="v9d">' + esc((x.d || '') + ' ' + (x.t || '')) + '</span><small>' + esc(x.why || '') + ' ›</small></button>'; }
+function v10curve(pts, c, unit) {
+  pts = (pts || []).filter(p => p && isFinite(+p[1])); if (pts.length < 2) return '<p class="v10p">Ingen kurva i datan än.</p>';
+  const W = 320, H = 72, P = 4, ys = pts.map(p => +p[1]), mn = Math.min(...ys), mx = Math.max(...ys), rg = mx - mn || 1;
+  const xy = pts.map((p, i) => [P + i / (pts.length - 1) * (W - 2 * P), P + (1 - (p[1] - mn) / rg) * (H - 2 * P)]);
+  const path = 'M' + xy.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L'), up = ys[ys.length - 1] >= ys[0];
+  return '<svg class="v10mini" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + path + ' L' + (W - P) + ' ' + H + ' L' + P + ' ' + H + ' Z" fill="' + c + '" opacity=".13"/><path d="' + path + '" fill="none" stroke="' + c + '" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>' +
+    '<div class="v10st v10ca"><span>' + esc(pts[0][0]) + ' · ' + num(ys[0], 3) + ' ' + unit + '</span><span class="' + (up ? 'v9g' : 'v9r') + '">' + esc(pts[pts.length - 1][0]) + ' · ' + num(ys[ys.length - 1], 3) + ' ' + unit + '</span></div>';
+}
+
+/* --- arken --- */
+function v10Trade(i) {
+  const d = S.d, t = (d.trades || [])[i]; if (!t) return '<p class="v10p">Affären finns inte längre i datan.</p>';
+  const u = t.unit || 'SOL', us = v10usd(t.pnl, u, true), pc = t.stake ? t.pnl / t.stake * 100 : null, m = mintFor(t.sym), c = t.pnl > 0 ? 'v9g' : 'v9r';
+  return v10hd(v9coin(t.sym, 34), '$' + esc(t.sym), esc(t.bot) + ' · stängd pappersaffär') +
+    '<div class="v10big ' + c + '">' + esc(v10pnl(t.pnl, u)) + (us ? ' <small>≈ ' + esc(us) + '</small>' : '') + '</div>' +
+    v10kv([['Bot', esc(t.bot)], ['Köpt', esc(t.entL || dm(Date.parse(t.ent)))], ['Såld', esc(t.exL || dm(Date.parse(t.ex)))], ['Höll', v10hold(t.hold_h)],
+      ['Insats', num(t.stake, u === 'USDC' ? 2 : 3) + ' ' + u], ['Resultat', esc(v10pnl(t.pnl, u)), c], ['Resultat %', pc == null ? null : sgn(pc, 1) + ' %', c],
+      ['≈ dollar', us ? esc(us) : (u === 'USDC' ? 'redan i USDC' : 'SOL-kurs saknas')], ['Anledning', v10why(t.why)], ['Mint', m ? esc(m.slice(0, 6) + '…' + m.slice(-4)) : null]]) + v10note(d);
+}
+function v10Term(k) {
+  const d = S.d, t = v9Terms(d)[k]; if (!t) return '<p class="v10p">Trenden finns inte längre i datan.</p>';
+  const T = v10norm(t.term);
+  const tr = v10trs(d, x => v10norm(x.sym) === T);
+  const op = (((d.base || {}).a3 || {}).open || []).filter(o => v10norm(o[0]) === T);
+  const dc = (d.dec || []).filter(x => v10norm(x.xt) === T || v10norm(x.sym) === T).slice(-8).reverse();
+  return v10hd(v9coin(t.term, 34), '$' + esc(T), 'X-trend · ' + esc(t.kind || 'term')) +
+    '<div class="v10big v9g">' + int(t.score) + ' <small>poäng av 100</small></div>' +
+    v10kv([['Poäng', int(t.score)], ['Omnämnanden', t.men != null ? int(t.men) : null], ['Nyliga omnämnanden', t.rec != null ? int(t.rec) : null], ['Tidigare nivå', t.prior != null ? num(t.prior, 2) : null],
+      ['Tillväxt', t.growth != null ? '×' + num(t.growth, 2) : null], ['Unika konton', t.authors != null ? int(t.authors) : null], ['Trenddata från', esc(d.xgen || ((d.base || {}).x || {}).gen || '–') + ' (Stockholm)']]) +
+    v10h('Har någon bot handlat $' + esc(T) + '?') +
+    (op.length || tr.length ? op.map(o => '<button type="button" class="v10tr v10b" data-v10="pos">' + v9coin(o[0], 22) + '<b class="v10el">$' + esc(o[0]) + '</b><span class="v9p">öppen</span><small>A-3 v2 · köpt ' + esc(o[1]) + ' · ' + num(o[2], 2) + '× ›</small></button>').join('') + tr.slice(0, 10).map(x => v10trRow(x[0], x[1])).join('')
+      : '<p class="v10p">Nej – ingen bot har köpt eller sålt $' + esc(T) + ' i datan.</p>') +
+    (dc.length ? v10h('A-3-beslut om $' + esc(T)) + dc.map(v10decRow).join('') : '') + v10note(d);
+}
+function v10Bot(i) {
+  const b = V9BOTS[i], d = S.d, B = d.base || {}; if (!b) return '';
+  const bo = BOTS.find(x => x.name === b.name), p = bo ? pmap(d)[bo.proc] : null, st = bo ? statusOf(p) : null;
+  const on = !b.off && st && isOn(st);
+  let h = v10hd('<span class="v10bi" style="--bc:' + b.c + '"><svg viewBox="0 0 24 24">' + b.ico + '</svg></span>', esc(b.name), bo ? esc(bo.desc) : 'reservplats i hjulet') +
+    '<div class="v10big ' + (on ? 'v9g' : 'v9d') + '">' + (on ? 'aktiv' : 'pausad') + (st && on && st[0] === 'slow' ? ' <small>långsam puls</small>' : '') + '</div>';
+  if (!bo) return h + '<p class="v10p">Den här boten kör inte och har ingen data i bots.json – därför visas inga siffror.</p>' + v10note(d);
+  const rows = [['Status', on ? 'aktiv' : 'pausad (' + esc(st[1]) + ')', on ? 'v9g' : 'v9r'], ['Process', esc(bo.proc)], ['Senaste puls', p && p.age != null ? ageTxt(p.age) + ' sedan' : null]];
+  const tradesOf = name => v10trs(d, x => x.bot === name);
+  const hit = (w, c) => c ? num(w / c * 100, 1) + ' %' : '–';
+  let curve = '', list = '', extra = '';
+  if (b.name === 'A-3 v2' || b.name === 'KOL Watch') {
+    const o = b.name === 'A-3 v2' ? (B.a3 || {}) : (B.kol || {}), bal = v10bal(d)[b.name === 'A-3 v2' ? 'a3' : 'kol'];
+    const us = v9usd(bal, 'SOL'); rows.push(['Saldo', num(bal, 4) + ' SOL' + (us ? ' ≈ ' + esc(us) : '')], ['Start', num(o.eq0, 2) + ' SOL · ' + esc(o.start || '–')], ['Realiserat', sgn(o.real, 4) + ' SOL', (o.real || 0) >= 0 ? 'v9g' : 'v9r']);
+    if (o.unreal != null) rows.push(['Orealiserat', sgn(o.unreal, 4) + ' SOL', o.unreal >= 0 ? 'v9g' : 'v9r']);
+    rows.push(['Vinster / förluster', '<span class="v9g">' + int(o.wins) + '</span> / <span class="v9r">' + int((o.closed || 0) - (o.wins || 0)) + '</span>'], ['Träff', hit(o.wins || 0, o.closed || 0)], ['Insats per köp', o.size != null ? num(o.size, 3) + ' SOL' : null]);
+    curve = v10curve(o.curve, b.c, 'SOL');
+    if (b.name === 'A-3 v2') { const t = d.a3tot || {}; extra = v10h('A-3 tratt sedan start') + v10kv([['Kandidater', int(t.candidates)], ['Gick vidare (gated)', int(t.gated)], ['Klara (clear)', int(t.clear)], ['Stoppade (kill)', int(t.kill)], ['Hoppade över (skip)', int(t.skip)], ['Köp', int(t.buys)], ['Körningar', int(t.runs)]]); }
+  } else if (b.name === 'Predict') {
+    const o = B.pp || {}; rows.push(['Saldo', num(o.cash, 2) + ' USDC (låtsas)'], ['Start', num(o.eq0, 2) + ' USDC · ' + esc(o.start || '–')], ['Realiserat', sgn(o.real, 2) + ' USDC', (o.real || 0) >= 0 ? 'v9g' : 'v9r'],
+      ['Vinster / förluster', '<span class="v9g">' + int(o.wins) + '</span> / <span class="v9r">' + int((o.closed || 0) - (o.wins || 0)) + '</span>'], ['Träff', hit(o.wins || 0, o.closed || 0)], ['Cykler', int(o.cycles)]);
+    curve = v10curve(o.curve, b.c, 'USDC');
+  } else if (b.name === 'Klan-bot') {
+    const o = B.klan || {}; rows.push(['Kassa', num(o.cash, 2) + ' SOL (papper)'], ['Plånböcker', int(o.wallets)], ['Signaler', int(o.signals)], ['Godkända köp', int(o.accepted)], ['Öppna', int(o.open)], ['Cykel', int(o.cycle)], ['Första signal', esc(o.first_signal || '–')],
+      ['Senaste puls', o.hb ? dm(Date.parse(o.hb)) : null], ['Vinster / förluster', '0 / 0 – inga affärer än']);
+    if (Array.isArray(o.near) && o.near.length) extra = v10h('Nära köp – men nekade') + o.near.slice(0, 6).map(n => '<div class="v10tr">' + v9coin(n[0], 22) + '<b class="v10el">$' + esc(n[0]) + '</b><span class="v9d">' + int(n[1]) + ' signaler</span><small>' + esc(n[3] || '') + '</small></div>').join('');
+    curve = '<p class="v10p">Ingen saldokurva – Klan-boten har inte gjort några affärer än.</p>';
+  } else if (b.name === 'fastwatch') {
+    const f = d.fw || {}, op = Array.isArray(f.open) ? f.open : [], ls = Object.entries(f.last || {});
+    rows.push(['Bevakar nu', int(op.length) + ' position' + (op.length === 1 ? '' : 'er')], ['Vinster / förluster', 'vakt – gör inga egna affärer']);
+    extra = (op.length ? v10h('Öppna') + v10kv(op.map(x => [esc(x), 'bevakas'])) : '') + (ls.length ? v10h('Senaste värden') + v10kv(ls.slice(-8).reverse().map(e => [esc(e[0]), num(e[1], 4) + '×', e[1] >= 1 ? 'v9g' : 'v9r'])) : '');
+    curve = '<p class="v10p">Ingen saldokurva – fastwatch har inget eget saldo.</p>';
+  }
+  const tl = tradesOf(b.name); list = v10h('Senaste 5 affärerna') + (tl.length ? tl.slice(0, 5).map(x => v10trRow(x[0], x[1])).join('') : '<p class="v10p">Inga stängda affärer i datan.</p>');
+  return h + v10kv(rows) + v10h('Kurva') + curve + list + extra + v10note(d);
+}
+const v10DecL = () => (S.d.dec || []).slice().reverse();
+function v10Dec(j) {
+  const d = S.d, L = v10DecL(); if (!L.length) return v10hd('', 'Beslut', 'A-3 v2') + '<p class="v10p">Inga A-3-beslut i datan.</p>';
+  const x = L[j], tT = Date.parse(x.ts), t = d.a3tot || {}, ex = DEC[x.k];
+  return v10hd(v9coin(x.sym, 34), '$' + esc(x.sym), 'A-3 v2 · beslut ' + (j + 1) + ' av ' + L.length) +
+    '<div class="v10nav"><button type="button" class="v10b" data-v10="decnav" data-j="' + (j - 1) + '"' + (j <= 0 ? ' disabled' : '') + ' aria-label="Nyare beslut">‹</button>' +
+    '<div class="v10c"><span class="v10badge" style="background:' + (V10DC[x.k] || '#3a3946') + '">' + esc(x.k) + '</span><div class="v10st">' + (j === 0 ? 'senaste · ' : '') + 'svep ← → för fler</div></div>' +
+    '<button type="button" class="v10b" data-v10="decnav" data-j="' + (j + 1) + '"' + (j >= L.length - 1 ? ' disabled' : '') + ' aria-label="Äldre beslut">›</button></div>' +
+    v10kv([['Beslut', esc(x.k) + (ex ? ' – ' + esc(ex[1]) + ' $' + esc(x.sym) : '')], ['Tid', isNaN(tT) ? esc((x.d || '') + ' ' + (x.t || '')) : esc(dm(tT))], ['Token', '$' + esc(x.sym)], ['Anledning', esc(x.why || '–')],
+      ['X-trend', x.xt ? '$' + esc(x.xt) + ' (matchar en X-trend)' : 'ingen matchande X-trend'], ['Bot', 'A-3 v2 · papper']]) +
+    v10h('A-3 sedan start') + v10kv([['Kandidater', int(t.candidates)], ['Stoppade', int(t.kill)], ['Hoppade över', int(t.skip)], ['Köp', int(t.buys)]]) + v10note(d);
+}
+function v10Pos() {
+  const d = S.d, B = d.base || {}, a3 = B.a3 || {}, kol = B.kol || {}, op = Array.isArray(a3.open) ? a3.open : [], f = d.fw || {};
+  let h = v10hd('', 'Position', 'öppna pappersaffärer');
+  if (!op.length) h += '<div class="v10big v9d">flat</div><p class="v10p">Ingen öppen A-3-position just nu – boten väntar på nästa köp.</p>';
+  else op.forEach(o => { const m = o[2], us = v9usd(o[3], 'SOL', true);
+    h += '<div class="v10hd v10sub">' + v9coin(o[0], 28) + '<div><div class="v10ti v10t2">$' + esc(o[0]) + '</div><div class="v10st">A-3 v2 · öppen</div></div></div>' +
+      '<div class="v10big ' + (m >= 1 ? 'v9g' : 'v9r') + '">' + num(m, 3) + '× <small>' + sgn(o[3], 4) + ' SOL' + (us ? ' ≈ ' + esc(us) : '') + '</small></div>' +
+      v10kv([['Köpt', esc(o[1])], ['Insats', num(o[4], 3) + ' SOL'], ['Värde nu', o[4] != null && m != null ? num(o[4] * m, 4) + ' SOL' : null], ['Orealiserat', sgn(o[3], 4) + ' SOL', o[3] >= 0 ? 'v9g' : 'v9r'], ['Multipel', num(m, 3) + '× insatsen']]); });
+  h += v10h('Övriga botar') + v10kv([['KOL Watch', int(typeof kol.open === 'number' ? kol.open : len(kol.open) || 0) + ' öppna'], ['Predict', int(len((B.pp || {}).open) || 0) + ' öppna'], ['fastwatch bevakar', (Array.isArray(f.open) && f.open.length ? f.open.map(esc).join(', ') : 'inget')]]);
+  return h + v10note(d);
+}
+function v10Stat(s) {
+  const d = S.d, B = d.base || {}, a3 = B.a3 || {}, kol = B.kol || {}, pp = B.pp || {}, kl = B.klan || {}, t = d.a3tot || {}, bl = v10bal(d);
+  const per = [['A-3 v2', a3, C.a3], ['KOL Watch', kol, C.kol]];
+  const tr = (a3.closed || 0) + (kol.closed || 0), w = (a3.wins || 0) + (kol.wins || 0);
+  const dot = c => '<i class="v10dt" style="background:' + c + '"></i>';
+  const pp1 = (lbl, v) => [dot(C.pp) + 'Predict <small>(USDC, räknas separat)</small>', v];
+  const sol = v9solTr(d), best = sol.length ? sol.reduce((m, x) => x.pnl > m.pnl ? x : m) : null;
+  let big, cls0 = '', expl, rows;
+  if (s === 'AFFÄRER') { big = int(tr); expl = 'Stängda pappersaffärer i SOL för A-3 v2 (sedan ' + esc(a3.start || '–') + ') och KOL Watch (sedan ' + esc(kol.start || '–') + '). Öppna positioner räknas inte.'; rows = per.map(p => [dot(p[2]) + p[0], int(p[1].closed)]).concat([pp1('', int(pp.closed))]); }
+  else if (s === 'SIGNALER') { big = int(kl.signals); expl = 'Köpsignaler som Klan-boten har sett från ' + int(kl.wallets) + ' bevakade plånböcker sedan ' + esc(kl.first_signal || '–') + '. ' + int(kl.accepted) + ' av dem blev godkända köp.'; rows = [[dot(C.kl) + 'Klan-bot signaler', int(kl.signals)], [dot(C.kl) + 'Klan-bot godkända', int(kl.accepted)], [dot(C.a3) + 'A-3 kandidater', int(t.candidates)], [dot(C.a3) + 'A-3 köp', int(t.buys)], [dot('#22d3a0') + 'X-trender nu', int(v9Terms(d).length)]]; }
+  else if (s === 'VINSTER') { big = int(w); cls0 = 'v9g'; expl = 'Stängda affärer som gick med plus (A-3 v2 + KOL Watch, SOL).'; rows = per.map(p => [dot(p[2]) + p[0], int(p[1].wins), 'v9g']).concat([pp1('', int(pp.wins))]); }
+  else if (s === 'FÖRLUSTER') { big = int(tr - w); cls0 = 'v9r'; expl = 'Stängda affärer som gick med minus eller noll (A-3 v2 + KOL Watch, SOL).'; rows = per.map(p => [dot(p[2]) + p[0], int((p[1].closed || 0) - (p[1].wins || 0)), 'v9r']).concat([pp1('', int((pp.closed || 0) - (pp.wins || 0)))]); }
+  else if (s === 'TRÄFF') { big = tr ? num(w / tr * 100, 1) + ' %' : '–'; cls0 = 'v9y'; expl = 'Träff = vinster ÷ stängda affärer: ' + int(w) + ' ÷ ' + int(tr) + '.'; rows = per.map(p => [dot(p[2]) + p[0], p[1].closed ? num(p[1].wins / p[1].closed * 100, 1) + ' % <small>(' + int(p[1].wins) + '/' + int(p[1].closed) + ')</small>' : '–']).concat([pp1('', pp.closed ? num(pp.wins / pp.closed * 100, 1) + ' %' : '–')]); }
+  else { const x = bl.st > 0 ? bl.tot / bl.st : null, us = v9usd(bl.tot, 'SOL'); s = 'SALDO';
+    big = us || num(bl.tot, 3) + ' SOL'; cls0 = x != null && x >= 1 ? 'v9g' : 'v9r';
+    expl = 'Saldo = startkapital + realiserat + orealiserat för A-3 v2 och KOL Watch. Start ' + num(bl.st, 2) + ' SOL, nu ' + num(bl.tot, 4) + ' SOL = ×' + num(x, 3) + '.';
+    rows = [[dot(C.a3) + 'A-3 v2', num(bl.a3, 4) + ' SOL' + (v9usd(bl.a3, 'SOL') ? ' <small>≈ ' + esc(v9usd(bl.a3, 'SOL')) + '</small>' : '')], [dot(C.kol) + 'KOL Watch', num(bl.kol, 4) + ' SOL' + (v9usd(bl.kol, 'SOL') ? ' <small>≈ ' + esc(v9usd(bl.kol, 'SOL')) + '</small>' : '')],
+      ['Totalt', num(bl.tot, 4) + ' SOL', cls0], ['Tillväxt', '×' + num(x, 3), cls0], ['Vinstrate', tr ? num(w / tr * 100, 1) + ' %' : '–'], pp1('', num(pp.cash, 2) + ' USDC'), ['SOL-kurs', PX.usd ? num(PX.usd, 2) + ' $ <small>(' + esc(PX.src || '') + ')</small>' : 'saknas']]; }
+  const T = { AFFÄRER: 'Affärer', SIGNALER: 'Signaler', VINSTER: 'Vinster', FÖRLUSTER: 'Förluster', TRÄFF: 'Träff', SALDO: 'Saldo' }[s] || s;
+  return v10hd('', T, 'förklaring och per bot') + '<div class="v10big ' + cls0 + '">' + big + (s === 'SALDO' && PX.usd ? ' <small>' + num(bl.tot, 3) + ' SOL</small>' : '') + '</div><p class="v10p">' + expl + '</p>' + v10h('Per bot') + v10kv(rows) +
+    (best && (s === 'SALDO' || s === 'VINSTER' || s === 'TRÄFF') ? v10h('Bästa affär') + v10trRow(best, d.trades.indexOf(best)) : '') + v10note(d);
+}
+const V10H = { tr: v10Trade, term: v10Term, bot: v10Bot, dec: v10Dec, pos: v10Pos, stat: v10Stat };
+function v10Html(kind, arg) { try { return V10H[kind](arg); } catch (e) { console.error(e); return '<p class="v10p">Kunde inte visa detaljerna.</p>'; } }
+function v10Paint() { const c = V10S.cur; $('v10body').innerHTML = (V10S.stack.length ? '<button type="button" class="v10back v10b" data-v10="back">‹ tillbaka</button>' : '') + v10Html(c[0], c[1]); $('v10body').scrollTop = 0; }
+function v10Show(kind, arg, replace) {
+  if (!S.d) return;
+  if (kind === 'dec') { const n = (S.d.dec || []).length; arg = Math.max(0, Math.min(Math.max(0, n - 1), arg | 0)); }
+  if (!V10S.open) V10S.stack = []; else if (!replace && V10S.cur) V10S.stack.push(V10S.cur);
+  V10S.cur = [kind, arg]; v10Paint(); v10Open();
+}
+function v10Open() {
+  if (V10S.open) return; V10S.open = true; V10S.last = document.activeElement;
+  const sh = $('v10sh'); sh.classList.add('v10open'); sh.setAttribute('aria-hidden', 'false'); document.documentElement.classList.add('v10lock');
+  setTimeout(() => { try { $('v10x').focus({ preventScroll: true }); } catch (e) {} }, 80);
+}
+function v10Close() {
+  if (!V10S.open) return; V10S.open = false; const sh = $('v10sh');
+  sh.classList.remove('v10open'); $('v10pn').style.transform = ''; sh.setAttribute('aria-hidden', 'true'); document.documentElement.classList.remove('v10lock');
+  V10S.stack = []; V10S.cur = null; try { V10S.last && V10S.last.focus && V10S.last.focus({ preventScroll: true }); } catch (e) {}
+}
+function v10Act(el) {
+  const a = el.dataset.v10, d = S.d; if (!d) return;
+  if (a === 'term') v10Show('term', +el.dataset.k);
+  else if (a === 'bot') v10Show('bot', +el.dataset.i);
+  else if (a === 'dec') { const ev = V9.ev.slice(0, 8), e = ev.length ? ev[V9.vi % ev.length] : null; v10Show('dec', e && e.dec ? Math.max(0, v10DecL().indexOf(e.dec)) : 0); }
+  else if (a === 'decnav') v10Show('dec', +el.dataset.j, true);
+  else if (a === 'decat') { const x = (d.dec || [])[+el.dataset.j]; v10Show('dec', Math.max(0, v10DecL().indexOf(x))); }
+  else if (a === 'pos') v10Show('pos');
+  else if (a === 'exit') { const lx = v9solTr(d).slice().sort((p, q) => Date.parse(q.ex) - Date.parse(p.ex))[0]; if (lx) v10Show('tr', d.trades.indexOf(lx)); }
+  else if (a === 'stat') v10Show('stat', el.dataset.s);
+  else if (a === 'tr') v10Show('tr', +el.dataset.t);
+  else if (a === 'back') { const p = V10S.stack.pop(); if (p) { V10S.cur = p; v10Paint(); } }
+  else if (a === 'ev') { const e = V9.ev[+el.dataset.i]; if (!e) return;
+    if (e.tr) v10Show('tr', d.trades.indexOf(e.tr)); else if (e.op) v10Show('pos'); else if (e.dec) v10Show('dec', Math.max(0, v10DecL().indexOf(e.dec))); }
+}
+function v10Rip(x, y) { if (REDUCED) return; const r = document.createElement('i'); r.className = 'v10rip'; r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.appendChild(r); setTimeout(() => r.remove(), 560); }
+
+/* graf: hårkors + markörer */
+function v10Xh(cx, on) {
+  const cb = $('v9cbox'), g = V9.geo; if (!cb || !g || !on || !cb.querySelector('.v10tip')) { if (cb) cb.classList.remove('v10xon'); return; }
+  const r = cb.getBoundingClientRect(), k = r.width / g.W, i = Math.max(0, Math.min(g.n - 1, Math.floor(((cx - r.left) / k - g.pL) / g.cw))), c = g.cs[i];
+  const x = (g.pL + g.cw * (i + .5)) * k, y = (g.pT + (1 - (c.c - g.lo) / (g.hi - g.lo)) * (g.pB - g.pT)) * k, q = s => cb.querySelector(s);
+  q('.v10xv').style.transform = 'translateX(' + x.toFixed(1) + 'px)'; q('.v10xh').style.transform = 'translateY(' + y.toFixed(1) + 'px)';
+  const xp = q('.v10xp'); xp.style.transform = 'translateY(' + y.toFixed(1) + 'px)'; xp.textContent = num(c.c, g.pd);
+  const tip = q('.v10tip'), up = c.c >= c.o, chg = (c.c - c.o) / c.o * 100;
+  tip.innerHTML = '<b>' + esc(dm(c.t)) + '</b> · ' + esc(g.pair) + ' ' + esc(V9.iv) + '<br>Ö ' + num(c.o, g.pd) + ' · H ' + num(c.h, g.pd) + '<br>L ' + num(c.l, g.pd) + ' · S <span class="' + (up ? 'v9g' : 'v9r') + '">' + num(c.c, g.pd) + '</span> (' + sgn(chg, 2) + '%)<br>Volym ' + num(c.v, 0) + ' SOL';
+  tip.style.left = (x > r.width / 2 ? 4 : Math.max(4, r.width - 58 - tip.offsetWidth)) + 'px';
+  cb.classList.add('v10xon'); clearTimeout(V10S.xt); V10S.xt = setTimeout(() => cb.classList.remove('v10xon'), 6000);
+}
+function v10Mk(cx, cy) {
+  const cb = $('v9cbox'), g = V9.geo; if (!cb || !g || !V9.mk) return null; const r = cb.getBoundingClientRect(), k = r.width / g.W;
+  const x = (cx - r.left) / k, y = (cy - r.top) / k; let best = null, bd = 22 / k;
+  V9.mk.forEach(m => { const dd = Math.hypot(m[0] - x, m[1] - y); if (dd < bd) { bd = dd; best = m[2]; } });
+  return best;
+}
+
+function initV10() {
+  if (!$('v9top')) return;
+  const sh = document.createElement('div'); sh.id = 'v10sh'; sh.className = 'v10sh'; sh.setAttribute('aria-hidden', 'true');
+  sh.innerHTML = '<div class="v10bk" id="v10bk"></div><div class="v10pn" id="v10pn" role="dialog" aria-modal="true" aria-label="Detaljer"><div class="v10grab"></div><button type="button" class="v10x v10b" id="v10x" aria-label="Stäng">✕</button><div class="v10body" id="v10body"></div></div>';
+  document.body.appendChild(sh);
+  $('v10bk').addEventListener('click', v10Close); $('v10x').addEventListener('click', v10Close);
+  const onClick = e => { const el = e.target.closest('[data-v10]'); if (!el || el.disabled) return; v10Act(el); };
+  $('v9top').addEventListener('click', onClick); $('v10body').addEventListener('click', onClick);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { v10Close(); return; }
+    if (V10S.open && V10S.cur && V10S.cur[0] === 'dec' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { v10Show('dec', V10S.cur[1] + (e.key === 'ArrowRight' ? 1 : -1), true); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('[data-v10][role="button"]')) { e.preventDefault(); v10Act(e.target); }
+  });
+  // tryck-feedback (skala + glöd) och en ring där fingret landar
+  let pe = null, pt = 0, wt = 0;
+  document.addEventListener('pointerdown', e => {
+    const el = e.target.closest('[data-v10], .v9tab, .v10x, .v10nav button'); const w = e.target.closest('#v9wheel');
+    if (w) { clearTimeout(wt); w.classList.add('v10hold'); }
+    if (!el) return; pe = el; pt = performance.now(); el.classList.add('v10on'); v10Rip(e.clientX, e.clientY);
+  }, { passive: true });
+  const up = () => { const w = $('v9wheel'); clearTimeout(wt); wt = setTimeout(() => w && w.classList.remove('v10hold'), 900);
+    const el = pe; pe = null; if (el) setTimeout(() => el.classList.remove('v10on'), Math.max(0, 140 - (performance.now() - pt))); };
+  document.addEventListener('pointerup', up, { passive: true }); document.addEventListener('pointercancel', up, { passive: true });
+  document.addEventListener('touchstart', () => {}, { passive: true }); // iOS Safari: aktiverar :active på knappar
+  // svep ned för att stänga, svep i sidled mellan beslut
+  const pn = $('v10pn'), bd = $('v10body'); let sy = null, sx = 0, dy = 0, dx = 0, drag = false;
+  pn.addEventListener('touchstart', e => { const t = e.touches[0]; sy = t.clientY; sx = t.clientX; dy = 0; dx = 0; drag = bd.scrollTop <= 0; }, { passive: true });
+  pn.addEventListener('touchmove', e => { if (sy == null) return; const t = e.touches[0]; dy = t.clientY - sy; dx = t.clientX - sx;
+    if (drag && dy > 0 && dy > Math.abs(dx)) { if (e.cancelable) e.preventDefault(); pn.classList.add('v10drag'); pn.style.transform = 'translateY(' + dy.toFixed(0) + 'px)'; }
+    else if (Math.abs(dx) > Math.abs(dy) && e.cancelable) e.preventDefault(); /* sidled = byt beslut, inte webbläsarens bakåt */ }, { passive: false });
+  pn.addEventListener('touchend', () => { if (sy == null) return; sy = null; pn.classList.remove('v10drag');
+    if (drag && dy > 90 && dy > Math.abs(dx)) { v10Close(); return; }
+    pn.style.transform = '';
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3 && V10S.cur && V10S.cur[0] === 'dec') v10Show('dec', V10S.cur[1] + (dx < 0 ? 1 : -1), true); }, { passive: true });
+  // graf: tryck/dra = hårkors med OHLC; tryck på Köp/Sälj = affärens ark
+  const cb = $('v9cbox'); let cd = null;
+  cb.addEventListener('pointerdown', e => { cd = { x: e.clientX, y: e.clientY, m: false }; if (e.pointerType !== 'mouse' && !v10Mk(e.clientX, e.clientY)) v10Xh(e.clientX, true); }, { passive: true });
+  cb.addEventListener('pointermove', e => { if (cd) { if (Math.abs(e.clientX - cd.x) > 8 || Math.abs(e.clientY - cd.y) > 8) cd.m = true; v10Xh(e.clientX, true); } else if (e.pointerType === 'mouse') v10Xh(e.clientX, true); }, { passive: true });
+  cb.addEventListener('pointerup', e => { const c = cd; cd = null; if (!c || c.m) return; const t = v10Mk(e.clientX, e.clientY);
+    if (t) { cb.classList.remove('v10xon'); if (t.ref) v10Show('tr', S.d.trades.indexOf(t.ref)); else if (t.op) v10Show('pos'); } else v10Xh(e.clientX, true); }, { passive: true });
+  cb.addEventListener('pointercancel', () => { cd = null; cb.classList.remove('v10xon'); }, { passive: true });
+  cb.addEventListener('mouseleave', () => cb.classList.remove('v10xon'));
+  // pausa allt som inte syns
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(en => { V10VIS.set(en.target, en.isIntersecting); en.target.classList.toggle('v10zz', !en.isIntersecting); }), { rootMargin: '60px 0px' });
+    document.querySelectorAll('#v9top > header, #v9top > section, main > *, header.top').forEach(el => io.observe(el));
+  }
 }
 
 initChart();
 initTouch();
 initV9();
+initV10();
 try { const c = JSON.parse(localStorage.getItem('lb2_cache')); if (c && c.d) { S.d = c.d; S.at = c.at; } } catch (e) {}
 clockTick();
 pxPill();
 render();
 fetchPx();
-setInterval(fetchPx, 60000);
+v10every(60000, fetchPx);
 refresh(true);
 
 /* service worker: ny version tar över direkt och sidan laddas om en gång */
