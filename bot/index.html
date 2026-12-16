@@ -17,13 +17,44 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="app.css?v=16">
+<link rel="stylesheet" href="app.css?v=17">
 <style>html,body{background:#04060a;color:#e6edf6}</style>
 </head>
-<body>
+<body class="v9on">
 <div id="toasts" aria-live="polite"></div>
 
 <div class="bgfx" aria-hidden="true"><i class="rays"></i><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+<div class="v9top" id="v9top">
+  <header class="v9hd">
+    <div class="v9logo"><img src="icon-192.png" alt=""></div>
+    <div class="v9bt"><div class="v9tt">Lejon Bot <span>Trading Desk</span></div>
+      <div class="v9sub"><i class="v9dot"></i><span id="v9clock">–</span> · <span id="v9sess">–</span></div></div>
+    <div class="v9bal"><div class="v9bl">SALDO</div><div class="v9bv v9r" id="v9bv">–</div><div class="v9bs" id="v9bs">– SOL</div></div>
+    <div class="v9sub2" id="v9sub2">7 agenter · – trender · bara papper</div>
+    <div class="v9bx" id="v9bx">–</div>
+  </header>
+  <section class="v9pn">
+    <div class="v9ph"><span>Lejon wheel · 7 agenter · <b id="v9nt">–</b> trender</span><span class="v9spin"><i></i>snurrar</span></div>
+    <div class="v9stats" id="v9stats"></div>
+    <div class="v9wheel" id="v9wheel"><div id="v9deco"></div><div class="v9inner" id="v9inner"></div><div class="v9outer" id="v9outer"></div><div class="v9ring"></div><div class="v9core"><img src="icon-192.png" alt="Lejon Bot"></div></div>
+    <div class="v9row">
+      <div><div class="v9l">Beslut · <span id="v9vt"></span></div><div class="v9btn" id="v9btn">–</div><div class="v9vs" id="v9vs"></div><div class="v9vw" id="v9vw"></div></div>
+      <div class="v9pos v9flat" id="v9pos"></div>
+    </div>
+    <div class="v9row"><div class="v9tx" id="v9tx"></div><div class="v9kv" id="v9kv"></div></div>
+  </section>
+  <section class="v9pn">
+    <div class="v9chd"><i class="v9coin" style="--cc:#9945ff">SO</i><b id="v9cpair">SOL/USDT</b><span id="v9civ">15m</span>· SPOT<span>last <span id="v9clast" style="color:#ececf2">–</span> <em id="v9cchg"></em></span></div>
+    <div class="v9ctabs" id="v9ctabs"></div>
+    <div class="v9cbox" id="v9cbox"></div>
+    <div class="v9cf" id="v9cf"></div>
+  </section>
+  <section class="v9pn">
+    <div class="v9lh"><span>$ tail -f lejon.log</span><span id="v9ln">–</span></div>
+    <div class="v9lb" id="v9lb"></div>
+  </section>
+  <div class="v9more">mer · saldo-kurva och botarna i detalj</div>
+</div>
 <header class="top">
   <div class="ttl"><span class="t1">Lejon Bot</span><span class="t2">Terminal</span></div>
   <div class="tsub mono"><span>5 botar · riktiga data · bara papper</span><span class="pxpill" id="solPx" title="SOL-pris i dollar">SOL $ –</span></div>
@@ -144,6 +175,6 @@
     <div class="mono" id="fupd"></div>
   </footer>
 </main>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

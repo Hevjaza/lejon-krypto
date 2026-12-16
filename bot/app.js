@@ -144,6 +144,7 @@ function render() {
   try { renderChart(); renderTicker(d); renderWticks(d); } catch (e) { console.error(e); }
   try { renderWheel(d, sts); } catch (e) { console.error(e); }
   try { renderV8(d); } catch (e) { console.error(e); }
+  try { renderV9(d); } catch (e) { console.error(e); }
   renderStage(d);
   renderAgents(d, sts, pm);
   renderFocus(d);
@@ -809,8 +810,253 @@ setInterval(() => {
 }, 4500);
 window.addEventListener('resize', () => v8AimLoop(300));
 
+
+/* ---------- v17: Lejon Bot Trading Desk – topp som i referensvideon. Bara riktig data: bots.json + offentliga SOL-candles (Binance → Coinbase → Kraken). ---------- */
+const V9 = { ev: [], vi: 0, iv: '15m', cd: {}, busy: {}, built: false, lock: -1, hot: -1, lastTop: null };
+const V9PAL = ['#ff3b6b', '#2dd4bf', '#a855f7', '#3b82f6', '#facc15', '#22c55e', '#f97316', '#ec4899', '#06b6d4', '#84cc16'];
+const v9h = s => { let h = 0; s = String(s || ''); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
+const v9col = s => V9PAL[v9h(String(s || '').toUpperCase()) % V9PAL.length];
+const v9ini = s => { const t = String(s || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); return t ? t.slice(0, 2) : '?'; };
+const v9coin = (s, px) => '<i class="v9coin" style="--cc:' + v9col(s) + (px ? ';--cs:' + px + 'px' : '') + '">' + esc(v9ini(s)) + '</i>';
+const V9BOTS = [
+  { name: 'A-3 v2', c: C.a3, ico: '<path d="M12 3l7 3v5.2c0 4.4-3 7.9-7 9.8-4-1.9-7-5.4-7-9.8V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/>' },
+  { name: 'fastwatch', c: C.fw, ico: '<path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>' },
+  { name: 'KOL Watch', c: C.kol, ico: '<circle cx="12" cy="8" r="3"/><path d="M6 19c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/>' },
+  { name: 'Klan-bot', c: C.kl, ico: '<circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M11 7l-5 9M13 7l5 9M7.2 18h9.6"/>' },
+  { name: 'Predict', c: C.pp, ico: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 16v-3M12 16V8M16 16v-5"/>' },
+  { name: 'Blixt', c: '#6b6880', off: 1, ico: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>' },
+  { name: 'Sniper', c: '#6b6880', off: 1, ico: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>' },
+];
+const V9W = 340, V9C = 170, V9RR = 126, V9RI = 84;
+const v9pt = (r, a) => [V9C + r * Math.cos(a * Math.PI / 180), V9C + r * Math.sin(a * Math.PI / 180)];
+const v9arc = (r, a0, a1) => { const p = v9pt(r, a0), q = v9pt(r, a1); return 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1); };
+function v9LocalT(s, d) { // "16/12 09:05" (Stockholm) -> ms
+  const m = /^(\d{1,2})\/(\d{1,2}) (\d{1,2}):(\d{2})/.exec(String(s || '')); if (!m) return NaN;
+  const y = (String(d && d.generated_utc || '').slice(0, 4)) || new Date().getFullYear(); const mo = +m[2];
+  const off = (mo >= 4 && mo <= 10) ? '+02:00' : '+01:00';
+  return Date.parse(y + '-' + String(mo).padStart(2, '0') + '-' + m[1].padStart(2, '0') + 'T' + m[3].padStart(2, '0') + ':' + m[4] + ':00' + off);
+}
+const v9usd = (x, unit, signed) => { const t = usdTxt(x, unit, signed); return t === '$ –' ? null : t; };
+const v9solTr = d => (d.trades || []).filter(t => t.unit !== 'USDC' && t.pnl != null && (t.bot === 'A-3 v2' || t.bot === 'KOL Watch'));
+
+/* händelser (nyast först): köp, sälj/stopp, A-3-beslut */
+function v9Events(d) {
+  const ev = [];
+  (d.trades || []).forEach(t => {
+    const u = t.unit || 'SOL', te = Date.parse(t.ent), tx = Date.parse(t.ex);
+    if (!isNaN(te)) ev.push({ t: te, k: 'KÖP', bot: t.bot, sym: t.sym, why: 'papper · insats ' + num(t.stake, u === 'USDC' ? 2 : 3) + ' ' + u, size: t.stake, unit: u });
+    if (!isNaN(tx)) { const stop = t.pnl <= 0 && /SL|STOP/i.test(t.why || ''); ev.push({ t: tx, k: stop ? 'STOPP' : 'SÄLJ', bot: t.bot, sym: t.sym, why: (t.why || 'stängd') + (t.hold_h != null ? ' · höll ' + (t.hold_h < 1 ? Math.round(t.hold_h * 60) + ' min' : num(t.hold_h, 1) + ' h') : ''), pnl: t.pnl, unit: u }); }
+  });
+  (((d.base || {}).a3 || {}).open || []).forEach(o => { const t = v9LocalT(o[1], d); if (!isNaN(t)) ev.push({ t, k: 'KÖP', bot: 'A-3 v2', sym: o[0], why: 'papper · öppen · nu ' + num(o[2], 2) + '×', size: o[4], unit: 'SOL', open: 1 }); });
+  (d.dec || []).forEach(x => { const t = Date.parse(x.ts); if (isNaN(t)) return; const k = x.k === 'GODKÄND' ? 'OK' : x.k; ev.push({ t, k, bot: 'A-3 v2', sym: x.sym, why: x.why || '', skip: k !== 'KÖP' && k !== 'OK' }); });
+  ev.sort((a, b) => b.t - a.t);
+  return ev;
+}
+const V9K = { 'KÖP': 'buy', 'SÄLJ': 'sell', 'STOPP': 'stop', 'HOPPA': 'block', 'NEKAT': 'block', 'OK': 'ok' };
+
+/* ---- header ---- */
+function v9Header(d) {
+  const B = d.base || {}, a3 = B.a3 || {}, kol = B.kol || {};
+  const bal = (a3.eq0 || 0) + (a3.real || 0) + (a3.unreal || 0) + (kol.equity != null ? kol.equity : (kol.eq0 || 0) + (kol.real || 0));
+  const st = (a3.eq0 || 0) + (kol.eq0 || 0); const x = st > 0 ? bal / st : null;
+  const tr = (a3.closed || 0) + (kol.closed || 0), w = (a3.wins || 0) + (kol.wins || 0);
+  const up = x != null && x >= 1; const bv = $('v9bv');
+  const usd = PX.usd ? '$' + num(bal * PX.usd, 2) : null;
+  bv.textContent = usd || (num(bal, 3) + ' SOL'); bv.className = 'v9bv ' + (up ? 'v9g' : 'v9r');
+  $('v9bs').textContent = usd ? num(bal, 3) + ' SOL · papper' : '$ – · papper';
+  $('v9bx').innerHTML = '<span class="' + (up ? 'v9g' : 'v9r') + '">×' + num(x, 3) + '</span> från ' + num(st, 2) + ' SOL · ' + tr + ' affärer · <span class="v9g">' + w + 'V</span>/<span class="v9r">' + (tr - w) + 'F</span>';
+  const nt = v9Terms(d).length;
+  $('v9sess').textContent = (a3.start || '–') + ' → nu';
+  $('v9sub2').textContent = '7 agenter · ' + nt + ' trender · bara papper';
+}
+function v9Clock() { const el = $('v9clock'); if (el) el.textContent = new Date().toLocaleTimeString('sv-SE', { timeZone: TZ }); }
+setInterval(() => { if (!document.hidden) v9Clock(); }, 1000);
+
+/* ---- hjulet ---- */
+const v9Terms = d => (Array.isArray(d.terms) ? d.terms : []).filter(t => t && t.term).slice(0, 8);
+function v9Build(d) {
+  const ts = v9Terms(d), n = ts.length; const key = ts.map(t => t.term).join('|') + '#' + v9solTr(d).length;
+  if (V9.built === key) return; V9.built = key;
+  // dekor: skiva, strålar
+  let deco = '<svg class="v9svg" viewBox="0 0 340 340"><defs><radialGradient id="v9dg"><stop offset="0" stop-color="#14121f"/><stop offset=".55" stop-color="#0c0b13"/><stop offset="1" stop-color="#08080c"/></radialGradient></defs>';
+  for (let i = 0; i < 40; i++) { const a = i * 9 + 3, l = i % 3 === 0 ? 14 : 7, p = v9pt(150, a), q = v9pt(150 + l, a); deco += '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="#2a2836" stroke-width="1.2"/>'; }
+  deco += '<circle cx="170" cy="170" r="146" fill="url(#v9dg)"/><circle cx="170" cy="170" r="' + V9RR + '" fill="none" stroke="#1a1922" stroke-width="13"/><circle cx="170" cy="170" r="104" fill="none" stroke="#1c1a28" stroke-width="1" stroke-dasharray="2 5"/></svg>';
+  $('v9deco').innerHTML = deco;
+  // ytterring: affärs-bågar (riktiga affärer), siktlinje, mynt (X-trender)
+  const tr = v9solTr(d).slice().sort((a, b) => Date.parse(a.ex) - Date.parse(b.ex)).slice(-24);
+  const mx = Math.max(...tr.map(t => Math.abs(t.pnl)), 1e-9), slot = 360 / 24;
+  let o = '<svg class="v9svg" viewBox="0 0 340 340">';
+  tr.forEach((t, i) => { const a0 = -90 + i * slot + 1.5, len = 3 + 10 * Math.abs(t.pnl) / mx; o += '<path class="v9seg" d="' + v9arc(V9RR, a0, a0 + len) + '" stroke="' + (t.pnl > 0 ? '#22d3a0' : '#ff2d55') + '"/>'; });
+  for (let i = 0; i < 24; i += 6) { const p = v9pt(V9RR - 7, -90 + i * slot + 13.5), q = v9pt(V9RR + 7, -90 + i * slot + 13.5); o += '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="#ffd60a" stroke-width="2.4" stroke-linecap="round"/>'; }
+  o += '<line id="v9aim" class="v9aim" x1="170" y1="170" x2="170" y2="170"/><circle id="v9lockc" class="v9lockc" cx="-50" cy="-50" r="22"/></svg>';
+  o += ts.map((t, k) => { const a = -90 + k * 360 / n, p = v9pt(V9RR, a); return '<div class="v9tok" data-k="' + k + '" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px;--cc:' + v9col(t.term) + '"><div class="v9cu"><b class="v9tb">' + esc(v9ini(t.term)) + '</b><span class="v9tl"><b>$' + esc(String(t.term).toUpperCase()) + '</b><small>poäng ' + int(t.score) + '</small></span></div></div>'; }).join('');
+  $('v9outer').innerHTML = o;
+  // inre ring: botarna som neon-ikoner
+  let s = '<svg class="v9svg" viewBox="0 0 340 340">';
+  V9BOTS.forEach((b, i) => { const a = -90 + i * 360 / V9BOTS.length + 25, p = v9pt(46, a), q = v9pt(V9RI - 17, a); s += '<line class="v9spk" id="v9spk' + i + '" x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" style="--bc:' + b.c + '"/>'; });
+  s += '</svg>' + V9BOTS.map((b, i) => { const a = -90 + i * 360 / V9BOTS.length + 25, p = v9pt(V9RI, a); return '<div class="v9ag' + (b.off ? ' v9off' : '') + '" data-i="' + i + '" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px;--bc:' + b.c + '"><div class="v9au"><svg viewBox="0 0 24 24">' + b.ico + '</svg><span class="v9an">' + esc(b.name) + (b.off ? ' · pausad' : '') + '</span></div></div>'; }).join('');
+  $('v9inner').innerHTML = s;
+  V9.lock = -1; V9.hot = -1;
+}
+function v9Aim(d, e) {
+  const ts = v9Terms(d), n = ts.length; if (!n) return;
+  let k = e ? ts.findIndex(t => String(t.term).toUpperCase() === String(e.sym || '').toUpperCase()) : -1;
+  if (k < 0) { k = 0; ts.forEach((t, i) => { if ((t.score || 0) > (ts[k].score || 0)) k = i; }); }
+  const a = -90 + k * 360 / n, p = v9pt(48, a), q = v9pt(V9RR - 24, a), c = v9col(ts[k].term), L = $('v9aim'), R = $('v9lockc');
+  if (L) { L.setAttribute('x1', p[0].toFixed(1)); L.setAttribute('y1', p[1].toFixed(1)); L.setAttribute('x2', q[0].toFixed(1)); L.setAttribute('y2', q[1].toFixed(1)); L.style.stroke = c; }
+  const cp = v9pt(V9RR, a); if (R) { R.setAttribute('cx', cp[0].toFixed(1)); R.setAttribute('cy', cp[1].toFixed(1)); R.style.stroke = c; }
+  document.querySelectorAll('#v9outer .v9tok').forEach(el => el.classList.toggle('v9lk', +el.dataset.k === k));
+  V9.lock = k;
+}
+function v9Hot(bot) {
+  const i = Math.max(0, V9BOTS.findIndex(b => b.name === bot));
+  document.querySelectorAll('#v9inner .v9ag').forEach(el => el.classList.toggle('v9hot', +el.dataset.i === i));
+  document.querySelectorAll('#v9inner .v9spk').forEach(el => el.classList.toggle('v9hot', el.id === 'v9spk' + i));
+  V9.hot = i;
+}
+function v9Stats(d) {
+  const B = d.base || {}, a3 = B.a3 || {}, kol = B.kol || {}, tot = d.a3tot || {};
+  const tr = (a3.closed || 0) + (kol.closed || 0), w = (a3.wins || 0) + (kol.wins || 0);
+  const S5 = [['AFFÄRER', int(tr), ''], ['SIGNALER', int((B.klan || {}).signals), ''], ['VINSTER', int(w), 'v9g'], ['FÖRLUSTER', int(tr - w), 'v9r'], ['TRÄFF', tr ? num(w / tr * 100, 0) + '%' : '–', 'v9y']];
+  $('v9stats').innerHTML = S5.map(s => '<div class="v9st"><span>' + s[0] + '</span><b class="' + s[2] + '">' + s[1] + '</b></div>').join('');
+  // höger: vinstrate, bästa affär, tillväxt
+  const sol = v9solTr(d); const best = sol.length ? sol.reduce((m, t) => t.pnl > m.pnl ? t : m) : null;
+  const st = (a3.eq0 || 0) + (kol.eq0 || 0), bal = (a3.eq0 || 0) + (a3.real || 0) + (a3.unreal || 0) + (kol.equity != null ? kol.equity : (kol.eq0 || 0) + (kol.real || 0));
+  const x = st > 0 ? bal / st : null;
+  $('v9kv').innerHTML = '<div><span>vinstrate</span><b class="v9g">' + (tr ? num(w / tr * 100, 1) + '%' : '–') + '</b></div>' +
+    '<div><span>bästa affär</span><b class="v9g">' + (best ? (v9usd(best.pnl, 'SOL', true) || sgn(best.pnl, 3) + ' SOL') : '–') + '</b></div>' +
+    '<div><span>tillväxt</span><b class="v9y">×' + num(x, 2) + '</b></div><div class="v9kn">A-3 v2 + KOL Watch · papper</div>';
+  // senaste exit (orange ruta)
+  const lx = sol.slice().sort((a, b) => Date.parse(b.ex) - Date.parse(a.ex))[0];
+  const bx = $('v9tx');
+  if (lx) { bx.style.setProperty('--bc', lx.pnl > 0 ? '#22d3a0' : '#ff9a2e'); bx.innerHTML = '<div class="v9l">SENASTE EXIT · ' + esc(hmOf(lx.ex)) + '</div><b>$' + esc(lx.sym) + '</b><div class="v9txs">' + esc(lx.bot) + ' · ' + esc(lx.why || '') + '</div><div class="' + (lx.pnl > 0 ? 'v9g' : 'v9r') + '">' + sgn(lx.pnl, 4) + ' SOL ' + (v9usd(lx.pnl, 'SOL', true) ? '≈ ' + v9usd(lx.pnl, 'SOL', true) : '') + '</div>'; }
+  else bx.innerHTML = '<div class="v9l">SENASTE EXIT</div><b>–</b>';
+  // position
+  const op = Array.isArray(a3.open) ? a3.open : []; const pb = $('v9pos');
+  if (!op.length) { pb.className = 'v9pos v9flat'; pb.innerHTML = '<div class="v9l">POSITION · PAPPER</div><div class="v9fl">flat</div><div class="v9fs">väntar på nästa</div>'; }
+  else { const p = op[0], m = p[2]; pb.className = 'v9pos';
+    pb.innerHTML = '<div class="v9l">POSITION · PAPPER</div><div class="v9ps">' + v9coin(p[0]) + '<b>$' + esc(p[0]) + '</b></div>' +
+      '<div class="v9pr"><span>köpt</span><b>' + esc(String(p[1] || '').split(' ')[1] || '') + '</b></div><div class="v9pr"><span>insats</span><b>' + num(p[4], 3) + ' SOL</b></div>' +
+      '<div class="v9pr"><span>nu</span><b class="' + (m >= 1 ? 'v9g' : 'v9r') + '">' + num(m, 2) + '× · ' + sgn(p[3], 4) + '</b></div>' +
+      '<div class="v9pbar"><i style="width:' + Math.max(3, Math.min(100, m / 2 * 100)).toFixed(0) + '%"></i></div>' + (op.length > 1 ? '<div class="v9fs">+' + (op.length - 1) + ' öppen till</div>' : ''); }
+}
+function v9Verdict() {
+  const d = S.d; if (!d) return; const ev = V9.ev.slice(0, 8); const b = $('v9btn');
+  if (!ev.length) { b.textContent = '–'; return; }
+  const e = ev[V9.vi % ev.length]; const k = V9K[e.k] || 'block';
+  b.textContent = e.k; b.className = 'v9btn v9k-' + k;
+  if (!REDUCED) { b.classList.remove('v9flip'); void b.offsetWidth; b.classList.add('v9flip'); }
+  $('v9vt').textContent = hms(e.t).slice(0, 5) + ' · ' + ((V9.vi % ev.length) + 1) + '/' + ev.length;
+  $('v9vs').innerHTML = v9coin(e.sym) + '<b>$' + esc(e.sym) + '</b>';
+  $('v9vw').textContent = e.bot + (e.why ? ' · ' + e.why : '');
+  v9Hot(e.bot); v9Aim(d, e);
+}
+setInterval(() => { if (document.hidden || !S.d) return; V9.vi++; v9Verdict(); }, 4000);
+
+/* ---- logg som i videon ---- */
+function v9Log() {
+  const box = $('v9lb'); if (!box) return; const ev = V9.ev.slice(0, 40);
+  const topT = ev.length ? ev[0].t : null; const fresh = V9.lastTop != null && topT > V9.lastTop; const first = V9.lastTop == null; V9.lastTop = topT;
+  $('v9ln').textContent = V9.ev.length + ' rader';
+  box.innerHTML = ev.map((e, i) => { const k = V9K[e.k] || 'block'; let r = '', rc = '';
+    if (e.pnl != null) { r = e.unit === 'USDC' ? sgn(e.pnl, 2).replace(/^([+−]?)/, '$1$') : (v9usd(e.pnl, 'SOL', true) || sgn(e.pnl, 4) + ' SOL'); rc = e.pnl > 0 ? 'v9g' : 'v9r'; }
+    else if (e.size != null) { r = 'insats ' + num(e.size, e.unit === 'USDC' ? 2 : 3) + (e.unit === 'USDC' ? ' $' : ' SOL'); rc = 'v9p'; }
+    else { r = 'skip'; rc = 'v9d'; }
+    return '<div class="v9lr v9lk-' + k + (i === 0 ? ' v9top1' : '') + (i === 0 && fresh ? ' v9new' : '') + (first && !REDUCED ? ' v9in' : '') + '" style="--i:' + i + '"><span class="v9lt">' + esc(hms(e.t).slice(0, 5)) + '</span><span class="v9bd">' + esc(e.k) + '</span>' + v9coin(e.sym, 13) + '<b class="v9ls">$' + esc(e.sym) + '</b><span class="v9lp ' + rc + '">' + esc(r) + '</span>' +
+      '<span class="v9lw">↳ ' + esc(e.bot) + (e.why ? ' · ' + esc(e.why) : '') + (i === 0 ? '<i class="v9cur"></i>' : '') + '</span></div>'; }).join('') || '<div class="v9lw">inga händelser än</div>';
+}
+
+/* ---- candles: riktig SOL-kurs ---- */
+const V9IV = { '15m': { ms: 9e5, n: 64, bn: '15m', cb: 900, kr: 15 }, '1h': { ms: 36e5, n: 72, bn: '1h', cb: 3600, kr: 60 }, '4h': { ms: 144e5, n: 60, bn: '4h', cb: 21600, kr: 240 } };
+async function v9Get(url) { const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 8000); try { const r = await fetch(url, { cache: 'no-store', signal: ac.signal }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(to); } }
+async function v9Candles(iv, force) {
+  const I = V9IV[iv]; const c0 = V9.cd[iv]; if (V9.busy[iv] || (!force && c0 && Date.now() - c0.at < 55000)) return; V9.busy[iv] = true;
+  const srcs = [
+    ['Binance', 'SOL/USDT', iv, async () => (await v9Get('https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=' + I.bn + '&limit=' + I.n)).map(k => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5] }))],
+    ['Binance', 'SOL/USDT', iv, async () => (await v9Get('https://data-api.binance.vision/api/v3/klines?symbol=SOLUSDT&interval=' + I.bn + '&limit=' + I.n)).map(k => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5] }))],
+    ['Coinbase', 'SOL/USD', iv === '4h' ? '6h' : iv, async () => (await v9Get('https://api.exchange.coinbase.com/products/SOL-USD/candles?granularity=' + I.cb)).map(k => ({ t: k[0] * 1000, l: +k[1], h: +k[2], o: +k[3], c: +k[4], v: +k[5] })).reverse().slice(-I.n)],
+    ['Kraken', 'SOL/USD', iv, async () => { const j = await v9Get('https://api.kraken.com/0/public/OHLC?pair=SOLUSD&interval=' + I.kr); const a = Object.values(j.result || {}).find(Array.isArray) || []; return a.map(k => ({ t: k[0] * 1000, o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[6] })).slice(-I.n); }],
+  ];
+  let ok = null;
+  for (const s of srcs) { try { const c = await s[3](); if (c.length > 5 && c.every(x => isFinite(x.o) && isFinite(x.c) && x.h >= x.l)) { ok = { c, src: s[0], pair: s[1], lbl: s[2], at: Date.now() }; break; } } catch (e) {} }
+  V9.busy[iv] = false;
+  if (ok) V9.cd[iv] = ok; else if (!c0) V9.cd[iv] = { err: 1, at: Date.now() };
+  if (iv === V9.iv) v9Chart();
+}
+setInterval(() => { if (!document.hidden) v9Candles(V9.iv); }, 60000);
+function v9Tabs() {
+  $('v9ctabs').innerHTML = ['15m', '1h', '4h'].map(k => '<button class="v9tab' + (k === V9.iv ? ' v9sel' : '') + '" data-iv="' + k + '">' + k + '</button>').join('') + '<span class="v9tabn">SOL-kurs · riktig marknad</span>';
+}
+function v9Chart() {
+  const box = $('v9cbox'); if (!box) return; const D = V9.cd[V9.iv];
+  if (!D || D.err) { box.innerHTML = '<div class="v9cwait">' + (D && D.err ? 'kunde inte hämta SOL-kursen just nu – inga påhittade priser visas' : 'hämtar riktiga SOL-candles…') + '</div>'; $('v9clast').textContent = '–'; return; }
+  const cs = D.c, n = cs.length, W = Math.max(300, Math.round(box.clientWidth || 346)), H = 292;
+  const pL = 2, pR = 54, pT = 30, pB = 218, vT = 228, vB = 264;
+  const lo0 = Math.min(...cs.map(c => c.l)), hi0 = Math.max(...cs.map(c => c.h)), pad = (hi0 - lo0) * 0.08 || 1, lo = lo0 - pad, hi = hi0 + pad;
+  const cw = (W - pL - pR) / n, X = i => pL + cw * (i + .5), Y = v => pT + (1 - (v - lo) / (hi - lo)) * (pB - pT);
+  const last = cs[n - 1], chg = (last.c - cs[0].o) / cs[0].o * 100, dn = last.c < last.o;
+  $('v9cpair').textContent = D.pair; $('v9civ').textContent = D.lbl; $('v9clast').textContent = num(last.c, 2);
+  $('v9cchg').textContent = sgn(chg, 2) + '%'; $('v9cchg').className = chg >= 0 ? 'v9g' : 'v9r';
+  const pd = last.c < 10 ? 3 : 2;
+  let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" class="v9csvg">';
+  for (let k = 0; k <= 5; k++) { const y = pT + k / 5 * (pB - pT); g += '<line x1="' + pL + '" x2="' + (W - pR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" class="v9grid"/><text x="' + (W - pR + 6) + '" y="' + (y + 3).toFixed(1) + '" class="v9ax">' + num(hi - k / 5 * (hi - lo), pd) + '</text>'; }
+  const mv = Math.max(...cs.map(c => c.v), 1e-9);
+  cs.forEach((c, i) => { const h = Math.max(1, c.v / mv * (vB - vT)); g += '<rect x="' + (X(i) - cw * .32).toFixed(1) + '" y="' + (vB - h).toFixed(1) + '" width="' + Math.max(1, cw * .64).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + (c.c >= c.o ? '#1fb985' : '#e5294f') + '" opacity=".45"/>'; });
+  const ems = (p, col) => { const e = ema(cs.map(c => c.c), p); return '<path d="' + e.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="1.5" opacity=".9"/>'; };
+  g += ems(21, '#8f86f0') + ems(9, '#e9d758');
+  cs.forEach((c, i) => { const up = c.c >= c.o, col = up ? '#1fb985' : '#e5294f', x = X(i), y1 = Y(Math.max(c.o, c.c)), y2 = Y(Math.min(c.o, c.c));
+    g += '<g class="v9cdl" style="--i:' + i + '"><line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + Y(c.h).toFixed(1) + '" y2="' + Y(c.l).toFixed(1) + '" stroke="' + col + '" stroke-width="1"/><rect x="' + (x - cw * .34).toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + Math.max(1.2, cw * .68).toFixed(1) + '" height="' + Math.max(1, y2 - y1).toFixed(1) + '" fill="' + col + '"/></g>'; });
+  // bottarnas affärer som markörer (memecoins – placerade vid SOL-kursen vid samma tid)
+  const t0 = cs[0].t, ms = n > 1 ? cs[1].t - cs[0].t : V9IV[V9.iv].ms, idx = t => { const i = Math.floor((t - t0) / ms); return i >= 0 && i < n + 0 && t <= last.t + ms ? Math.min(n - 1, i) : -1; };
+  const d = S.d || {}; const trs = v9solTr(d).map(t => ({ sym: t.sym, te: Date.parse(t.ent), tx: Date.parse(t.ex), pnl: t.pnl }));
+  (((d.base || {}).a3 || {}).open || []).forEach(o => trs.push({ sym: o[0], te: v9LocalT(o[1], d), tx: NaN, pnl: null, open: 1 }));
+  trs.sort((a, b) => (isNaN(b.tx) ? b.te : b.tx) - (isNaN(a.tx) ? a.te : a.tx));
+  const placed = [], fits = (x, y, w, h) => !placed.some(q => x < q[0] + q[2] + 2 && x + w + 2 > q[0] && y < q[1] + q[3] + 1 && y + h + 1 > q[1]);
+  const box2 = (x, y, w, h, fill, txt, tc) => '<g class="v9mk"><rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="2.5" fill="' + fill + '"/><text x="' + (x + w / 2).toFixed(1) + '" y="' + (y + h - 3.2).toFixed(1) + '" text-anchor="middle" fill="' + tc + '" class="v9mt">' + esc(txt) + '</text></g>';
+  const place = (cx, y, w, h, dir) => { let x = Math.max(pL, Math.min(W - pR - w - 2, cx - w / 2)); for (let s = 0; s < 4; s++) { const yy = Math.max(pT - 8, Math.min(pB - h, y + dir * s * (h + 2))); if (fits(x, yy, w, h)) { placed.push([x, yy, w, h]); return [x, yy]; } } return null; };
+  let shown = 0, dots = '', labels = '';
+  trs.forEach(t => { const ie = isNaN(t.te) ? -1 : idx(t.te), ix = isNaN(t.tx) ? -1 : idx(t.tx); if (ie < 0 && ix < 0) return;
+    const lab = shown < 6; if (lab) shown++;
+    if (ix >= 0) { const c = cs[ix], win = t.pnl > 0, usd = t.pnl * c.c, txt = '$' + String(t.sym).slice(0, 7) + ' ' + (usd >= 0 ? '+' : '−') + '$' + num(Math.abs(usd), 2);
+      dots += '<circle cx="' + X(ix).toFixed(1) + '" cy="' + (Y(c.h) - 3).toFixed(1) + '" r="2.2" fill="' + (win ? '#1fb985' : '#ff2d55') + '" stroke="#07070b" stroke-width=".8"/>';
+      if (lab) { const w1 = 24, w2 = txt.length * 5.3 + 8;
+        for (let st = 0; st < 4; st++) { const y1 = Math.max(pT + 8, Y(c.h) - 17 - st * 30), y2 = y1 - 15;
+          const x1 = Math.max(pL, Math.min(W - pR - w1 - 2, X(ix) - w1 / 2)), x2 = Math.max(pL, Math.min(W - pR - w2 - 2, X(ix) - w2 / 2));
+          if (fits(x1, y1, w1, 11) && fits(x2, y2, w2, 13)) { placed.push([x1, y1, w1, 11], [x2, y2, w2, 13]);
+            labels += '<line x1="' + X(ix).toFixed(1) + '" x2="' + X(ix).toFixed(1) + '" y1="' + (y1 + 11).toFixed(1) + '" y2="' + (Y(c.h) - 4).toFixed(1) + '" stroke="#4b3df0" stroke-width=".8" opacity=".7"/>' + box2(x1, y1, w1, 11, '#4b3df0', 'Sälj', '#fff') + box2(x2, y2, w2, 13, win ? '#18b37e' : '#e0123f', txt, '#fff'); break; } } } }
+    if (ie >= 0) { const c = cs[ie]; dots += '<circle cx="' + X(ie).toFixed(1) + '" cy="' + (Y(c.l) + 3).toFixed(1) + '" r="2.2" fill="#22d3a0" stroke="#07070b" stroke-width=".8"/>';
+      if (lab) { const txt = t.open ? 'Köp $' + String(t.sym).slice(0, 6) : 'Köp', w = txt.length * 5.3 + 8, p = place(X(ie), Y(c.l) + 7, w, 11, 1); if (p) labels += box2(p[0], p[1], w, 11, '#18b37e', txt, '#04130d'); } } });
+  g += dots + labels;
+  // senaste pris
+  const ly = Y(last.c), pc = dn ? '#e5294f' : '#1fb985';
+  g += '<line x1="' + pL + '" x2="' + (W - pR) + '" y1="' + ly.toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="' + pc + '" stroke-dasharray="2 3" opacity=".7"/>';
+  g += '<circle cx="' + (X(n - 1) + 7).toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="4" fill="none" stroke="#cfd3dc" stroke-width="1.2"/><circle cx="' + (X(n - 1) + 7).toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="1.4" fill="#cfd3dc"/>';
+  g += '<rect x="' + (W - pR + 2) + '" y="' + (ly - 8).toFixed(1) + '" width="' + (pR - 3) + '" height="16" rx="2" fill="' + pc + '"/><text x="' + (W - pR / 2 + .5).toFixed(1) + '" y="' + (ly + 3.6).toFixed(1) + '" text-anchor="middle" class="v9pt">' + num(last.c, pd) + '</text>';
+  [0, Math.round(n / 3), Math.round(2 * n / 3), n - 1].forEach((i, j) => { const t = cs[i].t; const lb = V9.iv === '4h' ? new Date(t).toLocaleDateString('sv-SE', { timeZone: TZ, day: 'numeric', month: 'numeric' }) : hms(t).slice(0, 5); g += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="' + (j === 0 ? 'start' : j === 3 ? 'end' : 'middle') + '" class="v9ax">' + lb + '</text>'; });
+  g += '</svg>';
+  box.innerHTML = g;
+  $('v9cf').textContent = 'Källa: ' + D.src + ' (offentlig, ' + D.pair + ', ' + D.lbl + ') · hämtad ' + hms(D.at).slice(0, 5) + ' · markörerna = A-3 v2/KOL Watch pappersaffärer i memecoins, placerade på SOL-kursen vid samma tid · $ = SOL-resultat × SOL-kursen då';
+}
+
+function renderV9(d) {
+  if (!$('v9top')) return;
+  v9Header(d); v9Build(d); v9Stats(d);
+  V9.ev = v9Events(d); v9Verdict(); v9Log();
+  $('v9nt').textContent = v9Terms(d).length;
+  if (V9.cd[V9.iv]) v9Chart();
+}
+function initV9() {
+  if (!$('v9top')) return;
+  v9Clock(); v9Tabs();
+  $('v9ctabs').addEventListener('click', e => { const b = e.target.closest('.v9tab'); if (!b) return; V9.iv = b.dataset.iv; v9Tabs(); v9Chart(); v9Candles(V9.iv); });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(v9Chart, 200); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) v9Candles(V9.iv); });
+  v9Candles(V9.iv, true);
+}
+
 initChart();
 initTouch();
+initV9();
 try { const c = JSON.parse(localStorage.getItem('lb2_cache')); if (c && c.d) { S.d = c.d; S.at = c.at; } } catch (e) {}
 clockTick();
 pxPill();
