@@ -1234,7 +1234,7 @@ function v10Show(kind, arg, replace) {
   V10S.cur = [kind, arg]; v10Paint(); v10Open();
 }
 function v10Open() {
-  if (V10S.open) return; V10S.open = true; V10S.last = document.activeElement;
+  if (V10S.open) return; V10S.open = true; V10S.at = performance.now(); V10S.last = document.activeElement;
   const sh = $('v10sh'); sh.classList.add('v10open'); sh.setAttribute('aria-hidden', 'false'); document.documentElement.classList.add('v10lock');
   setTimeout(() => { try { $('v10x').focus({ preventScroll: true }); } catch (e) {} }, 80);
 }
@@ -1284,8 +1284,8 @@ function initV10() {
   const sh = document.createElement('div'); sh.id = 'v10sh'; sh.className = 'v10sh'; sh.setAttribute('aria-hidden', 'true');
   sh.innerHTML = '<div class="v10bk" id="v10bk"></div><div class="v10pn" id="v10pn" role="dialog" aria-modal="true" aria-label="Detaljer"><div class="v10grab"></div><button type="button" class="v10x v10b" id="v10x" aria-label="Stäng">✕</button><div class="v10body" id="v10body"></div></div>';
   document.body.appendChild(sh);
-  $('v10bk').addEventListener('click', v10Close); $('v10x').addEventListener('click', v10Close);
-  const onClick = e => { const el = e.target.closest('[data-v10]'); if (!el || el.disabled) return; v10Act(el); };
+  $('v10bk').addEventListener('click', () => { if (performance.now() - (V10S.at || 0) > 350) v10Close(); }); $('v10x').addEventListener('click', v10Close);
+  const onClick = e => { const el = e.target.closest('[data-v10]'); if (!el || el.disabled) return; if (V10S.open && el.closest('#v10body') && performance.now() - (V10S.at || 0) < 350) return; v10Act(el); };
   $('v9top').addEventListener('click', onClick); $('v10body').addEventListener('click', onClick);
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { v10Close(); return; }
@@ -1317,6 +1317,7 @@ function initV10() {
   const cb = $('v9cbox'); let cd = null;
   cb.addEventListener('pointerdown', e => { cd = { x: e.clientX, y: e.clientY, m: false }; if (e.pointerType !== 'mouse' && !v10Mk(e.clientX, e.clientY)) v10Xh(e.clientX, true); }, { passive: true });
   cb.addEventListener('pointermove', e => { if (cd) { if (Math.abs(e.clientX - cd.x) > 8 || Math.abs(e.clientY - cd.y) > 8) cd.m = true; v10Xh(e.clientX, true); } else if (e.pointerType === 'mouse') v10Xh(e.clientX, true); }, { passive: true });
+  // markören öppnas direkt på pointerup; arket ignorerar sedan det efterföljande click-eventet (se V10S.at) så att det inte stängs direkt
   cb.addEventListener('pointerup', e => { const c = cd; cd = null; if (!c || c.m) return; const t = v10Mk(e.clientX, e.clientY);
     if (t) { cb.classList.remove('v10xon'); if (t.ref) v10Show('tr', S.d.trades.indexOf(t.ref)); else if (t.op) v10Show('pos'); } else v10Xh(e.clientX, true); }, { passive: true });
   cb.addEventListener('pointercancel', () => { cd = null; cb.classList.remove('v10xon'); }, { passive: true });
