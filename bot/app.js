@@ -859,6 +859,7 @@ const V9BOTS = [
   { name: 'Klan-bot', c: C.kl, ico: '<circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M11 7l-5 9M13 7l5 9M7.2 18h9.6"/>' },
   { name: 'Predict', c: C.pp, ico: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 16v-3M12 16V8M16 16v-5"/>' },
   { name: 'Blixt', c: '#6b6880', off: 1, ico: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>' },
+  { name: 'Storcoin', c: '#ffb020', sc: 1, ico: '<circle cx="12" cy="12" r="8.5"/><path d="M9.3 9.6c0-1.3 1.2-2.1 2.7-2.1s2.7.8 2.7 2"/><path d="M14.7 14.4c0 1.3-1.2 2.1-2.7 2.1s-2.7-.8-2.7-2"/><path d="M12 5.8v12.4"/>' },
   { name: 'Sniper', c: '#6b6880', off: 1, ico: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>' },
 ];
 const V9W = 340, V9C = 170, V9RR = 126, V9RI = 84;
@@ -1149,6 +1150,7 @@ function v10Bot(i) {
   const on = !b.off && st && isOn(st);
   let h = v10hd('<span class="v10bi" style="--bc:' + b.c + '"><svg viewBox="0 0 24 24">' + b.ico + '</svg></span>', esc(b.name), bo ? esc(bo.desc) : 'reservplats i hjulet') +
     '<div class="v10big ' + (on ? 'v9g' : 'v9d') + '">' + (on ? 'aktiv' : 'pausad') + (st && on && st[0] === 'slow' ? ' <small>långsam puls</small>' : '') + '</div>';
+  if (b.sc) return v12Storcoin(b, d);
   if (!bo) return h + '<p class="v10p">Den här boten kör inte och har ingen data i bots.json – därför visas inga siffror.</p>' + v10note(d);
   const rows = [['Status', on ? 'aktiv' : 'pausad (' + esc(st[1]) + ')', on ? 'v9g' : 'v9r'], ['Process', esc(bo.proc)], ['Senaste puls', p && p.age != null ? ageTxt(p.age) + ' sedan' : null]];
   const tradesOf = name => v10trs(d, x => x.bot === name);
@@ -1178,6 +1180,32 @@ function v10Bot(i) {
   }
   const tl = tradesOf(b.name); list = v10h('Senaste 5 affärerna') + (tl.length ? tl.slice(0, 5).map(x => v10trRow(x[0], x[1])).join('') : '<p class="v10p">Inga stängda affärer i datan.</p>');
   return h + v10kv(rows) + v10h('Kurva') + curve + list + extra + v10Set(b.name, d) + v10note(d);
+}
+
+// v13: Storcoin-bot (stora coins BTC/ETH/SOL/DOGE/SHIB/PEPE, papper i USD) – strategi "Turtle + Tudor Jones"
+function v12Storcoin(b, d) {
+  const o = d.storcoin;
+  const hd = v10hd('<span class="v10bi" style="--bc:' + b.c + '"><svg viewBox="0 0 24 24">' + b.ico + '</svg></span>', 'Storcoin', 'stora coins: BTC, ETH, SOL, DOGE, SHIB, PEPE · strategi Turtle + Tudor Jones');
+  if (!o) return hd + '<p class="v10p">Ingen data från Storcoin-boten i bots.json än.</p>' + v10note(d);
+  const on = o.run && !(o.age != null && o.age > 1800);
+  const eq = o.equity != null ? o.equity : o.cash, st0 = o.start_usd || 100, pnl = eq - st0;
+  const hit = o.closed ? num(o.wins / o.closed * 100, 1) + ' %' : '–';
+  const fp = x => x == null ? '–' : (x >= 1 ? num(x, 2) : x >= 0.001 ? num(x, 5) : Number(x).toPrecision(3));
+  let h = hd + '<div class="v10big ' + (on ? 'v9g' : 'v9d') + '">' + (on ? 'aktiv' : 'pausad') + '</div>' +
+    '<div class="v10st">Strategi: <b>Turtle + Tudor Jones</b> · bara papper, USD</div>';
+  h += v10kv([['Status', on ? 'aktiv' : 'pausad', on ? 'v9g' : 'v9r'], ['Senaste puls', o.age != null ? ageTxt(o.age) + ' sedan' : null],
+    ['Saldo', num(eq, 2) + ' USD', pnl >= 0 ? 'v9g' : 'v9r'], ['Start', num(st0, 0) + ' USD · ' + esc(o.start || '–')],
+    ['Resultat', sgn(pnl, 2) + ' USD (' + sgn(st0 ? pnl / st0 * 100 : 0, 1) + ' %)', pnl >= 0 ? 'v9g' : 'v9r'],
+    ['Kassa (USD)', num(o.cash, 2) + ' USD'], ['Affärer', int(o.closed)],
+    ['Vinster / förluster', '<span class="v9g">' + int(o.wins) + '</span> / <span class="v9r">' + int((o.closed || 0) - (o.wins || 0)) + '</span>'], ['Träff', hit],
+    ['Öppna positioner', int((o.open || []).length)], ['Kontroller', int(o.cycles)]]);
+  h += v10h('Kurva') + ((o.curve || []).length >= 2 ? v10curve(o.curve, b.c, 'USD') : '<p class="v10p">Kurvan visas när det finns fler mätpunkter.</p>');
+  h += v10h('Öppna positioner') + ((o.open || []).length ? o.open.map(p => '<div class="v10tr">' + v9coin(p.sym, 22) + '<b class="v10el">$' + esc(p.sym) + '</b><span class="' + (p.upnl >= 0 ? 'v9g' : 'v9r') + '">' + sgn(p.upnl, 2) + ' $</span><small>köpt ' + esc(p.ent) + ' @ ' + fp(p.entry) + ' · nu ' + fp(p.now) + ' · ' + num(p.usd, 2) + ' $ · stopp ' + fp(p.stop) + ' · system ' + esc(p.system) + '</small></div>').join('') : '<p class="v10p">Inga öppna positioner just nu.</p>');
+  h += v10h('Senaste 5 affärerna') + ((o.trades || []).length ? o.trades.slice(0, 5).map(t => '<div class="v10tr">' + v9coin(t.sym, 22) + '<b class="v10el">$' + esc(t.sym) + '</b><span class="' + (t.pnl > 0 ? 'v9g' : 'v9r') + '">' + sgn(t.pnl, 2) + ' $</span><small>köpt ' + esc(t.ent) + ' · såld ' + esc(t.ex) + ' · ' + esc(t.why || '') + '</small></div>').join('') : '<p class="v10p">Inga stängda affärer än.</p>');
+  h += v10h('Coins just nu') + v10kv((o.coins || []).map(c => ['$' + esc(c.sym) + ' · ' + fp(c.px), c.trend_ok ? 'över 200-dagars snittet' : 'under 200-dagars snittet – köper inte', c.trend_ok ? 'v9g' : 'v9d']));
+  h += v10h('Regler (Turtle + Tudor Jones)') + '<ul class="v12ul"><li>Köper när priset bryter över 20- eller 55-dagarstoppen</li><li>Bara köp när gårdagens stängning är över 200-dagars snittet (Tudor Jones)</li><li>Stopp 2N under köpet (N = 20-dagars ATR)</li><li>Säljer vid brott under 10-dagars (system 20) eller 20-dagars (system 55) botten</li><li>Risk 1 % av saldot per affär, max 35 % per coin, ingen belåning</li></ul>';
+  if (o.bt) h += '<p class="v10p v12ev">' + esc(o.bt) + '</p>';
+  return h + v10note(d);
 }
 // v12: "Inställningar" per bot (köp/behåll/sälj/aktivitet) från bots.json settings (trading-desk/settings/*.json)
 const V12SET = { 'A-3 v2': ['a3-v2', 'a3-v3'], 'fastwatch': ['fastwatch'], 'KOL Watch': ['kol-v1', 'kol-v2'], 'Klan-bot': ['klan-v1', 'klan-v2'] };
