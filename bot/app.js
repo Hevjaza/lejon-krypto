@@ -918,10 +918,10 @@ function v9Build(d) {
   // ytterring: affärs-bågar (riktiga affärer), siktlinje, mynt (X-trender)
   const tr = v9solTr(d).slice().sort((a, b) => Date.parse(a.ex) - Date.parse(b.ex)).slice(-24);
   const mx = Math.max(...tr.map(t => Math.abs(t.pnl)), 1e-9), slot = 360 / 24;
-  let o = '<svg class="v9svg" viewBox="0 0 340 340">';
+  let o = '<svg class="v9svg v11spin" viewBox="0 0 340 340">'; // v19: bara detta lager (bågar + markeringar) snurrar, via CSS transform
   tr.forEach((t, i) => { const a0 = -90 + i * slot + 1.5, len = 3 + 10 * Math.abs(t.pnl) / mx; o += '<path class="v9seg" d="' + v9arc(V9RR, a0, a0 + len) + '" stroke="' + (t.pnl > 0 ? '#22d3a0' : '#ff2d55') + '"/>'; });
   for (let i = 0; i < 24; i += 6) { const p = v9pt(V9RR - 7, -90 + i * slot + 13.5), q = v9pt(V9RR + 7, -90 + i * slot + 13.5); o += '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="#ffd60a" stroke-width="2.4" stroke-linecap="round"/>'; }
-  o += '<line id="v9aim" class="v9aim" x1="170" y1="170" x2="170" y2="170"/><circle id="v9lockc" class="v9lockc" cx="-50" cy="-50" r="22"/></svg>';
+  o += '</svg><svg class="v9svg" viewBox="0 0 340 340"><line id="v9aim" class="v9aim" x1="170" y1="170" x2="170" y2="170"/><circle id="v9lockc" class="v9lockc" cx="-50" cy="-50" r="22"/></svg>';
   o += ts.map((t, k) => { const a = -90 + k * 360 / n, p = v9pt(V9RR, a); return '<div class="v9tok" data-k="' + k + '" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px;--cc:' + v9col(t.term) + '"><button type="button" class="v9cu v10b" data-v10="term" data-k="' + k + '" aria-label="X-trend $' + esc(String(t.term).toUpperCase()) + ', poäng ' + int(t.score) + '"><b class="v9tb">' + esc(v9ini(t.term)) + '</b><span class="v9tl"><b>$' + esc(String(t.term).toUpperCase()) + '</b><small>poäng ' + int(t.score) + '</small></span></button></div>'; }).join('');
   $('v9outer').innerHTML = o;
   // inre ring: botarna som neon-ikoner

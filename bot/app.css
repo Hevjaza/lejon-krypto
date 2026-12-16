@@ -776,3 +776,11 @@ html.v10lock,html.v10lock body{overscroll-behavior:none}
 .v10tip{top:2px;left:4px;font-size:9.5px;line-height:1.5;color:#e6e6ee;background:rgba(10,9,16,.95);border:1px solid #2e2b3d;border-radius:7px;padding:4px 8px;white-space:nowrap;z-index:2}
 .v10xon .v10xv,.v10xon .v10xh,.v10xon .v10xp,.v10xon .v10tip{opacity:1}
 @media (prefers-reduced-motion:reduce){.v10pn,.v10bk{transition:none}}
+
+/* ---------- v19 (v11): mjukare hjul på iPhone – EN snurrande yta i stället för 16 motroterande lager ---------- */
+.v9outer,.v9inner,.v9outer .v9cu,.v9inner .v9au{animation:none!important;will-change:auto}
+.v11spin{animation:spin 110s linear infinite;will-change:transform;transform-origin:50% 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.v10lock .v11spin,.v9wheel.v10hold .v11spin{animation-play-state:paused}
+.v9core img{animation-duration:4.8s}
+.v9tok .v9tb,.v9tok.v9lk .v9tb{transition:none}
+@media (prefers-reduced-motion:reduce){.v11spin,.v9core img{animation:none!important}}
