@@ -1209,7 +1209,13 @@ function v12Storcoin(b, d) {
 }
 // v12: "Inställningar" per bot (köp/behåll/sälj/aktivitet) från bots.json settings (trading-desk/settings/*.json)
 const V12SET = { 'A-3 v2': ['a3-v2', 'a3-v3'], 'fastwatch': ['fastwatch'], 'KOL Watch': ['kol-v1', 'kol-v2'], 'Klan-bot': ['klan-v1', 'klan-v2'] };
-const V12NEW = { 'a3-v3': 'A-3 v3', 'kol-v2': 'KOL v2', 'klan-v2': 'Klan v2' };
+const V12NEW = { 'a3-v2': 'A-3 v2', 'a3-v3': 'A-3 v3', 'kol-v1': 'KOL Watch', 'kol-v2': 'KOL v2', 'klan-v1': 'Klan-bot', 'klan-v2': 'Klan v2' };
+function v12wl(tr) { // snittvinst vs snittförlust (SOL och %) ur stängda affärer
+  const w = tr.filter(x => x.pnl > 0), l = tr.filter(x => x.pnl <= 0), av = (a, f) => a.reduce((s, x) => s + f(x), 0) / a.length, pc = x => x.stake ? x.pnl / x.stake * 100 : 0;
+  if (!w.length || !l.length) return '<p class="v10p">Snittvinst mot snittförlust: inte mätbart än (' + w.length + ' vinster, ' + l.length + ' förluster).</p>';
+  const aw = av(w, x => x.pnl), al = av(l, x => x.pnl), ok = aw > -al;
+  return '<p class="v10p">Snittvinst <b class="v9g">+' + aw.toFixed(4) + ' SOL (+' + av(w, pc).toFixed(0) + ' %)</b> · snittförlust <b class="v9r">' + al.toFixed(4) + ' SOL (' + av(l, pc).toFixed(0) + ' %)</b> · <b class="' + (ok ? 'v9g' : 'v9r') + '">' + (aw / -al).toFixed(1) + '×</b>' + (ok ? ' (vinsterna större)' : ' (förlusterna större)') + '</p>';
+}
 function v10Set(name, d) {
   const S2 = d.settings || {}, keys = (V12SET[name] || []).filter(k => S2[k]); if (!keys.length) return '';
   const ul = (t, a) => Array.isArray(a) && a.length ? '<div class="v12st">' + t + '</div><ul class="v12ul">' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
@@ -1217,7 +1223,7 @@ function v10Set(name, d) {
     const o = S2[k], nb = V12NEW[k], tr = nb ? (d.trades || []).filter(x => x.bot === nb) : null;
     const res = tr ? (tr.length ? tr.length + ' affärer · ' + tr.filter(x => x.pnl > 0).length + ' vinster · ' + (tr.reduce((a, x) => a + x.pnl, 0) >= 0 ? '+' : '') + tr.reduce((a, x) => a + x.pnl, 0).toFixed(4) + ' SOL' : 'inga stängda affärer än') : '';
     return '<div class="v12set"><div class="v12hd"><b>' + esc(o.bot || k) + '</b> <small>' + esc(o.version || '') + ' · ' + esc(o.status || '') + '</small></div>' +
-      (res ? '<p class="v10p">Resultat: ' + esc(res) + '</p>' : '') +
+      (res ? '<p class="v10p">Resultat: ' + esc(res) + '</p>' : '') + (tr ? v12wl(tr) : '') +
       ul('Köp', o.kop) + ul('Behåll', o.behall) + ul('Sälj', o.salj) + ul('Aktivitet', o.aktivitet) + (o.evidens ? '<p class="v10p v12ev">' + esc(o.evidens) + '</p>' : '') + '</div>';
   }).join('') + '<p class="v10p v12ev">Allt är papper (låtsaspengar). Riktiga pengar först efter plus på papper och ditt ja.</p>';
 }
