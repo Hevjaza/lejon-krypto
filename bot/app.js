@@ -1208,13 +1208,14 @@ function v12Storcoin(b, d) {
   return h + v10note(d);
 }
 // v12: "Inställningar" per bot (köp/behåll/sälj/aktivitet) från bots.json settings (trading-desk/settings/*.json)
-const V12SET = { 'A-3 v2': ['a3-v2', 'a3-v3'], 'fastwatch': ['fastwatch'], 'KOL Watch': ['kol-v1', 'kol-v2'], 'Klan-bot': ['klan-v1', 'klan-v2'] };
-const V12NEW = { 'a3-v2': 'A-3 v2', 'a3-v3': 'A-3 v3', 'kol-v1': 'KOL Watch', 'kol-v2': 'KOL v2', 'klan-v1': 'Klan-bot', 'klan-v2': 'Klan v2' };
+const V12SET = { 'A-3 v2': ['a3-v2', 'a3-v3', 'a3-v3f'], 'fastwatch': ['fastwatch'], 'KOL Watch': ['kol-v1', 'kol-v2'], 'Klan-bot': ['klan-v1', 'klan-v2'] };
+const V12NEW = { 'a3-v2': 'A-3 v2', 'a3-v3': 'A-3 v3', 'a3-v3f': 'A-3 v3F', 'kol-v1': 'KOL Watch', 'kol-v2': 'KOL v2', 'klan-v1': 'Klan-bot', 'klan-v2': 'Klan v2' };
 function v12wl(tr) { // snittvinst vs snittförlust (SOL och %) ur stängda affärer
   const w = tr.filter(x => x.pnl > 0), l = tr.filter(x => x.pnl <= 0), av = (a, f) => a.reduce((s, x) => s + f(x), 0) / a.length, pc = x => x.stake ? x.pnl / x.stake * 100 : 0;
-  if (!w.length || !l.length) return '<p class="v10p">Snittvinst mot snittförlust: inte mätbart än (' + w.length + ' vinster, ' + l.length + ' förluster).</p>';
+  const wrt = tr.length ? '<p class="v10p">Träffsäkerhet: <b class="' + (w.length / tr.length >= 0.35 ? 'v9g' : 'v9r') + '">' + Math.round(w.length / tr.length * 100) + ' %</b> vinnare (' + w.length + ' av ' + tr.length + ' affärer)</p>' : '<p class="v10p">Träffsäkerhet: inte mätbart än (0 stängda affärer).</p>';
+  if (!w.length || !l.length) return wrt + '<p class="v10p">Snittvinst mot snittförlust: inte mätbart än (' + w.length + ' vinster, ' + l.length + ' förluster).</p>';
   const aw = av(w, x => x.pnl), al = av(l, x => x.pnl), ok = aw > -al;
-  return '<p class="v10p">Snittvinst <b class="v9g">+' + aw.toFixed(4) + ' SOL (+' + av(w, pc).toFixed(0) + ' %)</b> · snittförlust <b class="v9r">' + al.toFixed(4) + ' SOL (' + av(l, pc).toFixed(0) + ' %)</b> · <b class="' + (ok ? 'v9g' : 'v9r') + '">' + (aw / -al).toFixed(1) + '×</b>' + (ok ? ' (vinsterna större)' : ' (förlusterna större)') + '</p>';
+  return wrt + '<p class="v10p">Snittvinst <b class="v9g">+' + aw.toFixed(4) + ' SOL (+' + av(w, pc).toFixed(0) + ' %)</b> · snittförlust <b class="v9r">' + al.toFixed(4) + ' SOL (' + av(l, pc).toFixed(0) + ' %)</b> · <b class="' + (ok ? 'v9g' : 'v9r') + '">' + (aw / -al).toFixed(1) + '×</b>' + (ok ? ' (vinsterna större)' : ' (förlusterna större)') + '</p>';
 }
 function v10Set(name, d) {
   const S2 = d.settings || {}, keys = (V12SET[name] || []).filter(k => S2[k]); if (!keys.length) return '';
