@@ -143,6 +143,7 @@ function render() {
   renderChips(d, sts);
   try { renderChart(); renderTicker(d); renderWticks(d); } catch (e) { console.error(e); }
   try { renderWheel(d, sts); } catch (e) { console.error(e); }
+  try { renderV8(d); } catch (e) { console.error(e); }
   renderStage(d);
   renderAgents(d, sts, pm);
   renderFocus(d);
@@ -498,7 +499,7 @@ function verdictShow(flip) {
   [$('wheel'), document.querySelector('.wright')].forEach(el => { el.className = el.className.replace(/\bv-\w+/g, '').trim() + ' v-' + m[1]; });
   if (flip && !REDUCED) { v.classList.remove('flip'); void v.offsetWidth; v.classList.add('flip'); }
 }
-setInterval(() => { if (document.hidden || !S.d) return; vIdx++; verdictShow(true); }, 3200);
+setInterval(() => { if (document.hidden || REDUCED || !S.d) return; const v = $('verdict'); if (!v) return; v.classList.remove('flip'); void v.offsetWidth; v.classList.add('flip'); }, 4500);
 
 function renderPbars(d) {
   const tr = (d.trades || []).slice().sort((a, b) => Date.parse(a.ex) - Date.parse(b.ex)).filter(t => t.unit !== 'USDC' && t.pnl != null).slice(-28);
@@ -606,7 +607,8 @@ function renderChart() {
   CH.geo = { xs, ys, pL, pR, pW, Wd, ser, s, pT, vB };
   tagUsd();
 }
-function tagUsd() { const t = $('lcTagUsd'); if (!t || !CH.geo) return; const ser = CH.geo.ser; t.textContent = CH.geo.s.unit === 'USDC' ? '$' + num(ser.pts[ser.pts.length - 1].v, 0) : (PX.usd ? '$' + num(ser.pts[ser.pts.length - 1].v * PX.usd, 0) : '$ –'); }
+function tagUsd() { try { if (typeof renderV8Gauge === 'function') renderV8Gauge(); } catch (e) {}
+ const t = $('lcTagUsd'); if (!t || !CH.geo) return; const ser = CH.geo.ser; t.textContent = CH.geo.s.unit === 'USDC' ? '$' + num(ser.pts[ser.pts.length - 1].v, 0) : (PX.usd ? '$' + num(ser.pts[ser.pts.length - 1].v * PX.usd, 0) : '$ –'); }
 function chartHover(clientX, show) {
   const G = CH.geo, tip = $('lcTip'); if (!G) return;
   const r = $('lcSvg').getBoundingClientRect(); const px = clientX - r.left;
@@ -660,6 +662,152 @@ function renderWticks(d) {
   const mxS = Math.max(...tr.filter(t => t.unit !== 'USDC').map(t => Math.abs(t.pnl)), 1e-9), mxU = Math.max(...tr.filter(t => t.unit === 'USDC').map(t => Math.abs(t.pnl)), 1e-9);
   $('wticks').innerHTML = tr.map((t, i) => { const k = Math.abs(t.pnl) / (t.unit === 'USDC' ? mxU : mxS); return '<i style="--a:' + (i * 360 / tr.length).toFixed(1) + 'deg;--h:' + (5 + 8 * k).toFixed(1) + 'px;--c:' + (t.pnl > 0 ? C.g : C.r) + '"></i>'; }).join('');
 }
+
+/* ---------- v16: Grok Bot Trading Desk-stil – allt från bots.json, '–' när data saknas ---------- */
+const V8 = { step: 0, lock: null, built: '', feedTop: null };
+const V8C = [C.kol, C.kl, C.pp, C.lime, C.fw, C.a3, C.teal, C.pink];
+const v8terms = d => (Array.isArray(d.terms) ? d.terms : ((d.base || {}).x || {}).terms || []).filter(t => t && t.term).slice(0, 8);
+const v8short = s => { s = String(s || '').replace(/^\$/, ''); return s.length > 4 ? s.slice(0, 3) : s.toUpperCase(); };
+const v8norm = s => String(s || '').replace(/^\$/, '').toUpperCase();
+
+/* yttre ring: X-trenderna med poängbåge (poäng 0–100) */
+function renderV8Ring(d) {
+  const ring = $('v8ring'); if (!ring) return;
+  const ts = v8terms(d); const n = ts.length;
+  $('v8xcnt').textContent = n ? n + ' st' + (d.xgen ? ' · ' + d.xgen : '') : '–';
+  const key = ts.map(t => t.term).join('|');
+  if (key !== V8.built) {
+    V8.built = key;
+    ring.innerHTML = ts.map((t, k) => { const c = V8C[k % V8C.length];
+      return '<div class="v8o" data-k="' + k + '" data-sym="' + esc(v8norm(t.term)) + '" style="--a:' + (k * 360 / n - 90).toFixed(2) + 'deg;--bc:' + c + '"><div class="v8k">' +
+        '<svg class="v8arc" viewBox="0 0 48 48"><circle class="v8bg" cx="24" cy="24" r="21"/><circle class="v8fg" cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>' +
+        '<div class="v8b">' + esc(v8short(t.term)) + '</div><div class="v8lb"><b>$' + esc(t.term) + '</b><small></small></div></div></div>'; }).join('');
+  }
+  ts.forEach((t, k) => { const o = ring.querySelector('.v8o[data-k="' + k + '"]'); if (!o) return;
+    o.dataset.ab = (k * 360 / n - 90).toFixed(2);
+    const sc = (t.score != null && !isNaN(t.score)) ? Math.max(0, Math.min(100, +t.score)) : null;
+    o.querySelector('.v8fg').style.strokeDashoffset = sc == null ? 100 : (100 - sc);
+    o.querySelector('.v8lb small').textContent = sc == null ? 'poäng –' : 'poäng ' + int(sc); });
+  v8Spin();
+}
+/* etiketten läggs utåt från ringen så den inte hamnar över botarna */
+function v8Labels() {
+  const os = document.querySelectorAll('#v8ring .v8o'); const n = os.length; if (!n) return;
+  os.forEach(o => { const ang = ((+o.dataset.ab - (V8.step % n) * 360 / n) % 360 + 360) % 360; const lb = o.querySelector('.v8lb');
+    lb.classList.remove('v8up', 'v8lt', 'v8rt');
+    if (ang > 240 && ang < 300) lb.classList.add('v8up');
+    });
+}
+function v8Spin() {
+  const os = document.querySelectorAll('#v8ring .v8o'); const n = os.length; if (!n) return;
+  const deg = -(V8.step % n) * 360 / n;
+  os.forEach(o => o.style.setProperty('--spin', deg.toFixed(2) + 'deg'));
+  v8Labels();
+}
+
+/* beslutsknappen visar alltid senaste A-3-beslutet (som BUY/SELL/STOP i videon) */
+function v8Latest() { const dec = (S.d && S.d.dec) || []; return dec.length ? dec[dec.length - 1] : null; }
+
+/* siktlinje från lejonet till den X-trend som matchar senaste A-3-beslutet – annars till den med högst poäng */
+function v8PickLock() {
+  const os = [...document.querySelectorAll('#v8ring .v8o')]; if (!os.length) { V8.lock = null; return; }
+  const ld = v8Latest(); const sym = ld ? v8norm(ld.sym) : '';
+  const hit = sym ? os.find(o => o.dataset.sym === sym) : null;
+  V8.lock = hit ? +hit.dataset.k : 0; V8.lockMatch = !!hit;
+  os.forEach(o => { const on = +o.dataset.k === V8.lock; o.classList.toggle('v8lock', on); o.classList.toggle('v8dim', !on); });
+}
+function v8Aim() {
+  const svg = $('v8aim'), arena = document.querySelector('.v8main'); if (!svg || !arena || !S.d) return;
+  const core = $('wcore'); const o = V8.lock == null ? null : document.querySelector('#v8ring .v8o[data-k="' + V8.lock + '"] .v8b');
+  if (!core || !o) { svg.innerHTML = ''; return; }
+  const A = arena.getBoundingClientRect(), c = core.getBoundingClientRect(), t = o.getBoundingClientRect();
+  if (!A.width) return;
+  svg.setAttribute('viewBox', '0 0 ' + A.width.toFixed(0) + ' ' + A.height.toFixed(0));
+  const cx = c.left + c.width / 2 - A.left, cy = c.top + c.height / 2 - A.top, tx = t.left + t.width / 2 - A.left, ty = t.top + t.height / 2 - A.top;
+  const dx = tx - cx, dy = ty - cy, L = Math.hypot(dx, dy) || 1, r0 = c.width / 2 + 6, r1 = t.width / 2 + 9;
+  if (L < r0 + r1) { svg.innerHTML = ''; return; }
+  const col = getComputedStyle(o).borderTopColor || '#ffe14d';
+  const x1 = cx + dx / L * r0, y1 = cy + dy / L * r0, x2 = cx + dx / L * (L - r1), y2 = cy + dy / L * (L - r1);
+  svg.innerHTML = '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + col + '" style="color:' + col + '"/>' +
+    '<circle cx="' + tx.toFixed(1) + '" cy="' + ty.toFixed(1) + '" r="' + (t.width / 2 + 9).toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="1.2"/>';
+}
+let v8raf = 0, v8aimUntil = 0;
+function v8AimLoop(ms) { v8aimUntil = Math.max(v8aimUntil, performance.now() + ms); if (v8raf) return;
+  const f = () => { v8Aim(); if (performance.now() < v8aimUntil && !document.hidden) v8raf = requestAnimationFrame(f); else { v8raf = 0; v8Aim(); } };
+  v8raf = requestAnimationFrame(f); }
+
+/* positionskort: A-3 v2:s öppna pappersaffärer med senaste multipel */
+function renderV8Pos(d) {
+  const box = $('v8pos'); if (!box) return;
+  const a3 = (d.base || {}).a3 || {}; const op = Array.isArray(a3.open) ? a3.open : null;
+  let h = '<div class="v8ph mono">POSITION · A-3 v2 · PAPPER</div>';
+  if (!op) h += '<div class="v8flat mono">–</div><div class="v8pf mono">öppna affärer saknas i datan</div>';
+  else if (!op.length) h += '<div class="v8flat mono">INGA ÖPPNA</div><div class="v8pf mono">väntar på nästa köp · papper</div>';
+  else h += op.slice(0, 3).map(p => { const m = p[2], u = p[3]; const w = m != null ? Math.max(2, Math.min(100, m / 2 * 100)) : 0; const mc = m == null ? '#6f6890' : m >= 1 ? C.g : C.r;
+      return '<div class="v8pr mono"><b>$' + esc(p[0]) + '</b><span class="v8mx" style="color:' + mc + '">' + (m != null ? num(m, 2) + '×' : '–') + '</span>' +
+        '<small><span>' + esc(p[1] || '') + '</span><span class="' + cls(u) + '">' + sgn(u, 4) + ' SOL ' + usdSpan(u, 'SOL', true) + '</span></small>' +
+        '<span class="v8mxb"><i style="--w:' + w.toFixed(1) + '%;--mc:' + mc + '"></i><u></u></span></div>'; }).join('') +
+    '<div class="v8pf mono">' + op.length + ' öppna · strecket = 1,00× (inköp) · senaste markering</div>';
+  box.innerHTML = h;
+}
+
+/* ×-mätare: saldo delat med startsaldo för vald graf */
+function renderV8Gauge() {
+  const el = $('v8side'); if (!el) return;
+  const G = CH.geo; if (!S.d || !G) { el.innerHTML = '<div class="v8gt mono">× SEDAN START</div><div class="v8gx mono">–</div>'; return; }
+  const ser = G.ser, s = G.s, last = ser.pts[ser.pts.length - 1].v, x = last / ser.start;
+  const lo = 0.5, hi = 1.5, pos = v => Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100));
+  const p = pos(x), mid = pos(1), mc = x >= 1 ? C.g : C.r;
+  const left = Math.min(p, mid), w = Math.abs(p - mid);
+  const dd = dec(s);
+  el.innerHTML = '<div class="v8gx mono" style="color:' + mc + '">×' + num(x, 3) + '</div>' +
+    '<div class="v8gc"><div class="v8gt mono">× sedan start · ' + esc(s.name) + '</div><div class="v8gb"><i style="left:' + left.toFixed(1) + '%;width:' + w.toFixed(1) + '%;--mc:' + mc + '"></i><u style="left:' + mid + '%"></u></div>' +
+    '<div class="v8gs mono"><span>×' + num(lo, 1) + '</span><span>start ×1,0</span><span>×' + num(hi, 1) + '</span></div></div>' +
+    '<div class="v8gr mono"><span class="dim">start ' + num(ser.start, dd) + '</span><b>' + num(last, dd) + ' ' + esc(s.unit) + '</b><span class="usd">' + (s.unit === 'USDC' ? '' : '≈ ') + usdTxt(last, s.unit, false) + '</span></div>';
+}
+
+/* affärsflöde: senaste händelserna med färgade märken */
+const V8WHY = { 'SL': 'STOPP', 'STOP-LOSS': 'STOPP', 'STOP-LOSS-GAP': 'STOPP', 'TP': 'SÄLJ', 'TP-GAP': 'SÄLJ', 'VINST': 'SÄLJ', 'TOP10-SELL': 'SÄLJ', 'TIME': 'SÄLJ', 'FÖRLUST': 'SÄLJ' };
+function renderV8Feed(d) {
+  const box = $('v8fl'); if (!box) return;
+  const ev = [];
+  (d.trades || []).forEach(t => { const tt = Date.parse(t.ent); if (!isNaN(tt)) ev.push({ t: tt, hm: (t.entL || '').split(' ')[1] || '', bd: 'KÖP', c: C.kl, bot: t.bot, sym: t.sym, note: 'papper · insats ' + num(t.stake, t.unit === 'USDC' ? 2 : 3) + ' ' + (t.unit || ''), pnl: null, stake: t.stake, unit: t.unit });
+    const tx = Date.parse(t.ex); if (!isNaN(tx)) ev.push({ t: tx, hm: (t.exL || '').split(' ')[1] || '', bd: V8WHY[t.why] || 'STÄNGD', c: V8WHY[t.why] === 'STOPP' ? C.r : (t.pnl > 0 ? C.g : C.pink), bot: t.bot, sym: t.sym, note: t.why || '', pnl: t.pnl, unit: t.unit }); });
+  (d.dec || []).forEach(x => { if (x.k === 'KÖP' || x.k === 'GODKÄND') return; const tt = Date.parse(x.ts); if (isNaN(tt)) return;
+    const m = { NEKAT: ['NEKAT', C.r], HOPPA: ['HOPPA', C.kol], STOPP: ['STOPP', C.pink] }[x.k] || [String(x.k), '#9aa7b8'];
+    ev.push({ t: tt, hm: x.t || '', bd: m[0], c: m[1], bot: 'A-3 v2', sym: x.sym, note: x.why || '', pnl: null }); });
+  ev.sort((a, b) => b.t - a.t);
+  const top = ev.slice(0, 12);
+  const newest = top.length ? top[0].t : null; const isNew = V8.feedTop != null && newest > V8.feedTop;
+  V8.feedTop = newest;
+  $('v8fn').textContent = top.length + ' senaste · papper';
+  box.innerHTML = top.length ? top.map((e, i) => '<div class="v8fr' + (i === 0 && isNew ? ' v8new' : '') + '" style="--fc:' + e.c + ';--bc:' + (BOTC[e.bot] || '#c7d2e0') + '"><span class="v8ft">' + esc(e.hm) + '</span><span class="v8bd">' + esc(e.bd) + '</span>' +
+    '<span class="v8fs"><i>' + esc(e.bot) + '</i>$' + esc(e.sym) + (e.note ? ' <small>· ' + esc(e.note) + '</small>' : '') + '</span>' +
+    '<span class="v8fp ' + (e.pnl != null ? cls(e.pnl) : 'dim') + '">' + (e.pnl != null ? sgn(e.pnl, e.unit === 'USDC' ? 2 : 4) + ' ' + esc(e.unit || '') + '<small class="usd">' + usdSpan(e.pnl, e.unit, true) + '</small>' : e.stake != null ? '<span class="dim">' + num(e.stake, e.unit === 'USDC' ? 2 : 3) + ' ' + esc(e.unit || '') + '</span><small class="usd">' + usdSpan(e.stake, e.unit, false) + '</small>' : '–') + '</span></div>').join('') : '<div class="mono dim">inga händelser än</div>';
+}
+
+function renderV8(d) {
+  renderV8Ring(d);
+  renderV8Pos(d);
+  renderV8Gauge();
+  renderV8Feed(d);
+  // beslut: visa senaste
+  const ld = v8Latest(); const v = $('verdict');
+  if (ld) { const m = VERD[ld.k] || [String(ld.k).toUpperCase(), 'skip'];
+    if (v.textContent !== m[0]) { v.textContent = m[0]; if (!REDUCED) { v.classList.remove('flip'); void v.offsetWidth; v.classList.add('flip'); } }
+    $('vsym').textContent = '$' + (ld.sym || '–'); $('vwhy').textContent = (ld.d ? ld.d + ' ' : '') + (ld.t || '') + (ld.why ? ' · ' + ld.why : '');
+    [$('wheel'), $('v8act')].forEach(el => { if (el) el.className = el.className.replace(/\bv-\w+/g, '').trim() + ' v-' + m[1]; }); }
+  v8PickLock();
+  const ts = v8terms(d); const lo = V8.lock != null ? ts[V8.lock] : null;
+  $('v8hunt').innerHTML = !ts.length ? 'inga X-trender i datan just nu' : V8.lockMatch && ld ? 'siktar på <b>$' + esc(ts[V8.lock].term) + '</b> – samma token som senaste A-3-beslutet (' + esc(ld.k) + ')'
+    : 'siktar på <b>$' + esc(lo ? lo.term : '–') + '</b> – högst poäng bland X-trenderna' + (ld ? ' · senaste A-3-beslut: $' + esc(ld.sym) : '') + ' · bågen = X-poäng 0–100';
+  v8AimLoop(1300);
+}
+setInterval(() => {
+  if (document.hidden || REDUCED || !S.d) return;
+  V8.step++; v8Spin(); v8AimLoop(1300);
+}, 4500);
+window.addEventListener('resize', () => v8AimLoop(300));
 
 initChart();
 initTouch();

@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="app.css?v=15">
+<link rel="stylesheet" href="app.css?v=16">
 <style>html,body{background:#04060a;color:#e6edf6}</style>
 </head>
 <body>
@@ -71,25 +71,38 @@
     </div>
     <div class="lc-tabs" id="lcTabs"></div>
     <div class="lc-box" id="lcBox"><div class="lc-svg" id="lcSvg"></div><div class="lc-tip mono" id="lcTip" hidden></div><i class="lc-glint"></i></div>
+    <div class="v8side" id="v8side"></div>
     <div class="lc-foot mono" id="lcFoot"></div>
+  </section>
+
+  <section class="panel v8feed" id="v8feed">
+    <div class="v8fh mono"><span><i class="gd"></i>$ tail -f affärer.log</span><span class="dim" id="v8fn"></span></div>
+    <div class="v8fl" id="v8fl"><div class="mono dim">läser affärer…</div></div>
   </section>
 
   <section class="panel wheelcard" id="wheelcard">
     <div class="wc-top mono"><span><i class="gd"></i>AGENTER</span><span class="spinning" id="wcSpin">SKANNAR</span></div>
-    <div class="wc-main">
-      <div class="wstats mono" id="wstats"></div>
+    <div class="v8xrow mono" id="v8xrow"><span class="v8xl"><i class="v8xd"></i>X-TRENDER PÅ JAKT</span><span class="v8xr" id="v8xcnt"></span></div>
+    <div class="wstats v8st mono" id="wstats"></div>
+    <div class="wc-main v8main">
       <div class="wheel" id="wheel" aria-label="Botarna som kretsar runt Lejon Bot">
         <i class="wdots"></i><div class="wticks" id="wticks"></div><i class="wr1"></i><i class="wr2"></i><i class="wr3"></i>
         <div class="orbit" id="orbit"></div>
         <div class="wcore" id="wcore"><img src="icon-192.png" alt=""></div>
       </div>
-      <div class="wright">
-        <div class="vlbl mono">A-3 BESLUT</div>
+      <div class="v8ring" id="v8ring" aria-label="X-trender som botarna jagar"></div>
+      <svg class="v8aim" id="v8aim" aria-hidden="true"></svg>
+    </div>
+    <div class="v8duo">
+      <div class="wright v8act" id="v8act">
+        <div class="vlbl mono">A-3 BESLUT · SENASTE</div>
         <div class="verdict" id="verdict">–</div>
         <div class="vsym mono" id="vsym"></div>
         <div class="vwhy mono" id="vwhy"></div>
       </div>
+      <div class="v8pos" id="v8pos"><div class="v8ph mono">POSITION · A-3 v2 · PAPPER</div><div class="v8pb mono dim">–</div></div>
     </div>
+    <div class="v8hunt mono" id="v8hunt"></div>
     <div class="wc-sub">
       <div class="posbox"><div class="radar"><i></i><b id="radN">–</b></div><div class="pbt mono"><span>BEVAKAR</span><b id="posTxt">–</b><small id="posSub"></small></div></div>
       <div class="wbars mono" id="wbars"></div>
@@ -131,6 +144,6 @@
     <div class="mono" id="fupd"></div>
   </footer>
 </main>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
