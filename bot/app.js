@@ -201,7 +201,7 @@ function renderChips(d, sts) {
     pp: 'senast: ' + (((d.base.pp || {}).last || [])[0] ? esc(d.base.pp.last[0][0]) : '–'),
   };
   $('chips').innerHTML = BOTS.map((b, i) => '<div class="chip' + (isOn(sts[i]) ? ' live' : '') + '" data-i="' + i + '" style="--bc:' + b.c + '"><div class="cn">' + esc(b.name) + (isOn(sts[i]) ? '<span class="eq"><b></b><b></b><b></b></span>' : '') + '<i></i></div><div class="cs">' + sub[b.id] + '</div></div>').join('');
-  $('flowN').textContent = BOTS.filter((b, i) => isOn(sts[i])).length + ' aktiva · 2 pausade';
+  $('flowN').textContent = BOTS.filter((b, i) => isOn(sts[i])).length + ' aktiva · Sniper, Blixt & Färsk-Traders nedan';
   const ld = dec.length ? dec[dec.length - 1] : null;
   $('flowStat').innerHTML = ld ? 'senast i A-3-loggen: <b>' + esc(ld.t) + '</b> · ' + esc(ld.k) + ' <b>$' + esc(ld.sym) + '</b>' + (ld.why ? ' · ' + esc(ld.why) : '') : '';
 }
@@ -276,9 +276,26 @@ function renderAgents(d, sts, pm) {
   $('agents').innerHTML = (S.err ? '<div class="err">Kunde inte hämta ny data just nu – visar senast hämtade siffror.</div>' : '') + html;
 }
 function renderPaused() {
-  const P = [['Blixt', 'momentum · jagade coins som plötsligt rusar'], ['Sniper', 'köpte helt nya coins sekunder efter lansering']];
-  $('paused').innerHTML = P.map(p => '<article class="ag paused"><div class="ah"><span class="ai">' + robot('#5d6a7c', 20) + '</span><div class="an"><b>' + p[0] + '</b><small>' + esc(p[1]) + '</small></div><span class="pill pause"><i></i>pausad</span></div></article>').join('');
+  // v16 (2026-12-17): Sniper, Blixt och Färsk-Traders kör igen på papper – visas som aktiva kort med data ur bots.json 'extra'
+  const d = S.d || {}, X = d.extra || {};
+  const row = (k, v, c) => '<div><span>' + k + '</span><b class="mono ' + (c || '') + '">' + v + '</b></div>';
+  const html = V16X.map(b => {
+    const o = X[b.key];
+    if (!o) return '<article class="ag paused"><div class="ah"><span class="ai">' + robot('#5d6a7c', 20) + '</span><div class="an"><b>' + esc(b.name) + '</b><small>' + esc(b.desc) + '</small></div><span class="pill pause"><i></i>ingen data än</span></div></article>';
+    const on = o.run && !(o.age != null && o.age > 900);
+    const rows = row('stängda', int(o.closed)) + row('vinster', int(o.wins) + ' av ' + int(o.closed)) + row('realiserat', sgn(o.realised, 4) + ' SOL ' + usdSpan(o.realised, 'SOL', true), cls(o.realised)) +
+      row('saldo', num(o.equity, 3) + ' SOL ' + usdSpan(o.equity, 'SOL', false)) + row('kassa', num(o.cash, 3) + ' SOL') + row('öppna', int(o.n_open));
+    const l = (o.trades || [])[0];
+    const note = (o.age != null ? 'puls ' + ageTxt(o.age) + ' sedan' : '') + (l ? (o.age != null ? ' · ' : '') + 'senast stängd: <b>' + esc(l.sym) + '</b> ' + esc(l.ex) + ' · ' + esc(l.why || '') + ' · <span class="' + cls(l.pnl) + '">' + sgn(l.pnl, 4) + ' SOL ' + usdSpan(l.pnl, 'SOL', true) + '</span>' : '');
+    return '<article class="ag' + (on ? ' live' : '') + '" style="--bc:' + b.c + '"><div class="ah"><span class="ai">' + robot(b.c, 20) + '</span><div class="an"><b>' + esc(b.name) + '</b><small>' + esc(o.desc || b.desc) + '</small></div><span class="pill ' + (on ? 'on' : 'stop') + '"><i></i>' + (on ? 'aktiv' : 'kör inte') + '</span></div><div class="ar">' + rows + '</div>' + (note ? '<div class="ano mono">' + note + '</div>' : '') + '</article>';
+  }).join('');
+  $('paused').innerHTML = html;
 }
+const V16X = [
+  { key: 'sniper', name: 'Sniper', c: '#ff4fd8', desc: 'köper helt nya pump.fun-coins sekunder efter lansering' },
+  { key: 'blixt', name: 'Blixt', c: '#ffe14d', desc: 'momentum · jagar coins som plötsligt rusar' },
+  { key: 'fresh', name: 'Färsk-Traders', c: '#2dffc8', desc: 'nya och väldigt färska coins som Kimchi och de stora traderna skapar eller köper' },
+];
 
 /* ---------- logg: riktiga händelser, skrivs fram rad för rad ---------- */
 const DEC = { NEKAT: ['NEKAT', 'nekade köp av', C.r], HOPPA: ['HOPPADE', 'hoppade över', C.kol], STOPP: ['STOPP', 'stoppade', C.pink], 'GODKÄND': ['OK', 'godkände', C.lime], 'KÖP': ['KÖP', 'köpte (papper)', C.g] };
@@ -466,6 +483,12 @@ function botExtra(name) {
     return li.map(x => '<div class="xd mono">' + x + '</div>').join(''); }
   if (name === 'fastwatch') { const f = d.fw || {}; li.push('snabb stop-loss/vinst-vakt för A-3:s öppna pappersaffärer · bevakar ' + int(len(f.open) || 0) + ' öppna');
     return li.map(x => '<div class="xd mono">' + x + '</div>').join(''); }
+  const xb = V16X.find(b => b.name === name);
+  if (xb) { const o = (d.extra || {})[xb.key];
+    if (!o) return '<div class="xd mono">ingen data än</div>';
+    li.push('bara papper · ' + num(o.size, 2) + ' SOL per köp · max ' + int(o.max_open) + ' öppna · ' + int(o.n_open) + ' öppna nu' + (o.traders != null ? ' · ' + int(o.traders) + ' plånböcker följs' : ''));
+    const tl = (o.trades || []).slice(0, 6).map(t => '<div class="xl mono"><span>' + esc(t.sym) + '</span><span class="dim">' + esc(t.ex) + ' · ' + esc(t.why || '') + '</span><b class="' + cls(t.pnl) + '">' + sgn(t.pnl, 4) + ' SOL</b></div>').join('');
+    return li.map(x => '<div class="xd mono">' + x + '</div>').join('') + (tl ? '<div class="xh mono">senast stängda</div>' + tl : ''); }
   return '<div class="xd mono">pausad – handlar inte just nu</div>';
 }
 function applyCards() {
@@ -491,7 +514,7 @@ function applyFocus() {
 const NODES = [
   { i: 0, ini: 'A3', name: 'A-3 v2', c: C.a3 }, { i: 1, ini: 'FW', name: 'fastwatch', c: C.fw }, { i: 2, ini: 'KO', name: 'KOL Watch', c: C.kol },
   { i: 3, ini: 'KL', name: 'Klan-bot', c: C.kl }, { i: 4, ini: 'PR', name: 'Predict', c: C.pp },
-  { i: 5, ini: 'BX', name: 'Blixt · pausad', c: '#8a86a0', off: 1 }, { i: 6, ini: 'SN', name: 'Sniper · pausad', c: '#8a86a0', off: 1 },
+  { i: 5, ini: 'BX', name: 'Blixt', c: '#ffe14d' }, { i: 6, ini: 'SN', name: 'Sniper', c: '#ff4fd8' }, { i: 7, ini: 'FT', name: 'Färsk-Traders', c: '#2dffc8' },
 ];
 let orbitBuilt = false;
 function buildOrbit() {
@@ -858,9 +881,10 @@ const V9BOTS = [
   { name: 'KOL Watch', c: C.kol, ico: '<circle cx="12" cy="8" r="3"/><path d="M6 19c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/>' },
   { name: 'Klan-bot', c: C.kl, ico: '<circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M11 7l-5 9M13 7l5 9M7.2 18h9.6"/>' },
   { name: 'Predict', c: C.pp, ico: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 16v-3M12 16V8M16 16v-5"/>' },
-  { name: 'Blixt', c: '#6b6880', off: 1, ico: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>' },
+  { name: 'Blixt', c: '#ffe14d', xb: 'blixt', ico: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>' },
   { name: 'Storcoin', c: '#ffb020', sc: 1, ico: '<circle cx="12" cy="12" r="8.5"/><path d="M9.3 9.6c0-1.3 1.2-2.1 2.7-2.1s2.7.8 2.7 2"/><path d="M14.7 14.4c0 1.3-1.2 2.1-2.7 2.1s-2.7-.8-2.7-2"/><path d="M12 5.8v12.4"/>' },
-  { name: 'Sniper', c: '#6b6880', off: 1, ico: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>' },
+  { name: 'Sniper', c: '#ff4fd8', xb: 'sniper', ico: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>' },
+  { name: 'Färsk-Traders', c: '#2dffc8', xb: 'fresh', ico: '<path d="M12 3c3.5 4 5.5 6.6 5.5 9.3A5.5 5.5 0 0 1 6.5 12.3C6.5 9.6 8.5 7 12 3z"/><path d="M9.5 13.5c.8-.2 1.6-.8 2.5-2 .9 1.2 1.7 1.8 2.5 2"/>' },
 ];
 const V9W = 340, V9C = 170, V9RR = 126, V9RI = 84;
 const v9pt = (r, a) => [V9C + r * Math.cos(a * Math.PI / 180), V9C + r * Math.sin(a * Math.PI / 180)];
@@ -902,7 +926,7 @@ function v9Header(d) {
   $('v9bx').innerHTML = '<span class="' + (up ? 'v9g' : 'v9r') + '">×' + num(x, 3) + '</span> från ' + num(st, 2) + ' SOL · ' + tr + ' affärer · <span class="v9g">' + w + 'V</span>/<span class="v9r">' + (tr - w) + 'F</span>';
   const nt = v9Terms(d).length;
   $('v9sess').textContent = (a3.start || '–') + ' → nu';
-  $('v9sub2').textContent = '7 agenter · ' + nt + ' trender · bara papper';
+  $('v9sub2').textContent = V9BOTS.length + ' agenter · ' + nt + ' trender · bara papper';
 }
 function v9Clock() { const el = $('v9clock'); if (el) el.textContent = new Date().toLocaleTimeString('sv-SE', { timeZone: TZ }); }
 
@@ -1151,6 +1175,7 @@ function v10Bot(i) {
   let h = v10hd('<span class="v10bi" style="--bc:' + b.c + '"><svg viewBox="0 0 24 24">' + b.ico + '</svg></span>', esc(b.name), bo ? esc(bo.desc) : 'reservplats i hjulet') +
     '<div class="v10big ' + (on ? 'v9g' : 'v9d') + '">' + (on ? 'aktiv' : 'pausad') + (st && on && st[0] === 'slow' ? ' <small>långsam puls</small>' : '') + '</div>';
   if (b.sc) return v12Storcoin(b, d);
+  if (b.xb) return v16Extra(b, d);
   if (!bo) return h + '<p class="v10p">Den här boten kör inte och har ingen data i bots.json – därför visas inga siffror.</p>' + v10note(d);
   const rows = [['Status', on ? 'aktiv' : 'pausad (' + esc(st[1]) + ')', on ? 'v9g' : 'v9r'], ['Process', esc(bo.proc)], ['Senaste puls', p && p.age != null ? ageTxt(p.age) + ' sedan' : null]];
   const tradesOf = name => v10trs(d, x => x.bot === name);
@@ -1182,6 +1207,39 @@ function v10Bot(i) {
   return h + v10kv(rows) + v10h('Kurva') + curve + list + extra + v10Set(b.name, d) + v10note(d);
 }
 
+// v16 (2026-12-17): Sniper, Blixt, Färsk-Traders – data ur bots.json 'extra' (papper)
+function v16Extra(b, d) {
+  const o = ((d && d.extra) || {})[b.xb];
+  const hd = v10hd('<span class="v10bi" style="--bc:' + b.c + '"><svg viewBox="0 0 24 24">' + b.ico + '</svg></span>', esc(b.name), esc((o && o.desc) || ''));
+  if (!o) return hd + '<p class="v10p">Ingen data från ' + esc(b.name) + ' i bots.json än.</p>' + v10note(d);
+  const on = o.run && !(o.age != null && o.age > 900);
+  const st0 = o.start_sol, pnl = (o.equity != null ? o.equity : o.cash) - st0;
+  const hit = o.closed ? num(o.wins / o.closed * 100, 1) + ' %' : '–';
+  let h = hd + '<div class="v10big ' + (on ? 'v9g' : 'v9d') + '">' + (on ? 'aktiv' : 'kör inte') + (on && o.age != null && o.age > 300 ? ' <small>långsam puls</small>' : '') + '</div>' +
+    '<div class="v10st">' + esc(o.desc || '') + ' · bara papper, SOL</div>';
+  const rows = [['Status', on ? 'aktiv' : 'kör inte', on ? 'v9g' : 'v9r'], ['Senaste puls', o.age != null ? ageTxt(o.age) + ' sedan' + (o.hb ? ' (' + esc(o.hb) + ')' : '') : null],
+    ['Saldo', num(o.equity, 4) + ' SOL', pnl >= 0 ? 'v9g' : 'v9r'], ['Kassa', num(o.cash, 4) + ' SOL'], ['Start', num(st0, 1) + ' SOL' + (o.start ? ' · ' + esc(o.start) : '')],
+    ['Resultat', sgn(pnl, 4) + ' SOL (' + sgn(st0 ? pnl / st0 * 100 : 0, 1) + ' %)', pnl >= 0 ? 'v9g' : 'v9r'],
+    ['Realiserat', sgn(o.realised, 4) + ' SOL', (o.realised || 0) >= 0 ? 'v9g' : 'v9r']];
+  if (o.unreal != null) rows.push(['Orealiserat', sgn(o.unreal, 4) + ' SOL', o.unreal >= 0 ? 'v9g' : 'v9r']);
+  rows.push(['Vinster / förluster', '<span class="v9g">' + int(o.wins) + '</span> / <span class="v9r">' + int(o.losses != null ? o.losses : (o.closed || 0) - (o.wins || 0)) + '</span>'], ['Träff', hit],
+    ['Stängda affärer', int(o.closed)], ['Öppna positioner', int(o.n_open)], ['Insats per köp', o.size != null ? num(o.size, 2) + ' SOL' : null], ['Max öppna', o.max_open != null ? int(o.max_open) : null],
+    ['Idag realiserat', o.day_real != null ? sgn(o.day_real, 4) + ' SOL' + (o.day_halted ? ' · dagsstopp nått' : '') : null, (o.day_real || 0) >= 0 ? 'v9g' : 'v9r']);
+  if (b.xb === 'fresh') rows.push(['Följda plånböcker', o.traders != null ? int(o.traders) + (o.kimchi ? ' (inkl. Kimchi)' : '') : null], ['PumpPortal-ström', o.ws ? 'ansluten' : 'ej ansluten', o.ws ? 'v9g' : 'v9r'],
+    ['Nya mynt sedda', o.creates_seen != null ? int(o.creates_seen) : null], ['Signaler: skapade / färska köp', o.create_signals != null ? int(o.create_signals) + ' / ' + int(o.fresh_buy_signals) : null]);
+  h += v10kv(rows);
+  h += v10h('Kurva') + v10curve(o.curve, b.c, 'SOL');
+  h += v10h('Öppna positioner') + ((o.open || []).length ? o.open.map(p => '<div class="v10tr">' + v9coin(p.sym, 22) + '<b class="v10el">$' + esc(p.sym) + '</b><span class="' + ((p.upnl || 0) >= 0 ? 'v9g' : 'v9r') + '">' + (p.upnl != null ? sgn(p.upnl, 4) + ' SOL' : (p.mult != null ? num(p.mult, 2) + '×' : 'öppen')) + '</span><small>köpt ' + esc(p.ent) + (p.mult != null ? ' · nu ' + num(p.mult, 2) + '×' : '') + (p.peak ? ' · topp ' + num(p.peak, 2) + '×' : '') + (p.tp_done ? ' · TP tagen, resten löper' : '') + (p.trader ? ' · signal från ' + esc(p.trader) : '') + '</small></div>').join('') : '<p class="v10p">Inga öppna positioner just nu.</p>');
+  h += v10h('Senaste 5 affärerna') + ((o.trades || []).length ? o.trades.slice(0, 5).map(t => '<div class="v10tr">' + v9coin(t.sym, 22) + '<b class="v10el">$' + esc(t.sym) + '</b><span class="' + (t.pnl > 0 ? 'v9g' : 'v9r') + '">' + sgn(t.pnl, 4) + ' SOL</span><small>köpt ' + esc(t.ent) + ' · såld ' + esc(t.ex) + ' · ' + esc(t.why || '') + (t.pct != null ? ' · ' + sgn(t.pct, 1) + ' %' : '') + (t.trader ? ' · ' + esc(t.trader) : '') + '</small></div>').join('') : '<p class="v10p">Inga stängda affärer än.</p>');
+  const s = o.settings;
+  if (s) {
+    const ul = (t, a) => Array.isArray(a) && a.length ? '<div class="v12st">' + t + '</div><ul class="v12ul">' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
+    const tr = o.trades || [];
+    h += v10h('Inställningar') + '<div class="v12set"><div class="v12hd"><b>' + esc(s.bot || b.name) + '</b> <small>' + esc(s.version || '') + ' · ' + esc(s.status || '') + '</small></div>' +
+      ul('Köp', s.kop) + ul('Behåll', s.behall) + ul('Sälj', s.salj) + ul('Aktivitet', s.aktivitet) + '</div><p class="v10p v12ev">Allt är papper (låtsaspengar). Riktiga pengar först efter plus på papper och ditt ja.</p>';
+  }
+  return h + v10note(d);
+}
 // v13: Storcoin-bot (stora coins BTC/ETH/SOL/DOGE/SHIB/PEPE, papper i USD) – strategi "Turtle + Tudor Jones"
 function v12Storcoin(b, d) {
   const o = d.storcoin;
